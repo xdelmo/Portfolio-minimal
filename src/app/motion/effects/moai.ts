@@ -35,7 +35,7 @@ export const moaiEffect: Effect = (root, { ScrollTrigger, desktop }) => {
     start: () => `top ${String(top())}px`,
     end: 'max',
   });
-  const apply = (progress: number): void => {
+  const apply = ({ progress, start, end }: { progress: number; start: number; end: number }): void => {
     const state = moaiTransit(progress);
     if (state.corner) {
       moai.style.setProperty('--moai-s', String(CORNER_PX / moai.offsetHeight));
@@ -45,9 +45,14 @@ export const moaiEffect: Effect = (root, { ScrollTrigger, desktop }) => {
       moai.style.setProperty('--moai-y', `${String(view.clientHeight - CORNER_GAP - top() - moai.offsetHeight)}px`);
       moai.setAttribute('data-corner', '');
     } else {
+      // once the About's foot reaches the pinned moai's feet it stops in the About and rides up with it while it
+      // unbuilds (issue #676). From the scroll the trigger is at, never the boxes: under the smoother they hold the
+      // previous frame and the moai lagged past the About's foot (issue #674)
+      const scroll = start + progress * (end - start);
+      const below = progress > 0 ? Math.max(0, scroll - (bottom(about) - top() - moai.offsetHeight)) : 0;
       moai.style.setProperty('--moai-s', '1');
       moai.style.setProperty('--moai-x', '0px');
-      moai.style.setProperty('--moai-y', '0px');
+      moai.style.setProperty('--moai-y', `${String(-below)}px`);
       moai.removeAttribute('data-corner');
     }
     if (progress > 0 && progress < 1) {
@@ -70,14 +75,10 @@ export const moaiEffect: Effect = (root, { ScrollTrigger, desktop }) => {
     end: () => bottom(about),
     scrub: true,
     invalidateOnRefresh: true,
-    onUpdate: ({ progress }) => {
-      apply(progress);
-    },
-    onRefresh: ({ progress }) => {
-      apply(progress);
-    },
+    onUpdate: apply,
+    onRefresh: apply,
   });
-  apply(transit.progress);
+  apply(transit);
   return () => {
     moai.removeAttribute('data-corner');
     moai.removeAttribute('data-transit');

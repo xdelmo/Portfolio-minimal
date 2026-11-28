@@ -363,25 +363,45 @@ test('the bubble ends on time even when the moai stops drawing (scrolled away mi
   await expect(host).not.toHaveAttribute('data-gum');
 });
 
-// issue #270: the moai is the site's mascot, in the About
-test('waves hello once, after the intro', async ({ page }) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as { waves: number };
-    w.waves = 0;
-    new MutationObserver((records) => {
-      for (const r of records) if ((r.target as Element).hasAttribute('data-waving')) w.waves++;
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-waving'] });
+// issue #270: the moai is the site's mascot, in the About; issue #682: it greets once half of it is on screen, and says hello
+test.describe('first greeting', () => {
+  test.use({ moaiWaved: false });
+  test('waves and says hello the first time it is seen, and not on a later visit', async ({ page, isMobile }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { waves: number };
+      w.waves = 0;
+      new MutationObserver((records) => {
+        for (const r of records) if ((r.target as Element).hasAttribute('data-waving')) w.waves++;
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-waving'] });
+    });
+    await page.goto('/en/');
+    test.skip(!(await hasWebGL(page)), 'no WebGL in this browser');
+    const waves = () => page.evaluate(() => (window as unknown as { waves: number }).waves);
+    const line = page.locator('app-moai-scene .moai-line');
+    // only its top edge in view: not yet
+    await page.locator('app-moai-figure').evaluate((el) => {
+      window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight + 24);
+    });
+    await page.waitForTimeout(1000);
+    expect(await waves()).toBe(0);
+    await expect(line).toHaveCount(0);
+    await page.locator('app-moai-figure').evaluate((el) => { el.scrollIntoView({ block: 'center' }); });
+    await expect(scene(page)).toBeVisible();
+    await expect.poll(waves).toBe(1);
+    // the bubble speaks on desktop only
+    if (!isMobile) await expect(line).toHaveText('Hello!');
+    // the wave lasts under a second, then the attribute goes and no second one comes
+    await expect(page.locator('app-moai-scene')).not.toHaveAttribute('data-waving');
+    await page.waitForTimeout(1000);
+    expect(await waves()).toBe(1);
+    // the next visit it does not wave nor say hello again
+    await page.reload();
+    await page.locator('app-moai-figure').scrollIntoViewIfNeeded();
+    await expect(scene(page)).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(await waves()).toBe(0);
+    await expect(line).toHaveCount(0);
   });
-  await page.goto('/en/');
-  test.skip(!(await hasWebGL(page)), 'no WebGL in this browser');
-  await page.locator('app-moai-figure').scrollIntoViewIfNeeded();
-  await expect(scene(page)).toBeVisible();
-  const waves = () => page.evaluate(() => (window as unknown as { waves: number }).waves);
-  await expect.poll(waves).toBe(1);
-  // the wave lasts under a second, then the attribute goes and no second one comes
-  await expect(page.locator('app-moai-scene')).not.toHaveAttribute('data-waving');
-  await page.waitForTimeout(1000);
-  expect(await waves()).toBe(1);
 });
 
 test('looks down while the page scrolls, and up again once it stops', async ({ page }) => {
@@ -644,6 +664,35 @@ test('on desktop the About-to-corner transition steps through voxel exit, gap, a
   await page.evaluate(() => { window.scrollTo(0, 0); });
   await expect(figure).not.toHaveAttribute('data-corner');
   await expect(figure).not.toHaveAttribute('data-transit');
+});
+
+// while it unbuilds, the moai stops inside the About: its feet stay on the About's foot as it rises, uncut (issue
+// #676); under the smoother too, where a position measured from the boxes lagged a frame behind (issue #674)
+for (const smoothScroll of [false, true]) test.describe(smoothScroll ? 'with smooth scroll' : 'native scroll', () => {
+  test.use({ smoothScroll });
+  test('on desktop the unbuilding moai rides up with the About', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop only');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/en/');
+    const range = await page.evaluate(() => {
+      const about = document.querySelector<HTMLElement>('#about');
+      const moai = document.querySelector<HTMLElement>('app-moai-figure.about-moai');
+      if (!about || !moai) throw new Error('missing about or moai');
+      const top = (document.querySelector('header')?.offsetHeight ?? 0) + 64;
+      const aboutTop = about.getBoundingClientRect().top + window.scrollY;
+      const aboutBottom = aboutTop + about.offsetHeight;
+      return { start: Math.max(aboutTop + moai.offsetTop - top, aboutBottom - top - moai.offsetHeight), end: aboutBottom };
+    });
+    for (const p of [0.05, 0.15, 0.25, 0.35]) {
+      await page.evaluate((y) => { window.scrollTo(0, y); }, range.start + (range.end - range.start) * p);
+      await expect.poll(() => page.evaluate(() => {
+        const about = document.querySelector<HTMLElement>('#about')?.getBoundingClientRect();
+        const body = document.querySelector<HTMLElement>('app-moai-figure.about-moai .body');
+        if (!about || !body || getComputedStyle(body).clipPath !== 'none') return Infinity;
+        return Math.abs(Math.round(body.getBoundingClientRect().bottom - about.bottom));
+      }), `at ${String(p)}`).toBeLessThanOrEqual(1);
+    }
+  });
 });
 
 // the About is a band: the bands and the side quests after it must not paint over the moai in the corner; without

@@ -36,7 +36,7 @@ import { MOAI_TRANSIT, MoaiTransitState, moaiTransit } from '../moai-transit';
 import { Sample, isDizzy, isShake, isSneeze, isTickle } from '../gestures';
 import { LINE_MS, QUIET, Reaction, VoiceState, speak } from '../voice';
 import { LINES } from '../lines';
-import { HELLO_KEY, MOAI_DESKTOP, MoaiCues } from '../moai-cues';
+import { HELLO_KEY, WAVED_KEY, MOAI_DESKTOP, MoaiCues } from '../moai-cues';
 
 const ISO_TO_WORLD = Math.sqrt(2 / 3);
 const SCLERA = '--moai-eye-white';
@@ -436,20 +436,40 @@ export class MoaiScene {
     }
     let firstView = true;
     let arrived = false;
+    // it arrives once at least half of it is on screen, not at its first pixel (issue #682)
+    let seen = false;
     const arrive = (): void => {
-      if (arrived || !this.introDone || !this.visible) return;
+      if (arrived || !this.introDone || !this.visible || !seen) return;
       arrived = true;
-      const reaction = this.cues.take() ?? (hello ? 'hello' : null);
+      let greeted = false;
+      // the first time a visitor sees it, it waves hello: once ever, not at every visit
+      if (this.greet()) {
+        let waved = true;
+        try {
+          waved = localStorage.getItem(WAVED_KEY) !== null;
+          localStorage.setItem(WAVED_KEY, '1');
+        } catch {
+          // no storage: no wave, rather than one at every page
+        }
+        if (!waved) {
+          waveT = 0;
+          this.waving.set(true);
+          greeted = true;
+        }
+      }
+      // the wave comes with its hello bubble
+      const reaction = this.cues.take() ?? (hello || greeted ? 'hello' : null);
       if (reaction) this.say(reaction);
     };
     const views = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting;
+      seen = entry.intersectionRatio >= 0.5;
       if (firstView && !this.visible) hello = false;
       firstView = false;
       if (this.visible && this.asleep()) sleptInView = true;
       this.sync();
       arrive();
-    });
+    }, { threshold: [0, 0.5] });
     views.observe(canvas);
     const themes = new MutationObserver(paint);
     themes.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -755,9 +775,6 @@ export class MoaiScene {
     const cancelIntro = afterIntro(() => {
       this.introDone = true;
       arrive();
-      if (!this.greet()) return;
-      waveT = 0;
-      this.waving.set(true);
     });
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('pointerdown', onDown);

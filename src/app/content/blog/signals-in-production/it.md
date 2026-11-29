@@ -25,6 +25,10 @@ export class AuthService {
   isLoggedIn = signal<boolean>(this.hasToken());
   currentUser = signal<User | null>(this.getUserFromStorage());
 
+  isAuthenticated(): boolean {
+    return this.isLoggedIn();
+  }
+
   isAdmin(): boolean {
     const user = this.currentUser();
     return user?.role === UserRole.Admin;
@@ -38,7 +42,11 @@ Da quel momento, consumare lo stato diventa una lettura diretta. Nel template, `
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.isLoggedIn() ? true : router.createUrlTree(['/login']);
+  if (auth.isAuthenticated()) {
+    return true;
+  }
+  router.navigate(['/login']);
+  return false;
 };
 ```
 
@@ -46,7 +54,7 @@ Login e logout si riducono a chiamate dirette a `.set()`. I componenti dipendent
 
 ## Cosa scompare dal codice
 
-- **Le sottoscrizioni manuali.** Nessun componente apre un flusso per monitorare la sessione: niente boilerplate di teardown in `ngOnDestroy`, zero memory leak quando l’utente naviga tra pagine complesse.
+- **Le sottoscrizioni manuali.** Nessun componente apre un flusso per monitorare la sessione: niente boilerplate di teardown in `ngOnDestroy`, nessuna sottoscrizione lasciata aperta quando l’utente naviga tra pagine complesse.
 - **I problemi di timing e race condition.** Un signal contiene sempre un valore sincronizzato. Una route guard non rischia mai di essere valutata prima dell’emissione iniziale del subject.
 - **La complessità nel debugging.** Lo stato è un valore puntuale, non un flusso temporale: basta un breakpoint per leggerne il contenuto esatto in qualsiasi momento, senza dover inserire operatori `tap()` per tracciare cosa sta transitando.
 
@@ -54,7 +62,7 @@ Login e logout si riducono a chiamate dirette a `.set()`. I componenti dipendent
 
 I Signals non sostituiscono RxJS; ne chiariscono i confini. La regola che ho adottato in ApexFlow è semplice: **i Signals governano lo stato sincrono presente, RxJS gestisce gli eventi asincroni nel tempo**.
 
-La chiamata HTTP di login rimane un `Observable`, così come le ricerche con debounce e le richieste che devono annullare quelle precedenti. I due mondi comunicano in modo pulito tramite le primitive di interop `toSignal` e `toObservable`, fondamentali per la gestione delle tabelle lato server.
+La chiamata HTTP di login rimane un `Observable`, così come le richieste delle tabelle, dove `switchMap` annulla quella ancora in corso quando ne parte una nuova. I due mondi comunicano in modo pulito tramite le primitive di interop `toSignal` e `toObservable`, fondamentali per la gestione delle tabelle lato server.
 
 ## Dove resta ognuno dei due
 

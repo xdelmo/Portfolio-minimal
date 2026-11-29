@@ -73,4 +73,4 @@ L’architettura risolve tre problemi critici in poche righe:
 
 ## Risultato
 
-Ogni tabella dell’applicazione riutilizza la medesima classe `TablePaginationState`. Il codice dei componenti resta dichiarativo: indica quali dati mostrare e come mapparli, mentre la sincronizzazione tra interfaccia e server passa dal flusso reattivo.
+Ogni tabella dell’applicazione riutilizza la medesima classe `TablePaginationState`, nel componente della pagina o nel suo service facade. Il codice dei componenti resta dichiarativo: indica quali dati mostrare e come mapparli, mentre la sincronizzazione tra interfaccia e server passa dal flusso reattivo.

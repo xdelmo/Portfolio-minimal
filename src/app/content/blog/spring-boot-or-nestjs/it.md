@@ -52,7 +52,7 @@ Dall’altro i modelli TypeScript in Angular, collegati esclusivamente da un con
 ## Il costo operativo della scelta
 
 Costruire su due stack eterogenei comporta compromessi reali:
-- **Doppia catena di build e deployment:** due runtime separati, due gestori di dipendenze (npm e Maven), due pipeline di test e due infrastrutture di hosting (Vercel per il frontend statico, Render con PostgreSQL in Docker per il backend).
+- **Doppia catena di build e deployment:** due runtime separati, due gestori di dipendenze (npm e Maven), due pipeline di test e due infrastrutture di hosting (Vercel per il frontend statico, Render con l’API in un’immagine Docker e PostgreSQL dietro).
 - **Sincronizzazione manuale dei contratti:** modificare una proprietà in un’entità Java richiede un aggiornamento speculare nei tipi TypeScript. In uno scenario aziendale, l’adozione di un approccio contract-first con generazione automatica dei client tramite OpenAPI rappresenterebbe la naturale evoluzione.
 - **Curva di setup iniziale:** configurare l’iniezione delle dipendenze, la sicurezza delle rotte, i vincoli CORS e Spring Data JPA richiede un investimento di tempo superiore rispetto a un rapido bootstrap in Node.js.
 

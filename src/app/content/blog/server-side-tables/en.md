@@ -16,7 +16,7 @@ A server-side table coordinates more interconnected state than it might appear:
 - Sort field and direction (`sortField`, `sortOrder`).
 - Column filters and global search queries (`filters`, `query`).
 
-When these parameters are scattered across isolated component properties, user interactions (column header clicks, filter debounces, page jumps) easily construct partial requests, dropping parameters or introducing race conditions.
+When these parameters are scattered across isolated component properties, user interactions (column header clicks, filter changes, page jumps) easily construct partial requests, dropping parameters or introducing race conditions.
 
 ## Reactive encapsulation: TablePaginationState
 
@@ -73,4 +73,4 @@ This architecture solves three critical concerns cleanly:
 
 ## The result
 
-Every table in ApexFlow reuses this exact `TablePaginationState` pattern. Component code remains purely declarative: it defines what to display and how to map data, letting the reactive system guarantee synchronization between UI and server.
+Every table in ApexFlow reuses this exact `TablePaginationState` pattern, in the page component or in its facade service. Component code remains purely declarative: it defines what to display and how to map data, letting the reactive system guarantee synchronization between UI and server.

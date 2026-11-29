@@ -29,7 +29,12 @@ for (const path of PAGES) {
       if (!stop) continue;
       expect.soft(stop.named, `no name: ${stop.what}`).toBe(true);
       expect.soft(stop.outlined, `no focus ring: ${stop.what}`).toBe(true);
-      expect.soft(stop.visible, `focused off screen: ${stop.what}`).toBe(true);
+      // the browser may still be scrolling the focused element in (smooth scroll in Firefox and WebKit)
+      if (!stop.visible) {
+        await expect
+          .poll(() => page.evaluate(() => { const r = document.activeElement?.getBoundingClientRect(); return !!r && r.bottom > 0 && r.top < innerHeight; }), { message: `focused off screen: ${stop.what}`, timeout: 1500 })
+          .toBe(true);
+      }
       reachedFooter = stop.inFooter;
     }
     expect(reachedFooter, `footer not reached in ${String(MAX_TABS)} Tabs`).toBe(true);

@@ -57,7 +57,7 @@ export const CONTENT_IT: SiteContent = {
       ],
       image: {
         src: 'images/work/apexflow.webp',
-        alt: 'La pagina ordini della dashboard di ApexFlow: una tabella con ID ordine, data, cliente, tipo di servizio, totale e stato del pagamento, con ordinamento, filtri, paginazione e il pulsante Nuovo ordine, accanto alla barra di navigazione',
+        alt: 'La home della dashboard di ApexFlow: quattro schede KPI per fatturato, ordini in attesa, clienti attivi e totali, il grafico del fatturato mensile 2026 e gli elenchi degli ultimi ordini, dei clienti con più fatturato e degli abbonamenti in scadenza, accanto alla barra di navigazione',
         width: 1536,
         height: 1024,
       },

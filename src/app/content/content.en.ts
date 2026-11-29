@@ -59,7 +59,7 @@ export const CONTENT_EN: SiteContent = {
       demoUrl: 'https://dashboard-tesi.vercel.app/welcome',
       image: {
         src: 'images/work/apexflow.webp',
-        alt: 'The orders page of the ApexFlow dashboard: a table of order IDs, dates, customers, service types, totals and payment statuses, with sorting, filters, pagination and a New order button, beside the navigation sidebar',
+        alt: 'The ApexFlow dashboard home: four KPI cards for revenue, pending orders, active and total customers, a monthly revenue chart for 2026, and lists of the latest orders, top customers by revenue and expiring subscriptions, beside the navigation sidebar',
         width: 1536,
         height: 1024,
       },

@@ -58,7 +58,7 @@ test('extractLastmod takes the newest JSON-LD date, sitemapXml prints it', () =>
   assert.equal(extractLastmod(page), '2026-11-21');
   assert.equal(extractLastmod('<html></html>'), null);
   const xml = sitemapXml([{ canonical: 'https://x.it/en/', alternates: [], lastmod: '2026-11-21' }, { canonical: 'https://x.it/it/', alternates: [], lastmod: null }]);
-  assert.match(xml, /<loc>https:\/\/x.it\/en\/<\/loc>\n    <lastmod>2026-11-21<\/lastmod>/);
+  assert.match(xml, /<loc>https:\/\/x.it\/en\/<\/loc>\n {4}<lastmod>2026-11-21<\/lastmod>/);
   assert.equal(xml.match(/<lastmod>/g).length, 1);
 });
 

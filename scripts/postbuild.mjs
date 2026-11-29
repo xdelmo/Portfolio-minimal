@@ -11,7 +11,7 @@ import { withScriptsAfterPaint } from './after-paint.mjs';
 import { geoFiles } from './geo-files.mjs';
 import { INITIAL_JS_BUDGET, SW_KILL_SWITCH, fontPreloads, initialScripts, withFontPreload } from './postbuild-helpers.mjs';
 import { HASHED_FILE, contentSecurityPolicy, headersFile, inlineScriptHashes } from './security-headers.mjs';
-import { extractOgImage, extractSeoLinks, redirectsFile, robotsTxt, sitemapXml } from './seo-files.mjs';
+import { extractLastmod, missingGeo, extractOgImage, extractSeoLinks, redirectsFile, robotsTxt, sitemapXml } from './seo-files.mjs';
 
 const ROOT = 'dist/portfolio/browser';
 const SITE_URL = 'https://www.emanueledelmonte.it';
@@ -46,7 +46,7 @@ for (const locale of ['en', 'it']) {
       });
     }
     const links = extractSeoLinks(html);
-    if (links) pages.push(links);
+    if (links) pages.push({ ...links, lastmod: extractLastmod(html) });
   }
 }
 // Angular's client-side shell is only for a server that renders on demand: published, it is a page with no title,
@@ -65,6 +65,8 @@ for (const file of geo) {
   await writeFile(join(ROOT, file.path), file.body);
 }
 console.log(`postbuild: ${String(geo.length)} Markdown and llms files`);
+const noGeo = missingGeo(pages, geo);
+if (noGeo.length) throw new Error(`postbuild: pages without a Markdown copy or a line in llms.txt: ${noGeo.join(', ')}`);
 
 await writeFile(join(ROOT, 'sitemap.xml'), sitemapXml(pages));
 await writeFile(join(ROOT, 'robots.txt'), robotsTxt(SITE_URL));

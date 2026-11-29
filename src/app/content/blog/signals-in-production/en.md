@@ -25,6 +25,10 @@ export class AuthService {
   isLoggedIn = signal<boolean>(this.hasToken());
   currentUser = signal<User | null>(this.getUserFromStorage());
 
+  isAuthenticated(): boolean {
+    return this.isLoggedIn();
+  }
+
   isAdmin(): boolean {
     const user = this.currentUser();
     return user?.role === UserRole.Admin;
@@ -38,7 +42,11 @@ From there, consuming state becomes a direct synchronous read. In templates, `au
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.isLoggedIn() ? true : router.createUrlTree(['/login']);
+  if (auth.isAuthenticated()) {
+    return true;
+  }
+  router.navigate(['/login']);
+  return false;
 };
 ```
 
@@ -46,7 +54,7 @@ Logging in and out reduce to direct `.set()` calls. Dependent components update 
 
 ## What disappears from the codebase
 
-- **Manual subscriptions.** No component opens a stream to track authentication: no `ngOnDestroy` cleanup boilerplate, and zero memory leaks when navigating across complex screens.
+- **Manual subscriptions.** No component opens a stream to track authentication: no `ngOnDestroy` cleanup boilerplate, and no subscription left open when navigating across complex screens.
 - **Timing and order bugs.** A signal always holds an immediate value. A route guard never executes before an initial subject emission because there is no stream to wait for.
 - **Debugging guesswork.** State is a tangible value at a point in time, not an ephemeral stream: you can place a breakpoint anywhere and inspect it directly without injecting temporary `tap()` operators.
 
@@ -54,7 +62,7 @@ Logging in and out reduce to direct `.set()` calls. Dependent components update 
 
 Signals do not replace RxJS; they clarify its boundaries. The rule I established in ApexFlow is simple: **Signals govern synchronous present state; RxJS handles asynchronous events over time**.
 
-The login HTTP request remains an `Observable`, as do debounced search inputs and cancellation pipelines where a newer query must abort an in-flight request. The two paradigms integrate via `toSignal` and `toObservable`, which power ApexFlow’s server-side tables.
+The login HTTP request remains an `Observable`, as do the table requests, where `switchMap` lets a newer query abort the one still in flight. The two paradigms integrate via `toSignal` and `toObservable`, which power ApexFlow’s server-side tables.
 
 ## Where that leaves both tools
 

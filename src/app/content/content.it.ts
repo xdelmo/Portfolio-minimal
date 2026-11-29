@@ -51,13 +51,13 @@ export const CONTENT_IT: SiteContent = {
       role: 'La mia tesi in Ingegneria Informatica, costruita durante il tirocinio in IPS S.p.A. nel 2026.',
       result: 'Una sola chiamata API per ogni cambio di filtro, su ogni tabella.',
       summary:
-        'Una dashboard CRM e di analisi con tabelle che ordinano, filtrano e paginano sul server, e ogni vista salvata nell’URL.',
+        'Una dashboard CRM e di analisi con tabelle che ordinano, filtrano e paginano sul server, con una sola chiamata API a ogni cambio.',
       repos: [
         { label: 'Codice del frontend', url: 'https://github.com/xdelmo/dashboard-tesi' },
       ],
       image: {
         src: 'images/work/apexflow.webp',
-        alt: 'La pagina ordini della dashboard di ApexFlow: una tabella con ID ordine, data, cliente, tipo di servizio, totale e stato del pagamento, con ordinamento, filtri e paginazione, accanto alla barra di navigazione',
+        alt: 'La home della dashboard di ApexFlow: quattro schede KPI per fatturato, ordini in attesa, clienti attivi e totali, il grafico del fatturato mensile 2026 e gli elenchi degli ultimi ordini, dei clienti con più fatturato e degli abbonamenti in scadenza, accanto alla barra di navigazione',
         width: 1536,
         height: 1024,
       },
@@ -69,16 +69,16 @@ export const CONTENT_IT: SiteContent = {
           'PrimeNG per i componenti che mostrano molti dati: tabelle, form, dialog e notifiche.',
           'Accesso basato sui ruoli con route guard (impostazioni solo per gli admin, pagine profilo visibili al proprietario o a un admin).',
           'Interceptor HTTP che aggiungono il token e trasformano gli errori delle API in notifiche, in un unico punto.',
-          'API REST in Spring Boot 4 su Java 21 con Spring Data JPA, PostgreSQL e Docker; frontend su Vercel, backend su Render.',
+          'API REST in Spring Boot 4 su Java 21 con Spring Data JPA, PostgreSQL e un’immagine Docker per Render; la demo pubblica su Vercel gira su un mock json-server con lo stesso contratto di query.',
         ],
         decisions: [
           {
             title: 'Signals per lo stato, RxJS dove conta il tempo',
-            body: "Lo stato dell’autenticazione vive nei signal, così i componenti non si iscrivono né si disiscrivono a mano. RxJS resta dove è lo strumento giusto: il debounce dei filtri e l’annullamento delle richieste non più attuali.",
+            body: "Lo stato dell’autenticazione vive nei signal, così i componenti non si iscrivono né si disiscrivono a mano. RxJS resta dove è lo strumento giusto: switchMap annulla la richiesta resa superata da una più recente.",
           },
           {
             title: 'Tabelle lato server con una sola classe di stato riutilizzabile',
-            body: "Una classe TablePaginationState tiene pagina, ordinamento e filtri nell’URL e collega signal e observable con toSignal e toObservable. Cambiare un filtro o una pagina fa partire una sola chiamata, e ogni tabella dell’app riusa la stessa logica.",
+            body: "Una classe TablePaginationState tiene pagina, ordinamento e filtri nei signal, e ogni tabella li trasforma in richieste con toObservable e di nuovo in dati con toSignal. Cambiare un filtro o una pagina fa partire una sola chiamata, e ogni tabella dell’app riusa la stessa logica.",
           },
           {
             title: 'Spring Boot invece di un backend JavaScript',

@@ -36,7 +36,7 @@ So the five list endpoints behave the same way. A new dashboard filter on a fiel
 
 ## Where the dialect ran out
 
-json-server can filter on a related record, such as orders by customer name, because everything sits in one JSON file. In a relational database an order holds only the customer’s id. For `customer.name_like` the order service first finds the matching customers, then filters the orders by their ids:
+My json-server mock filters on a related record, such as orders by customer name, through a custom middleware that reads the whole JSON file. In a relational database an order holds only the customer’s id. For `customer.name_like` the order service first finds the matching customers, then filters the orders by their ids:
 
 ```java
 List<String> customerIds = customerRepository.findAll((root, query, cb) ->

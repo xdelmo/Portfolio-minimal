@@ -52,7 +52,7 @@ On the other side reside TypeScript domain models, bridged solely via a JSON RES
 ## The operational trade-offs
 
 Building across heterogeneous stacks introduces real complexity:
-- **Dual build and deployment chains:** Two distinct runtimes, two dependency managers (npm and Maven), two testing pipelines, and two separate hosting environments (Vercel for the static frontend, Render with PostgreSQL in Docker for the API).
+- **Dual build and deployment chains:** Two distinct runtimes, two dependency managers (npm and Maven), two testing pipelines, and two separate hosting environments (Vercel for the static frontend, Render running the API from a Docker image, with PostgreSQL behind it).
 - **Manual contract synchronization:** Updating a property in a Java entity requires an explicit, synchronized update in TypeScript types. In an enterprise team, adopting a contract-first approach with OpenAPI client code generation would be the natural next step.
 - **Steeper initial setup:** Configuring dependency injection beans, route security, CORS filters, and JPA entities demands a significantly higher initial investment than a quick Node.js setup.
 

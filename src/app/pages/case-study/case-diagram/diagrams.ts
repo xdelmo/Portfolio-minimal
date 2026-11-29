@@ -34,11 +34,11 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
         {
           built: true,
           label: 'Server-side with Signals',
-          caption: 'Every table in ApexFlow reuses TablePaginationState; sharing the URL shares the exact view.',
+          caption: 'Every table in ApexFlow reuses TablePaginationState, so each change costs exactly one API call.',
           steps: [
-            { node: '1. URL and Signals', detail: 'TablePaginationState keeps page, sort and filters in the URL and in Signals.' },
-            { node: '2. Debounced request', detail: 'RxJS debounces filter input and cancels any stale HTTP request in flight.' },
-            { node: '3. One SQL page', detail: 'Spring Boot queries and returns only the visible slice in a single API call.' },
+            { node: '1. State in Signals', detail: 'TablePaginationState keeps page, sort and filters in Signals.' },
+            { node: '2. One request', detail: 'RxJS switchMap sends one request and cancels any stale one still in flight.' },
+            { node: '3. One page back', detail: 'The server returns only the visible slice and the total count.' },
           ],
         },
       ],
@@ -108,11 +108,11 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
         {
           built: true,
           label: 'Lato server con Signals',
-          caption: 'Ogni tabella di ApexFlow riusa TablePaginationState: condividere l’URL condivide la vista esatta.',
+          caption: 'Ogni tabella di ApexFlow riusa TablePaginationState, così ogni cambio costa una sola chiamata API.',
           steps: [
-            { node: '1. URL e Signals', detail: 'TablePaginationState tiene pagina, ordine e filtri nell’URL e nei Signals.' },
-            { node: '2. Richiesta con debounce', detail: 'RxJS attende la scrittura del filtro e annulla le richieste ormai superate.' },
-            { node: '3. Una pagina SQL', detail: 'Spring Boot estrae e restituisce solo la fetta visibile con una sola chiamata.' },
+            { node: '1. Stato nei Signals', detail: 'TablePaginationState tiene pagina, ordine e filtri nei Signals.' },
+            { node: '2. Una richiesta', detail: 'switchMap di RxJS manda una richiesta e annulla quella superata ancora in corso.' },
+            { node: '3. Una pagina indietro', detail: 'Il server restituisce solo la fetta visibile e il conteggio totale.' },
           ],
         },
       ],

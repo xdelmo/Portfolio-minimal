@@ -36,7 +36,7 @@ Così i cinque endpoint di lista si comportano allo stesso modo. Un nuovo filtro
 
 ## Dove il dialetto non bastava
 
-json-server sa filtrare su un record collegato, per esempio gli ordini per nome del cliente, perché sta tutto in un unico file JSON. In un database relazionale l’ordine conserva solo l’id del cliente. Per `customer.name_like` il service degli ordini trova prima i clienti che corrispondono, poi filtra gli ordini per i loro id:
+Il mio mock json-server filtra su un record collegato, per esempio gli ordini per nome del cliente, con un middleware dedicato che legge tutto il file JSON. In un database relazionale l’ordine conserva solo l’id del cliente. Per `customer.name_like` il service degli ordini trova prima i clienti che corrispondono, poi filtra gli ordini per i loro id:
 
 ```java
 List<String> customerIds = customerRepository.findAll((root, query, cb) ->

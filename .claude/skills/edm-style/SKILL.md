@@ -75,6 +75,13 @@ Photos load depixelating (`src/app/depixelate/`, as on locomotive.ca): a canvas 
 
 Projects without a screenshot show their pixel sprite in the same 3:2 frame as the screenshots (`Project.sprite`).
 
+Choosing a project's screenshot (issue #688): show the screen a visitor would remember the product by, usually its home or its richest view, not the screen that illustrates one technical decision (the case study's diagram and text carry that). Before picking it:
+- It shows the product as it is now: after an update, the screen the update added or changed wins over one that looks the same as before.
+- It fills the 3:2 frame: no empty band at the bottom or the side, and content may run past the bottom edge as a hint that the page goes on.
+- It still reads at the half-width copy (768px): charts, cards and large numbers survive the shrink, a dense table of small text does not.
+- It shows a feature in use rather than its idle controls: an open filter, a sorted column, a selected item, real-looking sample data, never an empty state, a login form or a loading spinner.
+- It is captured from the live demo, logged in with the demo account, at 1536×1024 with `deviceScaleFactor: 1`, in the product's light theme, and the alt names what is actually on screen in both content files.
+
 A new section gets **one** idea in this family, not a new visual language. Every page carries at least one (the blog index has its terminal sprite and, on desktop, a stepped project preview card on hover for rows linked to a project via `effects/blog-preview.ts`; case studies carry the stepped architecture diagram `app-case-diagram`, issue #645): a page with none reads as a template.
 
 ## Motion rules

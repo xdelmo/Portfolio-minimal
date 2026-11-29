@@ -51,7 +51,7 @@ export const CONTENT_EN: SiteContent = {
       role: 'My Computer Engineering thesis, built during my internship at IPS S.p.A. in 2026.',
       result: 'One API call per filter change, on every table.',
       summary:
-        'A CRM and analytics dashboard whose tables sort, filter and page on the server, with every view saved in the URL.',
+        'A CRM and analytics dashboard whose tables sort, filter and page on the server, with one API call per change.',
       stack: ['Angular', 'Signals', 'RxJS', 'PrimeNG', 'Tailwind CSS', 'Spring Boot', 'PostgreSQL'],
       repos: [
         { label: 'Frontend code', url: 'https://github.com/xdelmo/dashboard-tesi' },
@@ -59,7 +59,7 @@ export const CONTENT_EN: SiteContent = {
       demoUrl: 'https://dashboard-tesi.vercel.app/welcome',
       image: {
         src: 'images/work/apexflow.webp',
-        alt: 'The orders page of the ApexFlow dashboard: a table of order IDs, dates, customers, service types, totals and payment statuses, with sorting, filters and pagination, beside the navigation sidebar',
+        alt: 'The ApexFlow dashboard home: four KPI cards for revenue, pending orders, active and total customers, a monthly revenue chart for 2026, and lists of the latest orders, top customers by revenue and expiring subscriptions, beside the navigation sidebar',
         width: 1536,
         height: 1024,
       },
@@ -71,16 +71,16 @@ export const CONTENT_EN: SiteContent = {
           'PrimeNG for data-heavy components: tables, forms, dialogs and toasts.',
           'Role-based access with route guards (admin-only settings, profile pages limited to the owner or an admin).',
           'HTTP interceptors that attach the bearer token and turn API errors into toast notifications in one place.',
-          'Spring Boot 4 REST API on Java 21 with Spring Data JPA, PostgreSQL and Docker; frontend on Vercel, backend on Render.',
+          'Spring Boot 4 REST API on Java 21 with Spring Data JPA, PostgreSQL and a Docker image for Render; the public demo on Vercel runs on a json-server mock with the same query contract.',
         ],
         decisions: [
           {
             title: 'Signals for state, RxJS where time matters',
-            body: 'Authentication state lives in signals, so the components never subscribe or unsubscribe by hand. RxJS stays where it is the right tool: debouncing filters and cancelling stale requests.',
+            body: 'Authentication state lives in signals, so the components never subscribe or unsubscribe by hand. RxJS stays where it is the right tool: switchMap cancels a request that a newer one has made stale.',
           },
           {
             title: 'Server-side tables with one reusable state class',
-            body: 'A TablePaginationState class keeps page, sort and filters in the URL and bridges signals and observables with toSignal and toObservable. Changing a filter or a page triggers exactly one API call, and every table in the app reuses the same logic.',
+            body: 'A TablePaginationState class keeps page, sort and filters in signals, and each table turns them into requests with toObservable and back into data with toSignal. Changing a filter or a page triggers exactly one API call, and every table in the app reuses the same logic.',
           },
           {
             title: 'Spring Boot instead of a JavaScript backend',

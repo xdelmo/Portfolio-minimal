@@ -23,9 +23,15 @@ test('a post has its title, its date, code the keyboard can reach and a way to i
   await expect(page.locator('h1')).toHaveText('Ten records is easy, ten thousand is engineering');
   await expect(page.locator('.post .meta time')).toHaveText('2 March 2026');
   const code = page.locator('.prose pre').first();
+  // a tab stop only while it overflows (issue #695)
+  await expect.poll(() => code.evaluate((el) => el.hasAttribute('tabindex') === el.scrollWidth > el.clientWidth)).toBe(true);
+  await code.evaluate((el) => { el.style.width = '120px'; });
   await expect(code).toHaveAttribute('tabindex', '0');
   await code.focus();
   await expect(code).toBeFocused();
+  await code.evaluate((el) => { el.style.width = '3000px'; el.style.maxWidth = 'none'; });
+  await expect(code).not.toHaveAttribute('tabindex');
+  await code.evaluate((el) => { el.removeAttribute('style'); });
   await expect(page.locator('script[type="application/ld+json"]#ld-page')).toHaveCount(1);
   expect(await page.locator('#ld-page').textContent()).toContain('"BlogPosting"');
   await page.locator('.more .next').click();

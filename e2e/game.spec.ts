@@ -75,6 +75,19 @@ test('the code unlocks the cheat card, Press start the plain one', async ({ page
   await expect(plain.locator('dd').nth(2)).toHaveText('3');
 });
 
+// issue #695: Safari has no closedby yet, there Escape and the button close it
+test('a click outside closes the card', async ({ page }) => {
+  await page.goto('/en/');
+  await page.locator('app-site-footer').getByRole('button', { name: 'Press start' }).click();
+  const pause = page.getByRole('dialog', { name: 'Pause' });
+  await expect(pause).toBeVisible();
+  test.skip(!(await page.evaluate(() => 'closedBy' in HTMLDialogElement.prototype)), 'no closedby');
+  await pause.getByRole('heading', { name: 'Pause' }).click();
+  await expect(pause).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(pause).toBeHidden();
+});
+
 // issue #133: reading every case study earns the Explorer achievement, kept in local storage
 test('reading every case study unlocks Explorer, with a notice on the last one', async ({ page }) => {
   const pause = page.getByRole('dialog', { name: 'Pause' });

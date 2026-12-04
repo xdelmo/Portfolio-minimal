@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { testProviders } from '../../../testing/test-providers';
 import { Title } from '@angular/platform-browser';
 import { CONTENT_EN } from '../../content/content.en';
+import { BLOG } from '../../content/blog';
 import { CaseStudy, sectionBeingRead, tocProgress } from './case-study';
 
 describe('CaseStudy', () => {
@@ -50,7 +51,11 @@ describe('CaseStudy', () => {
   });
 
   it('has no posts section for a project nobody wrote about (#1)', async () => {
-    const el = await render('pokeverba');
+    TestBed.configureTestingModule({ providers: [...testProviders(), { provide: BLOG, useValue: [] }] });
+    const fixture = TestBed.createComponent(CaseStudy);
+    fixture.componentRef.setInput('slug', 'pokeverba');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
     expect([...el.querySelectorAll('h2')].map((h) => h.textContent.trim())).not.toContain('I wrote about it');
   });
 

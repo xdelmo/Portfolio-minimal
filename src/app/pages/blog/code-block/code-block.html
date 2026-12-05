@@ -20,7 +20,7 @@
         </button>
       }
     </div>
-    <pre tabindex="0"><code [class]="lang() ? 'language-' + lang() : null" [innerHTML]="highlightedCode()"></code></pre>
+    <pre #pre [attr.tabindex]="scrollable() ? 0 : null"><code [class]="lang() ? 'language-' + lang() : null" [innerHTML]="highlightedCode()"></code></pre>
     <span class="visually-hidden" role="status">
       @if (copied()) {
         <span i18n="@@blog.copiedStatus">Code copied</span>

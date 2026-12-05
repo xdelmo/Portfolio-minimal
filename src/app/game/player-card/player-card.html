@@ -1,4 +1,4 @@
-    <dialog #dialog class="card band--ink" aria-labelledby="game-title" (close)="done.emit()">
+    <dialog #dialog closedby="any" class="card band--ink" aria-labelledby="game-title" (close)="done.emit()">
       @if (cheat()) {
         <h2 id="game-title" i18n="@@game.cheat">Cheat activated</h2>
       } @else {

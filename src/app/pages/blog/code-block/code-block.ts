@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ViewEncapsulation, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
 import { burstPixels } from '../../../motion/pixel-burst';
 
 /** How long the button says "Copied" before it offers to copy again. */
@@ -54,7 +54,7 @@ export function highlightCode(raw: string, lang?: string): string {
 
 /**
  * A code block of a blog post (issue #191, issue #315): ink on paper in a hard frame, scrolling sideways inside itself
- * (focusable, so the keyboard scrolls it too), with a language indicator tag and a copy button on the frame's top edge.
+ * (focusable while it overflows, so the keyboard scrolls it too), with a language indicator tag and a copy button on the frame's top edge.
  * The button appears once the page runs and the browser offers a clipboard, so it never sits there doing nothing;
  * copied, its icon steps into a tick.
  */
@@ -69,15 +69,23 @@ export class CodeBlock {
   readonly code = input.required<string>();
   readonly lang = input<string>();
   protected readonly highlightedCode = computed(() => highlightCode(this.code(), this.lang()));
+  private readonly pre = viewChild.required<ElementRef<HTMLElement>>('pre');
+  /** A tab stop only when it overflows (issue #695); true in the prerendered page, where nothing can measure it. */
+  protected readonly scrollable = signal(true);
   protected readonly canCopy = signal(false);
   protected readonly copied = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.canCopy.set(typeof (navigator.clipboard as Clipboard | undefined)?.writeText === 'function');
+      const pre = this.pre().nativeElement;
+      const size = new ResizeObserver(() => { this.scrollable.set(pre.scrollWidth > pre.clientWidth); });
+      size.observe(pre);
+      destroyRef.onDestroy(() => { size.disconnect(); });
     });
-    inject(DestroyRef).onDestroy(() => {
+    destroyRef.onDestroy(() => {
       clearTimeout(this.timer);
     });
   }

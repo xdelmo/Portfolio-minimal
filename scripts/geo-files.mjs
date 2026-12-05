@@ -77,6 +77,7 @@ export function llmsTxt(contents, blog = {}) {
       '',
       `- [${c.person.name} — ${c.person.role}](${url(locale, 'index.md')}): ${c.hero.headline}`,
       ...c.projects.map((p) => `- [${p.title}](${url(locale, `work/${p.slug}.md`)}): ${p.summary}`),
+      ...(blog[locale]?.length ? [`- [Blog — ${c.person.name}](${url(locale, 'blog.md')}): ${locale === 'it' ? 'tutti gli articoli' : 'all posts'}`] : []),
       ...(blog[locale] ?? []).map((a) => `- [${a.title}](${url(locale, `blog/${a.slug}.md`)}): ${a.description}`),
     ].join('\n'),
   );

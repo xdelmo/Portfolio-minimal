@@ -21,7 +21,7 @@ Una sezione blog che parte da tre post tecnici pubblicati su LinkedIn (Signals n
   - legge le cartelle;
   - ferma il build su lingua mancante, campo mancante, data non valida, date o progetto diversi tra le lingue, progetto sconosciuto;
   - converte il Markdown con `marked` (dipendenza di sviluppo, niente JavaScript in più per chi legge);
-  - scrive `src/app/content/blog.generated.ts` (escluso da git): per lingua, gli articoli dal più recente, con HTML, Markdown sorgente, data formattata (`Intl.DateTimeFormat`, `dateStyle: long`) e minuti di lettura (parole / 220, arrotondato in su).
+  - scrive `src/app/content/blog.en.generated.ts` e `src/app/content/blog.it.generated.ts` (esclusi da git): un modulo per lingua con gli articoli dal più recente, HTML, data formattata (`Intl.DateTimeFormat`, `dateStyle: long`) e minuti di lettura (parole / 220, arrotondato in su), senza `markdown` a runtime (letto direttamente dai sorgenti in `postbuild`).
 - Evidenziazione sintassi leggera senza dipendenze esterne (`CodeBlock` con `ViewEncapsulation.None` e token di marca AA su `--surface`, nessun verde).
 - I `<pre>` hanno `tabindex="0"`: scorrono in orizzontale e la tastiera deve raggiungerli (axe `scrollable-region-focusable`).
 

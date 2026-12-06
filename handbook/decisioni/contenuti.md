@@ -6,7 +6,7 @@ Pagine, copie Markdown, `llms.txt` e immagini Open Graph nascono dagli stessi fi
 
 ## Blog
 
-Ogni post è `src/app/content/blog/<slug>/{en,it}.md` con un frontmatter piatto (`title`, `description`, `date`, opzionali `updated`, `project`, `linkedin`). `scripts/blog.mjs` li trasforma nel modulo generato `blog.generated.ts`, letto tramite il token `BLOG`, e ferma il build se a un post manca una lingua o un campo.
+Ogni post è `src/app/content/blog/<slug>/{en,it}.md` con un frontmatter piatto (`title`, `description`, `date`, opzionali `updated`, `project`, `linkedin`). `scripts/blog.mjs` li trasforma nei moduli generati per lingua `blog.en.generated.ts` e `blog.it.generated.ts` (senza `markdown` a runtime), caricati in modo lazy da `resolveBlog` e letti tramite il token `BLOG`, e ferma il build se a un post manca una lingua o un campo.
 
 ## Link ai repository
 

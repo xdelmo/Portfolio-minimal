@@ -18,8 +18,8 @@ jobs:
     name: Lint & Unit Tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -37,14 +37,14 @@ jobs:
     name: Build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-portfolio
           path: dist/portfolio
@@ -55,19 +55,19 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist-portfolio
           path: dist/portfolio
       - run: npm run lhci
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-lhci
           path: .lighthouseci
@@ -121,18 +121,18 @@ jobs:
             browser: webkit
             shard: 2/2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist-portfolio
           path: dist/portfolio
       - name: Cache Playwright browser
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-24.04-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
@@ -141,7 +141,7 @@ jobs:
       - name: Run E2E tests
         run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-e2e-${{ matrix.project }}-shard-${{ strategy.job-index }}
           path: |
@@ -154,7 +154,7 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -169,20 +169,20 @@ jobs:
             echo "No changed specs"
           fi
       - if: steps.diff.outputs.changed == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - if: steps.diff.outputs.changed == 'true'
         run: npm ci
       - if: steps.diff.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist-portfolio
           path: dist/portfolio
       - if: steps.diff.outputs.changed == 'true'
         name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-24.04-all-${{ hashFiles('package-lock.json') }}
@@ -193,7 +193,7 @@ jobs:
         name: Run E2E changed
         run: npm run e2e:changed
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-e2e-changed
           path: |

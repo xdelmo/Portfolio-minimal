@@ -9,7 +9,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number }}
+  group: claude-review-${{ github.ref }}
   cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}
 
 jobs:
@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - if: env.HAS_TOKEN != 'true'
         run: echo "::notice::Secret CLAUDE_CODE_OAUTH_TOKEN mancante, review saltata"
@@ -36,7 +37,7 @@ jobs:
           show_full_output: true
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
+            PR NUMBER: ${{ env.PR_NUMBER }}
 
             Fai la review di questa PR di un frontend. Lint, unit test, build, e2e con axe su più browser, Lighthouse e npm audit girano già nella CI: non ripeterli.
             Cerca quello che la CI non vede:

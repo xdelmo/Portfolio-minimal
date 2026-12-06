@@ -22,6 +22,6 @@ Quali repository sono pubblici non è mai scritto a mano nel codice.
 ## SEO e agenti
 
 - un grafo JSON-LD per pagina;
-- `sitemap.xml` con hreflang, costruita dai tag canonical e hreflang delle pagine prerenderizzate;
-- `llms.txt` e una copia Markdown di ogni pagina, per gli agenti AI;
+- `sitemap.xml` con hreflang, costruita dai tag canonical e hreflang delle pagine prerenderizzate; il `<lastmod>` di una pagina è la data più recente tra `datePublished` e `dateModified` nel suo JSON-LD (post e indice del blog), quindi il campo `updated` di un post cambia quando cambia il testo;
+- `llms.txt` (con l'indice del blog e ogni post) e una copia Markdown di ogni pagina, per gli agenti AI: il postbuild ferma il build se una pagina della sitemap non ha la sua copia Markdown o la sua riga in `llms.txt`;
 - un'immagine Open Graph per pagina e per lingua.

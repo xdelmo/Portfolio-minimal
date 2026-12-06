@@ -1,8 +1,19 @@
 # Emanuele Del Monte — Portfolio
 
+[![CI](https://github.com/xdelmo/Portfolio-minimal/actions/workflows/ci.yml/badge.svg)](https://github.com/xdelmo/Portfolio-minimal/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xdelmo/Portfolio-minimal)](https://github.com/xdelmo/Portfolio-minimal/releases)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fdf854ce-9fd0-442d-8e79-9cedb4bd8100/deploy-status)](https://app.netlify.com/sites/emanueledelmonte/deploys)
+[![License](https://img.shields.io/github/license/xdelmo/Portfolio-minimal)](LICENSE)
 
 The source of [www.emanueledelmonte.it](https://www.emanueledelmonte.it): a bilingual (English and Italian) portfolio built with Angular 22, fully prerendered to static HTML and hosted on Netlify.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/home-light.png">
+    <img src="docs/images/home-light.png" width="100%" alt="Home page hero with pixel cloud, Instrument Sans and Instrument Serif typography, and navigation header">
+  </picture>
+</p>
 
 ## Run it
 
@@ -32,7 +43,8 @@ The design spec keeps a dated list of changes: [docs/superpowers/specs/2026-10-0
 ## How it is built
 
 - **Two locale builds** with `@angular/localize`. Long content lives in `src/app/content/content.{en,it}.ts`; UI strings in `src/locale/messages.it.xlf`.
-- **Static prerender** of every page, standalone components, signals and zoneless change detection; Three.js loads later through `@defer`, and each language's content is its own lazy chunk, so the initial JavaScript stays under 144 KB gzip (the build fails above it). Project images and the contact photo are WebP with a half-width copy for `srcset`.
+- **Static prerender** of every page, standalone components, signals and zoneless change detection; Three.js loads later through `@defer`, and each language's content and blog data are their own lazy chunks (no runtime Markdown), so the initial JavaScript stays under 75 KB gzip (the build fails above it). Project images and the contact photo are WebP with a half-width copy for `srcset`.
+- **Blog**: bilingual posts live in `src/app/content/blog/<slug>/{en,it}.md` with flat frontmatter; `scripts/blog.mjs` compiles them at build time into per-locale lazy chunks, feeds `lastmod` into `sitemap.xml`, and indexes them in `llms.txt`.
 - **Pixel cloud**: the hero draws a cloud of pastel pixels on a canvas from pure, unit-tested functions; it drifts with the wind on the seam grid round a soft clearing that follows the headline, composes once the intro lifts, pulls back from the pointer and ripples on tap. As the hero scrolls away, the copy fades out, the cloud closes over the clearing cell by cell while the wind speeds up slightly, and cloud and hero seam crumble together from the top (playing backwards on scroll back). It pauses offscreen and becomes a still picture with reduced motion.
 - **Two voices**: Instrument Sans carries the text, Instrument Serif italic the curious half of the headline and the About statement (preloaded only where it is used); prose runs at about 75 characters a line with no word alone on the last one.
 - **Motion**: GSAP, ScrollTrigger and SplitText load as a lazy chunk after hydration. A once-per-session intro on every screen, titles that rise line by line, a hero whose headline drifts and grows as it scrolls away while the copy fades and the pixel cloud closes and crumbles with its seam, a header that hides on scroll down, project pictures whose arrow button the cursor snaps to (hiding the system pointer, so there is only one) and which grows into a View pill on hover while the picture drifts slightly with the mouse, project screenshots that reveal themselves through a 1-bit dither in the theme's ink and paper before the colour photo fades in, a pinned experience deck of jobs (oldest first, ending on the current one) under a pixel chapter track that fills with it and jumps to a job on click, tool levels as rows where the type size is the level (what I use every day, what runs in production, side projects), coloured section bands, a contact band that widens to full bleed. Pins and pointer effects need a 1024px screen with hover; with reduced motion GSAP is not even loaded.
@@ -47,7 +59,9 @@ The design spec keeps a dated list of changes: [docs/superpowers/specs/2026-10-0
 - **Forced colours**: in Windows High Contrast the rules, markers and pixel seams keep visible system colours.
 - **Search and AI agents**: JSON-LD graph per page, sitemap with hreflang, `llms.txt` and a Markdown copy of every page generated from the same content files, Open Graph image per page and language.
 - **Netlify**: language redirect on `/` (with the `nf_lang` cookie from the language switch), per-locale 404s, legacy Gatsby URLs, and a generated `_redirects` that serves case studies at their canonical URL without a trailing-slash 301. Pull request preview: `https://deploy-preview-<n>--emanueledelmonte.netlify.app`.
-- **Privacy**: no analytics, no third-party scripts; `/privacy` (linked from the footer, `noindex`) lists exactly what the browser keeps (the `nf_lang` cookie, the theme, three session entries). Update it before adding any analytics.
+- **Privacy**: no analytics, no third-party scripts; `/privacy` (linked from the footer, `noindex`) lists exactly what the browser keeps (the `nf_lang` cookie, three local storage entries, and four session storage entries). Update it before adding any analytics.
 - **Quality gates**: strict ESLint, Vitest, Playwright with axe (WCAG 2.2 AA, both themes) on Chromium, Firefox, WebKit and mobile emulation, Lighthouse CI, `npm audit` on production dependencies, CodeQL, weekly Dependabot updates and a Claude review on every pull request.
 
-The CV is available on request, not in this repository.
+## License
+
+[BSD Zero Clause License](LICENSE) (0BSD). The CV is available on request, not in this repository.

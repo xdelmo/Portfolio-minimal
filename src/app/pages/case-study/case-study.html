@@ -89,7 +89,7 @@
         }
 
         <!-- the next project, so a reader goes on without going back to the home (issue #91) -->
-        <nav class="more" i18n-aria-label="@@case.more" aria-label="More projects">
+        <nav class="more page-more" i18n-aria-label="@@case.more" aria-label="More projects">
           <app-contact-prompt />
           @if (next(); as n) {
             <a class="next" data-snap-zone [class.next--tall]="n.image && n.image.height > n.image.width" [routerLink]="['/work', n.slug]">

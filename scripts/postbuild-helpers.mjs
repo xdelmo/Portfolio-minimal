@@ -16,7 +16,7 @@ export function fontPreloads(html, { sans, serif }) {
 // #359); importing both again (about +6 KB) must fail here. 143 since the moai stands on every page (issue #393): its
 // figure left the home's lazy chunk for the shell, 141.2 KB. 146 since the route preloading and the page-change bar
 // (issue #322), 144.4 KB. 148 since the inner-page footer seam (issue #642, FooterSeam behind @defer), 146.7 KB
-export const INITIAL_JS_BUDGET = 148 * 1024;
+export const INITIAL_JS_BUDGET = 75 * 1024;
 
 export function initialScripts(html) {
   const found = new Set();

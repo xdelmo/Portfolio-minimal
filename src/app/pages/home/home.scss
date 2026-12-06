@@ -16,11 +16,10 @@
 }
 .hero {
   position: relative;
+  isolation: isolate;
   align-content: center;
   text-align: center;
   min-height: calc(100svh - var(--header-h));
-  // full bleed: the cloud runs edge to edge, so the text keeps the container's gutters itself
-  // even padding now the buttons are gone: the text sits lower, so more cloud shows above it (issue #339)
   padding: var(--space-8) var(--gutter);
 }
 .copy {
@@ -107,10 +106,6 @@
   .next-link:hover .next-arrow {
     transform: translate(0.12em, -0.12em);
   }
-}
-// the field sits behind the hero text: a cloud around a clearing for it (issue #304)
-.hero {
-  isolation: isolate;
 }
 .field {
   position: absolute;

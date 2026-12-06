@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { currentUrl } from '../core/current-url';
-import { CORNER_GAP, CORNER_PX } from '../motion/effects/moai';
 import { MoaiFigure } from './moai-figure/moai-figure';
-import { MOAI_DESKTOP } from './moai-cues';
+import { CORNER_GAP, CORNER_PX, MOAI_DESKTOP } from './moai-cues';
 
 /**
  * The moai on every page but the home, which has its own in the About (issue #393, #416). On desktop it stands in the bottom-right

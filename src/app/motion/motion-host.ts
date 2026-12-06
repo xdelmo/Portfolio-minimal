@@ -19,6 +19,8 @@ export interface Motion extends MotionLib {
  */
 export type Effect = (root: HTMLElement, motion: Motion) => (() => void) | undefined;
 
+export type EffectInput = readonly Effect[] | (() => Promise<readonly Effect[]>);
+
 /**
  * Resolves after the next frame has been painted: a frame callback runs just before a paint, a task queued from it
  * just after. On a fast device hydration ends before the first paint, and fetching GSAP then would put its 50 KB
@@ -54,7 +56,7 @@ const CONDITIONS = {
   host: { '[attr.data-motion]': 'state()' },
 })
 export class MotionHost {
-  readonly appMotion = input.required<readonly Effect[]>();
+  readonly appMotion = input.required<EffectInput>();
   protected readonly state = signal<'pending' | 'ready' | 'off'>('pending');
 
   constructor() {
@@ -81,13 +83,10 @@ export class MotionHost {
           revert = () => {
             mm.revert();
           };
-          // matchMedia re-runs (and reverts) an effect when a condition flips, e.g. resizing across 1024px. The revert
-          // gives the elements their inline style back but GSAP keeps its cached transform: so each version of an
-          // effect sets every transform property the other version moves, or the next one inherits it (issue #109:
-          // the phones' x stayed on the tool rings). Clearing the cache here instead breaks the new version's tweens.
-          // One task per effect, in page order: all at once they held the main thread for one long task at load
-          // (Lighthouse's Total Blocking Time on the home).
-          for (const effect of this.appMotion()) {
+          const input = this.appMotion();
+          const effects = typeof input === 'function' ? await input() : input;
+          if (isDestroyed()) return;
+          for (const effect of effects) {
             await nextTask();
             if (isDestroyed()) return;
             mm.add(CONDITIONS, (ctx) => {

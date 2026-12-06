@@ -8,9 +8,7 @@ import { BackToTop } from './layout/back-to-top/back-to-top';
 import { SiteFooter } from './layout/site-footer/site-footer';
 import { PixelCursor } from './layout/pixel-cursor';
 import { SiteIntro } from './layout/site-intro/site-intro';
-import { cursorEffect } from './motion/effects/cursor';
-import { introEffect } from './motion/effects/intro';
-import { scrambleEffect } from './motion/effects/scramble';
+import type { EffectInput } from './motion/motion-host';
 import { SiteHeader } from './layout/site-header/site-header';
 import { MoaiGuest } from './voxel/moai-guest';
 
@@ -22,8 +20,9 @@ import { MoaiGuest } from './voxel/moai-guest';
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly cursor = [cursorEffect, scrambleEffect];
-  protected readonly intro = [introEffect];
+  protected readonly cursor: EffectInput = () =>
+    Promise.all([import('./motion/effects/cursor'), import('./motion/effects/scramble')]).then(([c, s]) => [c.cursorEffect, s.scrambleEffect]);
+  protected readonly intro: EffectInput = () => import('./motion/effects/intro').then((m) => [m.introEffect]);
 
   constructor() {
     // after the router opens another page, the focus moves to its main content (issue #181): the link that was pressed

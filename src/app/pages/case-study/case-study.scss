@@ -114,11 +114,7 @@
       }
     }
     .more {
-      display: grid;
       justify-items: stretch;
-      gap: var(--space-3);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--rule);
     }
     .more app-contact-prompt,
     .more .touch-line {
@@ -151,20 +147,9 @@
       gap: var(--space-1);
       align-content: center;
     }
-    .next-label {
-      color: var(--fg-muted);
-      font-size: var(--step--1);
-    }
     .not-found-home {
       display: grid;
       justify-items: start;
-    }
-    .next-title {
-      font-size: var(--step-3);
-      font-weight: 600;
-      font-variation-settings: 'wdth' 85;
-      line-height: 1.1;
-      text-wrap: balance;
     }
     .next-result {
       max-width: 42ch;
@@ -229,11 +214,6 @@
     .next-arrow app-pixel-arrow {
       width: 16px;
       height: 16px;
-    }
-    .next:hover .next-title {
-      text-decoration: underline;
-      text-decoration-thickness: 0.06em;
-      text-underline-offset: 0.1em;
     }
     @media (hover: hover) {
       .next:hover .next-arrow-label {

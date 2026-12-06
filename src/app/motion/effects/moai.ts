@@ -1,10 +1,7 @@
 import type { Effect } from '../motion-host';
+import { CORNER_GAP, CORNER_PX } from '../../voxel/moai-cues';
 import { MOAI_TRANSIT, MOAI_TRANSIT_ROWS, moaiTransit } from '../../voxel/moai-transit';
 
-/** The moai's height in the corner, and its distance from the window's edges (issue #270). */
-export const CORNER_PX = 140;
-export const CORNER_GAP = 16;
-/** Where the moai stops below the header, as `position: sticky` held it before (--space-8). */
 const PIN_GAP = 64;
 
 /** Where the element's foot sits in the page, transforms aside: offsets ignore them, the smoother's and the effect's own. */

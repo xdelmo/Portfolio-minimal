@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [master, devel]
 
+permissions:
+  contents: read
+
 # scripts/public-repos.mjs (run by npm ci) asks GitHub's API; with the token it is not rate-limited by the runner's shared IP
 env:
   GITHUB_TOKEN: ${{ github.token }}
@@ -20,7 +23,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         env:
           BRANCH: ${{ github.head_ref }}
         run: node scripts/branch-name.mjs "$BRANCH"
@@ -28,6 +31,7 @@ jobs:
       - run: npm run lint
       - run: npx ng test --no-watch
       - run: npm run test:scripts
+      - run: npm audit --omit=dev --audit-level=high
 
   build:
     name: Build

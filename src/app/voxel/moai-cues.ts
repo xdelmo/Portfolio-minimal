@@ -3,6 +3,8 @@ import type { Reaction } from './voice';
 
 /** Where the moai follows the pointer and speaks: desktop with a mouse (moai-scene.ts, moai-guest.ts). */
 export const MOAI_DESKTOP = '(min-width: 1024px) and (pointer: fine)';
+export const CORNER_PX = 140;
+export const CORNER_GAP = 16;
 
 /**
  * What the rest of the site tells the moai (issue #393): the copy button, the theme, the game, a case study read. Kept

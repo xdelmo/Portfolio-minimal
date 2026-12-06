@@ -13,18 +13,7 @@ import { ExperienceTimeline } from '../../sections/experience-timeline/experienc
 import { SideQuests } from '../../sections/side-quests/side-quests';
 import { StackList } from '../../sections/stack-list/stack-list';
 import { WorkList } from '../../sections/work-list/work-list';
-import { dissolveEffect } from '../../motion/effects/dissolve';
-import { aboutWordsEffect } from '../../motion/effects/about-words';
-import { parallaxEffect } from '../../motion/effects/parallax';
-import { experienceEffect } from '../../motion/effects/experience';
-import { figuresEffect } from '../../motion/effects/figures';
-import { finaleEffect } from '../../motion/effects/finale';
-import { heroEffect } from '../../motion/effects/hero';
-import { moaiEffect } from '../../motion/effects/moai';
-import { stackLevelsEffect } from '../../motion/effects/stack-levels';
-import { threadEffect } from '../../motion/effects/thread';
-import { workHoverEffect } from '../../motion/effects/work-hover';
-import { type Effect, MotionHost } from '../../motion/motion-host';
+import { type EffectInput, MotionHost } from '../../motion/motion-host';
 import { MoaiFigure } from '../../voxel/moai-figure/moai-figure';
 import { MoaiPeek } from '../../voxel/moai-peek';
 import { GithubMark } from '../../layout/github-mark';
@@ -45,7 +34,7 @@ export class Home {
   protected readonly head = voices(this.content.hero.headline, this.content.hero.voice);
   protected readonly statement = voices(this.content.aboutStatement, this.content.aboutVoice);
   protected readonly lede = around(this.content.hero.lede, this.content.hero.peek);
-  protected readonly effects: readonly Effect[] = [heroEffect, moaiEffect, workHoverEffect, experienceEffect, stackLevelsEffect, finaleEffect, dissolveEffect, threadEffect, aboutWordsEffect, figuresEffect, parallaxEffect];
+  protected readonly effects: EffectInput = () => import('../../motion/home-effects').then((m) => m.HOME_EFFECTS);
   // the band colour first (most cells), then the pixel tints that crumble off it
   protected readonly heroSeam = ['--px-3', '--px-2', '--px-4', '--px-5', '--px-6'];
   protected readonly aboutSeam = ['--band-pastel-bg', '--px-2', '--px-4', '--px-5'];

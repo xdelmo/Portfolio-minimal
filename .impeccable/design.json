@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-26T09:50:00Z",
+  "generatedAt": "2026-12-06T17:51:00Z",
   "title": "Design System: edm.",
   "extensions": {
     "colorMeta": {
@@ -116,6 +116,7 @@
       { "name": "The Sentence Case Rule", "body": "Sentence case everywhere. No all-caps labels, eyebrows, monospace metadata, middle-dot meta strings, arrows appended to links, or a single accented word in a headline. Two exceptions: the full name beside the moai mark in the header, in tracked capitals on two lines; and the pixel arrow after the giant contact title, which is the title's own action (it links to LinkedIn), not a decoration on a link.", "section": "typography" },
       { "name": "The Width Not Weight Rule", "body": "Hierarchy comes from size and the `wdth` axis at weight 600; don't add weights for emphasis. The one second face is the `voice` role: the sans is the method, the italic serif is the curiosity.", "section": "typography" },
       { "name": "The Eight Rule", "body": "Every space, icon, cell and image dimension is a multiple of 8px.", "section": "layout" },
+      { "name": "The Remembered Screen Rule", "body": "A project's screenshot is the screen a visitor would remember the product by (home or richest view, current version, filling 3:2, readable at 768px), not the one that illustrates a technical decision (edm-style, issue #688).", "section": "layout" },
       { "name": "The Hard Shadow Rule", "body": "No soft drop shadows. A shadow, where one exists, is a solid offset with no blur.", "section": "elevation" },
       { "name": "The Stepped Edge Rule", "body": "If a shape would be smooth, draw it in pixels instead.", "section": "shapes" }
     ],

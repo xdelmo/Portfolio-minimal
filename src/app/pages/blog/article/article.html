@@ -71,7 +71,7 @@
             }
           </nav>
         }
-        <nav class="more" i18n-aria-label="@@blog.more" aria-label="After this post">
+        <nav class="more page-more" i18n-aria-label="@@blog.more" aria-label="After this post">
           @if (project(); as p) {
             <a class="next" [routerLink]="['/work', p.slug]">
               <span class="next-label" i18n="@@blog.project">The project behind it</span>

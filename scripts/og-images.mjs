@@ -5,7 +5,7 @@
 /* global document -- the evaluate callbacks run in the page */
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { BLOG } from '../src/app/content/blog.generated.ts';
+import { buildBlog, readSources } from './blog.mjs';
 import { CONTENT_EN } from '../src/app/content/content.en.ts';
 import { CONTENT_IT } from '../src/app/content/content.it.ts';
 import { voices } from '../src/app/content/voices.ts';
@@ -44,6 +44,7 @@ function cloud(boxes, seed) {
   return `<svg width="${String(W)}" height="${String(H)}" shape-rendering="crispEdges" opacity="${String(CLOUD_ALPHA)}">${rects}</svg>`;
 }
 
+const BLOG = buildBlog(await readSources(), CONTENT_EN.projects.map((p) => p.slug));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 for (const [locale, c] of [['en', CONTENT_EN], ['it', CONTENT_IT]]) {

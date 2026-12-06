@@ -210,6 +210,8 @@ Spacing comes only from the 8px scale (`space-1` … `space-16`). Home sections 
 
 **The Eight Rule.** Every space, icon, cell and image dimension is a multiple of 8px.
 
+**The Remembered Screen Rule.** A project's screenshot is the screen a visitor would remember the product by (home or richest view, current version, filling 3:2, readable at 768px), not the one that illustrates a technical decision (edm-style, issue #688).
+
 ## Elevation & Depth
 
 Flat. Depth comes from tonal layering (page, surface, band) and from the living objects, never from shadows. The single shadow in the system is the hard 4px offset (`4px 4px 0` in ink), used on the primary button hover, the case study next-project card hover (`case-study.scss`), and the desktop blog index project preview card (`blog-index.scss`), a pixel-art lift rather than a soft one. The one overlay is the player card's `scrim`, black at 60% behind the dialog in both themes. Soft round shapes appear only as light, made with radial gradients, never `filter: blur`.

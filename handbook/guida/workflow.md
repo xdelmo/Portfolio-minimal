@@ -28,13 +28,19 @@ gitGraph
 
 | Job | Cosa fa |
 |---|---|
-| Lint & Unit Tests | nome del branch, lint, Vitest, test degli script |
+| Lint & Unit Tests | nome del branch, lint, Vitest, test degli script, `npm audit` sulle dipendenze di produzione (si ferma da `high` in su) |
 | Build | il build completo, pubblicato come artifact per i job successivi |
 | Lighthouse CI | performance mobile sul build |
 | E2E | Chromium, Firefox, Android, WebKit, iPhone, divisi in shard |
 | E2E Changed Specs | ripete 5 volte le spec cambiate dalla pull request, per scovare i test instabili |
 | CI ok | passa solo se tutti i job sopra sono passati o saltati: è l'unico controllo obbligatorio per il merge, così GitHub lo aspetta anche con l'auto-merge |
 | Docs | controllo dei dati sensibili e `mkdocs build --strict`; da `master` pubblica questo handbook su GitHub Pages |
+
+## Sicurezza e manutenzione
+
+- **Dependabot** (`.github/dependabot.yml`) apre ogni settimana una pull request verso `devel` per le dipendenze npm e una per le GitHub Actions, raggruppate. Il controllo del nome del branch salta i suoi; per il resto passa dalla stessa CI e va in merge quando `CI ok` è verde.
+- **CodeQL** gira con la configurazione di default di GitHub.
+- **Review di Claude** (`.github/workflows/claude-review.yml`): su ogni pull request, se esiste il secret `CLAUDE_CODE_OAUTH_TOKEN`, commenta solo ciò che la CI non vede (logica, sicurezza, accessibilità da tastiera, prestazioni, docs rimasti indietro), con `file:riga` per ogni rilievo. Senza il secret il job lo segnala e si chiude.
 
 Per un fallimento in CI: `gh run download <run-id>` scarica i `test-results`; si leggono i passi e le durate dal `trace.zip` prima di cambiare qualcosa, e si corregge la causa invece di rilanciare finché diventa verde.
 

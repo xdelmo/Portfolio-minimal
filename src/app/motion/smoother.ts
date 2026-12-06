@@ -1,6 +1,4 @@
 /// <reference types="gsap" />
-// GSAP's ScrollSmoother (issue #159), without importing GSAP: the app shell asks whether it runs, the GSAP chunk starts it.
-import type { ScrollSmoother } from 'gsap/ScrollSmoother';
 
 /** sessionStorage key: 'off' keeps the native scroll (the e2e set it, a test about smoothing removes it). */
 export const SMOOTH_OFF_KEY = 'smooth-scroll';

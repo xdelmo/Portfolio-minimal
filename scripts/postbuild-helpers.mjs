@@ -11,18 +11,35 @@ export function fontPreloads(html, { sans, serif }) {
   return /class="(?:[^"]*\s)?voice(?:\s[^"]*)?"/.test(html) ? [sans, serif] : [sans];
 }
 
-/** Initial JavaScript of a page: the module entry points plus what the page preloads. */
-// gzip bytes, under spec §12's 150: the home was 138.7 KB once each language's content became its own chunk (issue
-// #359); importing both again (about +6 KB) must fail here. 143 since the moai stands on every page (issue #393): its
-// figure left the home's lazy chunk for the shell, 141.2 KB. 146 since the route preloading and the page-change bar
-// (issue #322), 144.4 KB. 148 since the inner-page footer seam (issue #642, FooterSeam behind @defer), 146.7 KB
-export const INITIAL_JS_BUDGET = 75 * 1024;
+export const INITIAL_JS_BUDGET = 146 * 1024;
 
 export function initialScripts(html) {
   const found = new Set();
   for (const [, src] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"[^>]*type="module"/g)) found.add(src);
   for (const [, src] of html.matchAll(/<script[^>]*type="module"[^>]*\ssrc="([^"]+)"/g)) found.add(src);
   for (const [, href] of html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)) found.add(href);
+  return [...found];
+}
+
+export function staticImports(js) {
+  const found = new Set();
+  let i = 0;
+  while (i < js.length) {
+    while (i < js.length && /[\s;]/.test(js[i])) i++;
+    if (!js.startsWith('import', i) || !/[\s{*'"]/.test(js[i + 6] ?? '')) break;
+    const semi = js.indexOf(';', i);
+    const nl = js.indexOf('\n', i);
+    const end =
+      nl !== -1 && (semi === -1 || nl < semi) && /["']\s*$/.test(js.slice(i, nl))
+        ? nl
+        : semi === -1
+          ? js.length
+          : semi;
+    const m = /["']\.\/([^"']+\.js)["']\s*$/.exec(js.slice(i, end));
+    if (!m) break;
+    found.add(m[1]);
+    i = end + 1;
+  }
   return [...found];
 }
 

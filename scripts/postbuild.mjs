@@ -9,7 +9,7 @@ import { PUBLIC_REPOS } from '../src/app/content/public-repos.generated.ts';
 import { onlyPublic } from '../src/app/content/public-repos.ts';
 import { withScriptsAfterPaint } from './after-paint.mjs';
 import { geoFiles } from './geo-files.mjs';
-import { INITIAL_JS_BUDGET, SW_KILL_SWITCH, fontPreloads, initialScripts, withFontPreload } from './postbuild-helpers.mjs';
+import { INITIAL_JS_BUDGET, SW_KILL_SWITCH, fontPreloads, initialScripts, staticImports, withFontPreload } from './postbuild-helpers.mjs';
 import { HASHED_FILE, contentSecurityPolicy, headersFile, inlineScriptHashes } from './security-headers.mjs';
 import { extractLastmod, missingGeo, extractOgImage, extractSeoLinks, redirectsFile, robotsTxt, sitemapXml } from './seo-files.mjs';
 
@@ -78,7 +78,18 @@ const hashed = (await readdir(ROOT, { recursive: true })).map((path) => path.spl
 await writeFile(join(ROOT, '_headers'), headersFile(contentSecurityPolicy(hashes), hashed));
 console.log(`postbuild: sitemap.xml with ${pages.length} pages, robots.txt, _redirects, _headers (${hashes.length} inline script hashes, ${hashed.length} hashed files cached)`);
 
+const seen = new Set();
+const queue = initialScripts(homeHtml);
 let initialBytes = 0;
-for (const file of initialScripts(homeHtml)) initialBytes += gzipSync(await readFile(join(ROOT, 'en', file))).length;
+while (queue.length) {
+  const file = queue.shift();
+  if (seen.has(file)) continue;
+  seen.add(file);
+  const buf = await readFile(join(ROOT, 'en', file));
+  initialBytes += gzipSync(buf).length;
+  for (const dep of staticImports(buf.toString('utf8'))) {
+    if (!seen.has(dep)) queue.push(dep);
+  }
+}
 console.log(`postbuild: initial JavaScript ${(initialBytes / 1024).toFixed(1)} KB gzip (budget ${String(INITIAL_JS_BUDGET / 1024)} KB)`);
 if (initialBytes > INITIAL_JS_BUDGET) throw new Error('postbuild: initial JavaScript is over budget');

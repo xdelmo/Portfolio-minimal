@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SW_KILL_SWITCH, fontPreloads, initialScripts, withFontPreload } from './postbuild-helpers.mjs';
+import { SW_KILL_SWITCH, fontPreloads, initialScripts, staticImports, withFontPreload } from './postbuild-helpers.mjs';
 
 const html = '<html><head><base href="/en/"><link rel="stylesheet" href="styles.css"></head><body></body></html>';
 
@@ -28,6 +28,21 @@ test('lists the entry module and its modulepreloads once each', () => {
 
 test('ignores inline scripts', () => {
   assert.deepEqual(initialScripts('<script>window.x = 1</script>'), []);
+});
+
+test('collects leading static chunk imports including minified and side-effect forms', () => {
+  const js = 'import{n as m}from"./chunk-A.js";import"./chunk-B.js";import*as c from\'./chunk-C.js\';function f(){}';
+  assert.deepEqual(staticImports(js), ['chunk-A.js', 'chunk-B.js', 'chunk-C.js']);
+});
+
+test('collects semicolon-less and multiline static imports', () => {
+  const js = "import a from './chunk-A.js'\nimport {\n  b,\n} from './chunk-B.js';\nconst x = 1;";
+  assert.deepEqual(staticImports(js), ['chunk-A.js', 'chunk-B.js']);
+});
+
+test('ignores dynamic imports and statements after code begins', () => {
+  assert.deepEqual(staticImports('import{a}from"./chunk-A.js";const f=()=>import("./lazy.js");'), ['chunk-A.js']);
+  assert.deepEqual(staticImports('import("./lazy.js");'), []);
 });
 
 // issue #289: the old Gatsby site's service worker kept serving it at / to its past visitors

@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Commands
 
 - Node 24 (from `.nvmrc`; Angular 22 needs ≥ 24.15) lives in `~/.local/node/current` on both machines; the `SessionStart` hook in `.claude/settings.json` puts it on the PATH, so commands need no prefix (run each one from the worktree, never `cd` into the main checkout)
@@ -15,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run lhci` — Lighthouse CI against the built site (mobile, performance ≥ 0.95, best of 3 runs). On the Linux PC `scripts/lhci.sh` runs it with Playwright's Chromium and no sandbox. It serves `dist` statically, so `lighthouserc.json` lists case studies with a trailing slash (the slash-less URL would cost a redirect Netlify does not make)
 - `npm run i18n:extract` — regenerate `src/locale/messages.xlf` (git-ignored, generated) after changing template strings, then add the units by hand to `messages.it.xlf` (the only tracked one)
 - `npm run verify:deploy -- <url>` — checks redirects, 404s and the SEO/GEO files on a Netlify deploy (preview or production)
-- `npm run test:scripts` — tests for the build scripts (`node --test scripts/*.test.mjs`)
+- `npm run test:scripts` — tests for the build scripts (`node --test scripts/*.test.mjs`); `agent-rules.test.mjs` keeps this file under 24000 bytes (agy truncates past it) and `AGENTS.md` its symlink
 - `npm run verify:quick` — lint, unit and script tests in about a minute (no build, no e2e): the check while iterating, `verify` stays the gate. TestBeds for pages and sections take `testProviders()` from `src/testing/test-providers.ts`
 - Handbook (issue #454): public MkDocs Material site in Italian, pages in `handbook/`, nav in `mkdocs.yml`, published on GitHub Pages from `master` by `.github/workflows/docs.yml`. Build it with `python3 -m venv .venv && .venv/bin/pip install -r handbook/requirements.txt`, then `.venv/bin/mkdocs serve` or `build --strict`. It is public: no secrets, hook URLs, e-mail addresses, local paths, private repo names, nor content from `docs/launch/`, `docs/superpowers/` or `.claude/`; `node scripts/handbook-check.mjs` stops on the first four and its test runs in `test:scripts`. Its look follows the site (`handbook/stylesheets/extra.css`, the site's own font file, the moai in `handbook/.overrides/.icons/`)
 

@@ -18,4 +18,17 @@ describe('SiteHeader', () => {
     expect(cta?.getAttribute('rel')).toBe('me noopener');
     expect(cta?.getAttribute('aria-describedby')).toBe('new-tab');
   });
+
+  it('keeps the logo visible text inside its accessible name', async () => {
+    TestBed.configureTestingModule({
+      providers: [...testProviders(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(SiteHeader);
+    await fixture.whenStable();
+    const logo = (fixture.nativeElement as HTMLElement).querySelector('.logo');
+    const text = logo?.textContent.replace(/\s+/g, ' ').trim().toLowerCase() ?? '';
+    const label = logo?.getAttribute('aria-label')?.toLowerCase() ?? '';
+    expect(text).toBe(CONTENT_EN.person.name.toLowerCase());
+    expect(label).toContain(text);
+  });
 });

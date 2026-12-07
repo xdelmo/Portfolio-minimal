@@ -5,76 +5,159 @@ on:
     branches: [master, devel]
   pull_request:
     branches: [master, devel]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# scripts/public-repos.mjs (run by npm ci) asks GitHub's API; with the token it is not rate-limited by the runner's shared IP
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      full_check: ${{ steps.plan.outputs.full_check }}
+      build: ${{ steps.plan.outputs.build }}
+      e2e: ${{ steps.plan.outputs.e2e }}
+      lhci: ${{ steps.plan.outputs.lhci }}
+      e2e_changed: ${{ steps.plan.outputs.e2e_changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        name: Classify changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            plan=$(node scripts/ci-changes.mjs < /dev/null)
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            if files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[] | "\(.status)\t\(.filename)", (if .previous_filename then "removed\t\(.previous_filename)" else empty end)'); then
+              plan=$(printf '%s\n' "$files" | node scripts/ci-changes.mjs)
+            else
+              plan=$(node scripts/ci-changes.mjs --truncated < /dev/null)
+            fi
+          else
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              plan=$(node scripts/ci-changes.mjs --truncated < /dev/null)
+            elif files=$(gh api "repos/$GH_REPO/compare/$BEFORE...$AFTER" --jq '(if (.files | length) >= 300 then "TRUNCATED" else empty end), (.files[] | "\(.status)\t\(.filename)", (if .previous_filename then "removed\t\(.previous_filename)" else empty end))'); then
+              if printf '%s\n' "$files" | grep -qx 'TRUNCATED'; then
+                plan=$(printf '%s\n' "$files" | node scripts/ci-changes.mjs --truncated)
+              else
+                plan=$(printf '%s\n' "$files" | node scripts/ci-changes.mjs)
+              fi
+            else
+              plan=$(node scripts/ci-changes.mjs --truncated < /dev/null)
+            fi
+          fi
+          printf '%s\n' "$plan"
+          printf '%s\n' "$plan" >> "$GITHUB_OUTPUT"
+
   check:
     name: Lint & Unit Tests
+    needs: changes
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - if: needs.changes.outputs.full_check == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - if: needs.changes.outputs.full_check != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
       - if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         env:
           BRANCH: ${{ github.head_ref }}
         run: node scripts/branch-name.mjs "$BRANCH"
-      - run: npm ci
-      - run: npm run lint
-      - run: npx ng test --no-watch
-      - run: npm run test:scripts
-      - run: npm audit --omit=dev --audit-level=high
+      - if: needs.changes.outputs.full_check == 'true'
+        run: npm ci --no-audit --no-fund
+      - if: needs.changes.outputs.full_check == 'true'
+        run: npm run lint
+      - if: needs.changes.outputs.full_check == 'true'
+        run: npx ng test --no-watch
+      - if: needs.changes.outputs.full_check == 'true'
+        run: npm run test:scripts
+      - if: needs.changes.outputs.full_check == 'true'
+        run: npm audit --omit=dev --audit-level=high
+      - if: needs.changes.outputs.full_check != 'true'
+        run: node scripts/handbook-check.mjs
+      - if: needs.changes.outputs.full_check != 'true'
+        run: node --test scripts/branch-name.test.mjs scripts/ci-changes.test.mjs scripts/handbook-check.test.mjs scripts/inline-size.test.mjs scripts/workflow-inputs.test.mjs
 
   build:
     name: Build
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-24.04
+    outputs:
+      pw_version: ${{ steps.pw.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - id: pw
+        run: echo "version=$(node -p "JSON.parse(require('fs').readFileSync('package-lock.json','utf8')).packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-portfolio
           path: dist/portfolio
           retention-days: 1
 
   lhci:
-    name: Lighthouse CI
-    needs: build
+    name: Lighthouse CI (${{ matrix.shard }})
+    needs: [changes, build]
+    if: needs.changes.outputs.lhci == 'true'
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1/2
+            index: '1'
+          - shard: 2/2
+            index: '2'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v8
         with:
           name: dist-portfolio
           path: dist/portfolio
-      - run: npm run lhci
+      - run: npm run lhci -- --shard=${{ matrix.shard }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: reports-lhci
+          name: reports-lhci-${{ matrix.index }}
           path: .lighthouseci
 
   e2e:
     name: E2E (${{ matrix.name }})
-    needs: build
+    needs: [changes, build]
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -84,64 +167,87 @@ jobs:
             project: chromium
             browser: chromium
             shard: 1/2
+            workers: 2
           - name: Chromium (2/2)
             project: chromium
             browser: chromium
             shard: 2/2
-          - name: Firefox (1/3)
+            workers: 2
+          - name: Firefox (1/2)
             project: firefox
             browser: firefox
-            shard: 1/3
-          - name: Firefox (2/3)
+            shard: 1/2
+            workers: 4
+          - name: Firefox (2/2)
             project: firefox
             browser: firefox
-            shard: 2/3
-          - name: Firefox (3/3)
-            project: firefox
-            browser: firefox
-            shard: 3/3
-          - name: Android
+            shard: 2/2
+            workers: 4
+          - name: Android (1/2)
             project: android
             browser: chromium
-            shard: 1/1
-          - name: WebKit (1/2)
-            project: webkit
-            browser: webkit
             shard: 1/2
-          - name: WebKit (2/2)
+            workers: 2
+          - name: Android (2/2)
+            project: android
+            browser: chromium
+            shard: 2/2
+            workers: 2
+          - name: WebKit (1/3)
             project: webkit
             browser: webkit
-            shard: 2/2
+            shard: 1/3
+            workers: 3
+          - name: WebKit (2/3)
+            project: webkit
+            browser: webkit
+            shard: 2/3
+            workers: 3
+          - name: WebKit (3/3)
+            project: webkit
+            browser: webkit
+            shard: 3/3
+            workers: 3
           - name: iPhone (1/2)
             project: iphone
             browser: webkit
             shard: 1/2
+            workers: 3
           - name: iPhone (2/2)
             project: iphone
             browser: webkit
             shard: 2/2
+            workers: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v8
         with:
           name: dist-portfolio
           path: dist/portfolio
-      - name: Cache Playwright browser
-        uses: actions/cache@v4
+      - id: pw-cache
+        name: Cache Playwright browser
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-24.04-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright ${{ matrix.browser }}
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+          key: playwright-24.04-${{ matrix.browser }}-${{ needs.build.outputs.pw_version }}
+      - if: matrix.browser != 'webkit' && steps.pw-cache.outputs.cache-hit != 'true'
+        name: Install Playwright ${{ matrix.browser }}
+        run: npx playwright install ${{ matrix.browser }}
+      - if: matrix.browser == 'webkit' && steps.pw-cache.outputs.cache-hit != 'true'
+        name: Install Playwright webkit
+        run: npx playwright install --with-deps webkit
+      - if: matrix.browser == 'webkit' && steps.pw-cache.outputs.cache-hit == 'true'
+        name: Install WebKit system dependencies
+        run: npx playwright install-deps webkit
       - name: Run E2E tests
-        run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
+        run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }} --workers=${{ matrix.workers }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-e2e-${{ matrix.project }}-shard-${{ strategy.job-index }}
           path: |
@@ -149,63 +255,76 @@ jobs:
             test-results
 
   e2e-changed:
-    name: E2E Changed Specs
-    if: github.event_name == 'pull_request'
-    needs: build
+    name: E2E Changed (${{ matrix.name }})
+    needs: [changes, build]
+    if: needs.changes.outputs.e2e_changed == 'true'
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chromium
+            browser: chromium
+            projects: --project=chromium
+            workers: 2
+          - name: Android
+            browser: chromium
+            projects: --project=android
+            workers: 2
+          - name: Firefox
+            browser: firefox
+            projects: --project=firefox
+            workers: 4
+          - name: WebKit
+            browser: webkit
+            projects: --project=webkit
+            workers: 3
+          - name: iPhone
+            browser: webkit
+            projects: --project=iphone
+            workers: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: diff
-        name: Check changed specs
-        run: |
-          base=$(git merge-base HEAD "origin/${GITHUB_BASE_REF:-devel}" 2>/dev/null || true)
-          if [ -n "$base" ] && [ -n "$(git diff --name-only --diff-filter=AM "$base" -- 'e2e/*.spec.ts')" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Changed specs found"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No changed specs"
-          fi
-      - if: steps.diff.outputs.changed == 'true'
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - if: steps.diff.outputs.changed == 'true'
-        run: npm ci
-      - if: steps.diff.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v8
         with:
           name: dist-portfolio
           path: dist/portfolio
-      - if: steps.diff.outputs.changed == 'true'
-        name: Cache Playwright browsers
-        uses: actions/cache@v4
+      - id: pw-cache
+        name: Cache Playwright browser
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-24.04-all-${{ hashFiles('package-lock.json') }}
-      - if: steps.diff.outputs.changed == 'true'
-        name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
-      - if: steps.diff.outputs.changed == 'true'
-        name: Run E2E changed
-        run: npm run e2e:changed
+          key: playwright-24.04-${{ matrix.browser }}-${{ needs.build.outputs.pw_version }}
+      - if: matrix.browser != 'webkit' && steps.pw-cache.outputs.cache-hit != 'true'
+        name: Install Playwright ${{ matrix.browser }}
+        run: npx playwright install ${{ matrix.browser }}
+      - if: matrix.browser == 'webkit' && steps.pw-cache.outputs.cache-hit != 'true'
+        name: Install Playwright webkit
+        run: npx playwright install --with-deps webkit
+      - if: matrix.browser == 'webkit' && steps.pw-cache.outputs.cache-hit == 'true'
+        name: Install WebKit system dependencies
+        run: npx playwright install-deps webkit
+      - name: Run E2E changed
+        run: npm run e2e:changed -- ${{ matrix.projects }} --workers=${{ matrix.workers }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: reports-e2e-changed
+          name: reports-e2e-changed-${{ matrix.name }}
           path: |
             playwright-report
             test-results
 
-  # The one check the devel/master ruleset requires, so GitHub's auto-merge waits for the
-  # whole CI without listing every shard by name (a renamed shard would block every PR).
   ci-ok:
     name: CI ok
     if: always()
-    needs: [check, build, lhci, e2e, e2e-changed]
+    needs: [changes, check, build, lhci, e2e, e2e-changed]
     runs-on: ubuntu-24.04
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

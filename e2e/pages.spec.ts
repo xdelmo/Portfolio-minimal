@@ -7,26 +7,35 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const PAGES = ['/en/', '/it/', ...CASE_STUDIES, '/en/404', '/it/404', '/en/privacy/', '/it/privacy/', '/en/blog', '/it/blog/signals-in-production'];
 
 for (const path of PAGES) {
-  test.describe(path, () => {
-    test('loads without console errors and scrolls to the footer', async ({ page }) => {
-      const errors: string[] = [];
-      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-      page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(path);
-      await expect(page.locator('h1')).toHaveCount(1);
-      await page.locator('footer').scrollIntoViewIfNeeded();
-      await expect(page.locator('footer')).toBeInViewport();
-      expect(errors).toEqual([]);
-    });
-
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`meets WCAG 2.2 AA in the ${colorScheme} theme (axe)`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme });
-        await page.goto(path);
-        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-        expect(results.violations).toEqual([]);
+  test(`${path} loads without errors, meets WCAG 2.2 AA in light and dark themes, and scrolls to the footer`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveCount(1);
+    const light = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(light.violations).toEqual([]);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.evaluate(async () => {
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => undefined)),
+      );
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
       });
-    }
+    });
+    const dark = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(dark.violations).toEqual([]);
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await expect(page.locator('footer')).toBeInViewport();
+    expect(errors).toEqual([]);
   });
 }
 

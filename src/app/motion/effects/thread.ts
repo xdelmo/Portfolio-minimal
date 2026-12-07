@@ -1,4 +1,3 @@
-import type { ScrollTrigger as Trigger } from 'gsap/ScrollTrigger';
 import type { Effect } from '../motion-host';
 
 /**
@@ -17,29 +16,25 @@ export const threadEffect: Effect = (root, { ScrollTrigger }) => {
     return node;
   });
 
-  // a pinned section (the experience deck) stands still while the page scrolls through its pin spacer: its node and
-  // the dashes follow the scroll the pin uses up, or they would run away from a title that does not move
-  // `pin` is set at runtime on pinning triggers but missing from GSAP's types
-  type Pin = Trigger & { pin?: Element };
-  // only pins that take up scroll: one without pin spacing (the moai, `data-sticky`) rides along while the page moves on,
-  // and counted it slid the dashes twice as fast as the scroll (issue #336)
-  const pinsIn = (): Pin[] =>
-    (ScrollTrigger.getAll() as Pin[]).filter((t) => t.pin && t.vars.pinSpacing !== false && trail.contains(t.pin));
-  // measured from the scroll ScrollTrigger is at in this tick, not scrollY nor the pin's progress: under smooth scroll
-  // the content trails the native scroll, and the thread updates before the pin, so the pin's progress is a frame old
-  // (hundreds of pixels in the first frames of a glide: the node ran away from its title, issue #172)
-  const used = (pin: Pin): number => Math.min(Math.max(pin.scroll() - pin.start, 0), pin.end - pin.start);
+  type Trigger = ReturnType<typeof ScrollTrigger.getAll>[number];
+  const pinEl = (t: Trigger): Element | undefined => (t as { pin?: Element }).pin;
+  const pinsIn = (): Trigger[] =>
+    ScrollTrigger.getAll().filter((t) => {
+      const pin = pinEl(t);
+      return !!pin && t.vars.pinSpacing !== false && trail.contains(pin);
+    });
+  const used = (pin: Trigger): number => Math.min(Math.max(pin.scroll() - pin.start, 0), pin.end - pin.start);
 
   let tops: number[] = [];
-  let pinOf: (Pin | undefined)[] = [];
+  let pinOf: (Trigger | undefined)[] = [];
   const place = (): void => {
     const base = trail.getBoundingClientRect().top;
     const pins = pinsIn();
-    pinOf = titles.map((title) => pins.find((pin) => pin.pin?.contains(title)));
+    pinOf = titles.map((title) => pins.find((pin) => pinEl(pin)?.contains(title)));
     tops = titles.map((title, i) => {
       const box = title.getBoundingClientRect();
-      const pin = pinOf[i]?.pin;
-      // inside a pin: where the title is when the pin starts, at the top of its spacer
+      const entry = pinOf[i];
+      const pin = entry ? pinEl(entry) : undefined;
       const top = pin?.parentElement
         ? pin.parentElement.getBoundingClientRect().top - base + box.top - pin.getBoundingClientRect().top
         : box.top - base;

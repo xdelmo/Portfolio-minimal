@@ -53,7 +53,7 @@ export class FooterSeam {
         const tween = gsap.to(seam, {
           '--p': 1,
           ease: 'none',
-          scrollTrigger: { trigger: footer, start: 'top-=48 bottom', end: 'clamp(bottom bottom)', scrub: true, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: footer, start: 'top-=48 bottom', end: 'clamp(bottom-=8 bottom)', scrub: true, invalidateOnRefresh: true },
         });
         kill = () => {
           tween.scrollTrigger?.kill();

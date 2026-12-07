@@ -7,11 +7,14 @@ import { release } from 'node:os';
 const webkitAvailable =
   !!process.env['CI'] || !!process.env['PW_WEBKIT'] || (process.platform === 'darwin' && Number(release().split('.')[0]) >= 24);
 
+const CHROMIUM_ONLY = [/\/(links|repos|manifest|privacy|fixtures)\.spec\.ts$/];
+const MOBILE_ONLY = [/\/touch\.spec\.ts$/];
+const DESKTOP_ONLY = [/\/idle\.spec\.ts$/];
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  // The fanless MacBook Air overheats with one browser per two cores; override with --workers.
-  workers: process.env['CI'] ? undefined : 2,
+  workers: process.env['CI'] ? 4 : 2,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? 'github' : 'list',
@@ -24,16 +27,25 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'android', use: { ...devices['Pixel 7'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: MOBILE_ONLY },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: [...CHROMIUM_ONLY, ...MOBILE_ONLY] },
+    { name: 'android', use: { ...devices['Pixel 7'] }, testIgnore: [...CHROMIUM_ONLY, ...DESKTOP_ONLY] },
     ...(webkitAvailable
       ? [
-          // WebKit in the Linux image is several times slower than the others on the fanless Mac: a router navigation or
-          // a replayed click took over 5 s there while CI passed, one test per push (#213). Its waits get three times
-          // as long; a test about a deadline sets its own timeout
-          { name: 'webkit', use: { ...devices['Desktop Safari'] }, expect: { timeout: 15_000 }, timeout: 90_000 },
-          { name: 'iphone', use: { ...devices['iPhone 15'] }, expect: { timeout: 15_000 }, timeout: 90_000 },
+          {
+            name: 'webkit',
+            use: { ...devices['Desktop Safari'] },
+            testIgnore: [...CHROMIUM_ONLY, ...MOBILE_ONLY],
+            expect: { timeout: 15_000 },
+            timeout: 90_000,
+          },
+          {
+            name: 'iphone',
+            use: { ...devices['iPhone 15'] },
+            testIgnore: [...CHROMIUM_ONLY, ...DESKTOP_ONLY],
+            expect: { timeout: 15_000 },
+            timeout: 90_000,
+          },
         ]
       : []),
   ],

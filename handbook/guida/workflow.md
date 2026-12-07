@@ -26,13 +26,16 @@ gitGraph
 
 ## La CI
 
+Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso branch o pull request (`concurrency`) e adatta i job in base all'evento e ai file toccati (`Detect Changes`, `scripts/ci-changes.mjs`). Le pull request di sola documentazione saltano `npm ci`, build, E2E e Lighthouse; i merge su `devel` o `master` eseguono solo controlli e build (la suite completa resta avviabile a mano via `workflow_dispatch`). I browser Playwright sono messi in cache per versione del pacchetto, non per l'intero `package-lock.json`.
+
 | Job | Cosa fa |
 |---|---|
-| Lint & Unit Tests | nome del branch, lint, Vitest, test degli script, `npm audit` sulle dipendenze di produzione (si ferma da `high` in su) |
+| Detect Changes | classifica evento e file toccati (`scripts/ci-changes.mjs`) per saltare i job non necessari |
+| Lint & Unit Tests | nome del branch, lint, Vitest, test degli script e `npm audit` sul codice; controllo rapido su sola documentazione (senza `npm ci`) |
 | Build | il build completo, pubblicato come artifact per i job successivi |
-| Lighthouse CI | performance mobile sul build |
-| E2E | Chromium, Firefox, Android, WebKit, iPhone, divisi in shard |
-| E2E Changed Specs | ripete 5 volte le spec cambiate dalla pull request, per scovare i test instabili |
+| Lighthouse CI | performance mobile sul build, diviso in 2 shard (`scripts/lhci.sh --shard`) |
+| E2E | Chromium, Firefox, Android, WebKit, iPhone, divisi in shard bilanciati |
+| E2E Changed | ripete 5 volte le spec cambiate dalla pull request, in parallelo per motore browser |
 | CI ok | passa solo se tutti i job sopra sono passati o saltati: è l'unico controllo obbligatorio per il merge, così GitHub lo aspetta anche con l'auto-merge |
 | Docs | controllo dei dati sensibili e `mkdocs build --strict`; da `master` pubblica questo handbook su GitHub Pages |
 

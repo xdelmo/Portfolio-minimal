@@ -14,7 +14,7 @@ const DESKTOP_ONLY = [/\/idle\.spec\.ts$/];
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: process.env['CI'] ? 4 : 2,
+  workers: 2,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? 'github' : 'list',

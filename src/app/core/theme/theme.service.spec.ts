@@ -25,6 +25,15 @@ describe('ThemeService', () => {
     expect(localStorage.getItem('theme')).toBe(after);
   });
 
+  it('keeps <meta name="color-scheme"> on the chosen theme', () => {
+    const meta = document.head.appendChild(document.createElement('meta'));
+    meta.name = 'color-scheme';
+    const service = TestBed.inject(ThemeService);
+    service.toggle();
+    expect(meta.content).toBe(service.theme());
+    meta.remove();
+  });
+
   it('toggling back to the system theme clears the stored choice, so the site follows the system again', () => {
     const service = TestBed.inject(ThemeService);
     service.toggle();

@@ -16,6 +16,7 @@ test('parseArticle stops on a missing field, an unknown one or a bad date', () =
   assert.throws(() => parseArticle(md({ ...fields, title: '' }), 'x'), /"title" is missing/);
   assert.throws(() => parseArticle(md({ ...fields, tags: 'a' }), 'x'), /unknown field "tags"/);
   assert.throws(() => parseArticle(md({ ...fields, date: '11/10/2026' }), 'x'), /not a date/);
+  assert.throws(() => parseArticle(md({ ...fields, date: '2026-02-31' }), 'x'), /not a date/);
   assert.throws(() => parseArticle('no frontmatter', 'x'), /no frontmatter/);
 });
 

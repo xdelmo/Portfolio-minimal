@@ -20,7 +20,7 @@ When these parameters are scattered across isolated component properties, user i
 
 ## Reactive encapsulation: TablePaginationState
 
-In ApexFlow, I isolated the entire table lifecycle inside `TablePaginationState`. Each navigation parameter is a discrete `signal`, and a single derived `computed` value generates the HTTP parameters configuration object:
+In ApexFlow, I isolated the entire table lifecycle inside `TablePaginationState` (simplified here). Each navigation parameter is a discrete `signal`, and a single derived `computed` value generates the HTTP parameters configuration object:
 
 ```ts
 export class TablePaginationState {
@@ -73,4 +73,4 @@ This architecture solves three critical concerns cleanly:
 
 ## The result
 
-Every table in ApexFlow reuses this exact `TablePaginationState` pattern, in the page component or in its facade service. Component code remains purely declarative: it defines what to display and how to map data, letting the reactive system guarantee synchronization between UI and server.
+Every server-side table in ApexFlow (customers, orders, products, users) reuses this exact `TablePaginationState` pattern, in the page component or in its facade service. Component code remains purely declarative: it defines what to display and how to map data, letting the reactive system guarantee synchronization between UI and server.

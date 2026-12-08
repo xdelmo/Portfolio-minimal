@@ -139,7 +139,7 @@ export const CONTENT_EN: SiteContent = {
       role: 'Designed and built on my own in 2026, for the wedding of two friends.',
       result: 'A wedding invitation that opens like a real envelope, then stops using the GPU.',
       summary:
-        'A mobile-first digital wedding invitation: a lace envelope in Three.js that opens at a tap, then the day told in eleven slides, with RSVP and offline support.',
+        'A mobile-first digital wedding invitation: a lace envelope in Three.js that opens at a tap, then the day told in eleven content slides, with RSVP and offline support.',
       stack: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Vite'],
       repos: [{ label: 'Code on GitHub', url: 'https://github.com/xdelmo/wedding-3d-invite' }],
       demoUrl: 'https://wedding-3d-invite-demo-five.vercel.app/',
@@ -155,7 +155,7 @@ export const CONTENT_EN: SiteContent = {
         architecture: [
           'A React and TypeScript single-page app built with Vite and styled with Tailwind CSS, mobile first; on a desktop the invitation sits in a phone-sized frame.',
           'The envelope is a Three.js scene: lace flaps that open, a wax seal that lifts away and pearls with physically based materials.',
-          'Eleven full-screen slides with CSS scroll snap, with a countdown, maps and an export to the calendar.',
+          'Eleven full-screen content slides with CSS scroll snap, with a countdown, maps and an export to the calendar.',
           'RSVP answers go to a Google Sheet through Google Apps Script, so there is no server to run; a service worker keeps the invitation working offline as a PWA.',
         ],
         decisions: [

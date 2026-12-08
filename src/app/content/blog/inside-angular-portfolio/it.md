@@ -18,7 +18,7 @@ In combinazione con `@angular/localize`, la pipeline produce due cartelle static
 
 Netlify serve direttamente questi file statici dalla sua CDN globale. Un cookie `nf_lang`, impostato dal selettore di lingua nell’header, viene letto a livello di edge redirect in `netlify.toml` per indirizzare la root `/` alla lingua corretta.
 
-Inoltre, l’applicazione funziona senza `zone.js`. L’architettura è basata esclusivamente su Angular Signals e sulla reattività nativa:
+Inoltre, l’applicazione funziona senza `zone.js` (zoneless è il predefinito da Angular 21). L’architettura è basata su Angular Signals e sulla reattività nativa (codice ridotto):
 
 ```ts
 export const appConfig: ApplicationConfig = {
@@ -36,11 +36,11 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Senza Zone.js, il change detection viene eseguito solo quando i segnali cambiano effettivamente valore, eliminando il monkey patching degli eventi del browser e riducendo il payload JavaScript iniziale.
+Senza Zone.js, la change detection parte da notifiche esplicite (signal letti nei template, listener di eventi, `markForCheck`, pipe `async`) invece che dal monkey patching delle API del browser, e il payload JavaScript iniziale si riduce.
 
 ## Caricamento del primo frame prima degli script
 
-Su mobile, la metrica più delicata per l’esperienza utente è il Largest Contentful Paint (LCP), combinato con il Total Blocking Time (TBT). Nel portfolio, l’elemento LCP è il titolo principale dell’hero, quindi puro testo.
+Su mobile, due delle metriche che Lighthouse pesa di più sono il Largest Contentful Paint (LCP) e il Total Blocking Time (TBT). Nel portfolio, l’elemento LCP è il titolo principale dell’hero, quindi puro testo.
 
 Di default, Angular inietta i tag `<script type="module">` nel documento HTML. Il browser inizia a scaricarli ed eseguirli immediatamente, competendo con il rendering iniziale dei font e del testo.
 
@@ -68,13 +68,13 @@ La soluzione adottata si basa su un caricamento a livelli:
 2. **Caricamento sequenziale con `MOTION_LOADER`**: il token aspetta il primo frame, importa GSAP e i plugin uno alla volta, e `MotionHost` avvia ogni effetto in un proprio task `setTimeout` per evitare un unico blocco lungo sulla CPU.
 3. **Preferenze utente prima di tutto**: con `prefers-reduced-motion: reduce` GSAP non viene nemmeno caricato. ScrollSmoother gira solo su `(hover: hover)` e `(pointer: fine)`, mentre i pin desktop richiedono almeno `1024px` con hover, lasciando ai dispositivi touch lo scorrimento nativo.
 
-Tra le sezioni della home page, giunzioni a gradini disegnate con livelli di path SVG (`PixelDissolve`) si formano e si dissolvono in sincronia con la posizione di scroll tramite una variabile CSS `--p`:
+Tra le sezioni della home page, giunzioni a gradini disegnate con livelli di path SVG (`PixelDissolve`) si formano e si dissolvono in sincronia con la posizione di scroll tramite una variabile CSS `--p`. In versione semplificata:
 
 ```scss
 .seam {
   position: absolute;
   inset-inline: calc(50% - 50vw);
-  height: var(--space-6); // 48px: three rows of 16px cells
+  height: var(--space-6); // 48px: tre file di celle da 16px
 }
 ```
 

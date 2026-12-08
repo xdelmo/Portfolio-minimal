@@ -22,13 +22,13 @@ Per massimizzare la velocità di rilascio iniziale, NestJS sarebbe stata la scel
 
 ## Perché ho scelto comunque Spring Boot
 
-Il primo motivo è stato il mercato a cui puntavo. Quasi tutti gli annunci per Angular che leggevo chiedevano Java e Spring Boot sul backend, e la tesi era il momento giusto per imparare lo stack che avrei trovato al lavoro invece di quello più rapido da avviare.
+Il primo motivo è stato il mercato a cui puntavo. La maggior parte degli annunci per Angular che leggevo chiedeva Java e Spring Boot sul backend, e la tesi era il momento giusto per imparare lo stack che avrei trovato al lavoro invece di quello più rapido da avviare.
 
 La seconda motivazione riguarda la **definizione esplicita dei confini architetturali**.
 
 Quando frontend e backend condividono lo stesso linguaggio e lo stesso archivio di tipi, il rischio di accoppiamento occulto è costante: entità di persistenza o dettagli di database rischiano di trapelare direttamente nei componenti grafici. Con due linguaggi distinti il contratto HTTP deve essere esplicito.
 
-Da un lato abbiamo i controller, i repository e le entità JPA in Spring:
+Da un lato abbiamo i controller, i repository e le entità JPA in Spring (in forma semplificata):
 
 ```java
 @RestController

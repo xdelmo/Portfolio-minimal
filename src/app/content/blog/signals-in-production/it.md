@@ -5,9 +5,9 @@ date: 2026-01-28
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7422344320042594307/
 project: apexflow
 ---
-Quando ho impostato l’architettura di ApexFlow, costruirla su Angular 19 e sui Signals era una scommessa tecnica. I Signals erano appena diventati stabili, la maggior parte dei tutorial continuava a usare `BehaviorSubject` per qualsiasi cosa e io stavo progettando una dashboard CRM con dati eterogenei e permessi granulari. Ripensandoci, è stata la scelta architetturale più solida dell’intero progetto.
+Quando ho impostato l’architettura di ApexFlow, costruirla su Angular 19 e sui Signals era una scommessa tecnica. I Signals erano ormai stabili ma ancora poco diffusi, e la maggior parte dei tutorial continuava a usare `BehaviorSubject` per qualsiasi cosa e io stavo progettando una dashboard CRM con dati eterogenei e permessi basati sui ruoli. Ripensandoci, è stata la scelta architetturale più solida dell’intero progetto.
 
-Il banco di prova più netto è stato il modulo di autenticazione: lo stato critico da cui dipende ogni rotta, sidebar e dato utente dell’applicazione.
+Il banco di prova più netto è stato il modulo di autenticazione: lo stato critico da cui dipende ogni route guard, barra di navigazione e vista dell’applicazione.
 
 ## Il problema: uno stato condiviso senza race condition
 
@@ -36,7 +36,7 @@ export class AuthService {
 }
 ```
 
-Da quel momento, consumare lo stato diventa una lettura diretta. Nel template, `auth.currentUser()?.name` registra automaticamente la dipendenza di rendering per quel solo frammento di vista. Nelle guard di routing la verifica diventa una lettura sincrona, senza observable da attendere o da chiudere:
+Da quel momento, consumare lo stato diventa una lettura diretta. Nel template, `auth.currentUser()?.name` registra una dipendenza per la view di quel componente, quindi si aggiornano solo i componenti che leggono il signal. Nelle guard di routing la verifica diventa una lettura sincrona, senza observable da attendere o da chiudere:
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -50,12 +50,12 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Login e logout si riducono a chiamate dirette a `.set()`. I componenti dipendenti si aggiornano automaticamente grazie alla reattività a grana fine di Angular, senza bisogno di notifiche manuali o di re-triggering dell’intero albero di viste.
+Login e logout aggiornano i due signal con `.set()` (dopo la chiamata HTTP e la scrittura nello storage). Si aggiornano solo i componenti che leggono quei signal, senza bisogno di notifiche manuali.
 
 ## Cosa scompare dal codice
 
 - **Le sottoscrizioni manuali.** Nessun componente apre un flusso per monitorare la sessione: niente boilerplate di teardown in `ngOnDestroy`, nessuna sottoscrizione lasciata aperta quando l’utente naviga tra pagine complesse.
-- **I problemi di timing e race condition.** Un signal contiene sempre un valore sincronizzato. Una route guard non rischia mai di essere valutata prima dell’emissione iniziale del subject.
+- **I problemi di timing e race condition.** Un signal ha sempre un valore corrente, quindi una guard non aspetta mai una prima emissione (come invece accadrebbe con un `Subject` che non ha ancora emesso).
 - **La complessità nel debugging.** Lo stato è un valore puntuale, non un flusso temporale: basta un breakpoint per leggerne il contenuto esatto in qualsiasi momento, senza dover inserire operatori `tap()` per tracciare cosa sta transitando.
 
 ## Dove RxJS resta indispensabile

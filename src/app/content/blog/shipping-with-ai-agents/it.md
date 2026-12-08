@@ -1,15 +1,15 @@
 ---
 title: Pubblicare un portfolio con gli agenti AI e una CI che decide
-description: Quasi tutti i commit di questo sito li scrivono agenti AI senza review umana, protetti da issue obbligatorie, controlli sui branch e una CI che decide.
+description: La maggior parte dei commit di questo sito la scrivono agenti AI senza review umana, protetti da issue obbligatorie, controlli sui branch e una CI che decide.
 date: 2026-11-21
 ---
-Quasi tutti i commit di questo sito li scrivono agenti AI. Io descrivo un problema, un agente apre un’issue, scrive la modifica, e la pull request si mergia da sola quando la CI passa. Non rivedo ogni pull request.
+La maggior parte dei commit di questo sito la scrivono agenti AI. Io descrivo un problema, un agente apre un’issue, scrive la modifica, e la pull request si mergia da sola quando la CI passa. Non rivedo ogni pull request.
 
 Funziona solo perché è il repository a decidere cosa vuol dire “finito”. Un agente può essere sicuro di sé e sbagliare, quindi nessun passaggio si fida di lui. I controlli li fa il processo.
 
 ## Ogni modifica parte da un’issue
 
-Ogni problema diventa un’issue su GitHub prima che qualcuno lo indaghi. Il branch porta il numero dell’issue e un prefisso che dice di che tipo di modifica si tratta: `fix/599-accent-contrast` o `feat/1-blog`. Uno script, `scripts/branch-name.mjs`, impone prefisso e formato dello slug nell’hook `pre-push` e di nuovo in CI, così un branch creato da un tool per i worktree viene rinominato prima di lasciare la macchina.
+Ogni problema diventa un’issue su GitHub prima che qualcuno lo indaghi. Il branch porta il numero dell’issue e un prefisso che dice di che tipo di modifica si tratta: `fix/599-accent-contrast` o `feat/1-blog`. Uno script, `scripts/branch-name.mjs`, impone prefisso e formato dello slug nell’hook `pre-push` e di nuovo in CI, così un branch creato da un tool per i worktree viene rifiutato finché non lo si rinomina, prima che lasci la macchina.
 
 L’hook rifiuta anche i push diretti su `devel` e `master`. Tutto passa da una pull request.
 
@@ -29,9 +29,9 @@ Un agente dimentica tutto tra una sessione e l’altra. Quello che ha imparato d
 
 ## I fallimenti diventano regole
 
-Quando qualcosa si rompe in CI e nessun controllo automatico può impedirlo, la correzione arriva con una regola in `CODING_STANDARDS.md`. Gli agenti leggono quel file prima di scrivere test o codice di animazione.
+Quando qualcosa si rompe in CI e nessun controllo automatico può impedirlo, la correzione arriva con una regola in `CODING_STANDARDS.md` o in `CLAUDE.md`. Gli agenti leggono questi file prima di scrivere test o codice di animazione.
 
-L’esempio più chiaro è WebKit. Quasi tutte le CI rosse erano errori su Safari e iPhone che nessuno aveva visto in locale, perché WebKit non gira in modo nativo sul mio Mac. Ora `npm run e2e:webkit` lancia gli stessi test nell’immagine Linux di Playwright usata in CI, dentro un container, e fa parte del `verify` locale. Un’altra regola è nata da un portatile senza ventola che andava in stop a metà dei test: i run lunghi si lanciano con `caffeinate`.
+L’esempio più chiaro è WebKit. La maggior parte delle CI rosse erano errori su Safari e iPhone che nessuno aveva visto in locale, perché WebKit non gira in modo nativo sul mio Mac. Ora `npm run e2e:webkit` lancia gli stessi test nell’immagine Linux di Playwright usata in CI, dentro un container, e fa parte del `verify` locale. Un’altra regola è nata da un portatile senza ventola che andava in stop a metà dei test: i run lunghi si lanciano con `caffeinate`.
 
 Ogni regola è piccola. Insieme fanno sì che lo stesso errore arrivi di rado in CI una seconda volta.
 

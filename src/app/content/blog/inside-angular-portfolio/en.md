@@ -18,7 +18,7 @@ Combined with `@angular/localize`, the build outputs two autonomous directory tr
 
 Netlify serves these static assets directly from its global CDN. An `nf_lang` cookie, set whenever a visitor toggles the language switch in the header, is evaluated at the edge by `netlify.toml` to redirect the root `/` to the appropriate language folder.
 
-Furthermore, the entire application runs without `zone.js`. The architecture relies exclusively on Angular Signals and native reactivity:
+Furthermore, the entire application runs without `zone.js` (zoneless is the default since Angular 21). The architecture relies on Angular Signals and native reactivity (trimmed):
 
 ```ts
 export const appConfig: ApplicationConfig = {
@@ -36,11 +36,11 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Without Zone.js overhead, change detection only triggers when signals genuinely change value. This eliminates browser event monkey-patching and shrinks the initial JavaScript footprint.
+Without Zone.js, change detection is scheduled by explicit notifications (signals read in templates, event listeners, `markForCheck`, the `async` pipe) instead of by patched browser APIs. That also shrinks the initial JavaScript footprint.
 
 ## First paint before client scripts
 
-On mobile devices, the most critical user experience metrics are Largest Contentful Paint (LCP) and Total Blocking Time (TBT). On this site, the LCP element is the primary hero headline—pure text.
+On mobile devices, two of the metrics Lighthouse weighs most are Largest Contentful Paint (LCP) and Total Blocking Time (TBT). On this site, the LCP element is the primary hero headline—pure text.
 
 By default, Angular injects `<script type="module">` tags into the HTML document. Browsers download and evaluate these bundles immediately, competing with the initial layout and font rendering.
 
@@ -68,7 +68,7 @@ The solution relies on layered lazy loading:
 2. **Sequential loading via `MOTION_LOADER`**: The token waits until after the first paint, imports GSAP and each plugin one at a time, and `MotionHost` starts each effect in its own `setTimeout` task so startup never becomes one long task.
 3. **User preferences first**: With `prefers-reduced-motion: reduce`, GSAP never loads at all. ScrollSmoother runs only on `(hover: hover)` and `(pointer: fine)`, and desktop pins require at least `1024px` with hover, leaving touch devices on native scroll.
 
-Between home sections, stepped seams drawn as layered SVG paths (`PixelDissolve`) form and dissolve synchronously with scroll progress via a CSS variable (`--p`):
+Between home sections, stepped seams drawn as layered SVG paths (`PixelDissolve`) form and dissolve synchronously with scroll progress via a CSS variable (`--p`). A simplified version:
 
 ```scss
 .seam {

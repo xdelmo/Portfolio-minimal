@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const PREFIXES = ['feat', 'fix', 'docs', 'chore', 'ci', 'test', 'refactor', 'perf', 'style', 'build'];
+const PREFIXES = ['feat', 'fix', 'docs', 'chore', 'ci', 'test', 'refactor', 'perf', 'style', 'build'];
 // the long-lived branches, and the archived copy of the Gatsby site
 const KEPT = /^(master|devel|archive\/.+)$/;
 export const PROTECTED = ['master', 'devel'];

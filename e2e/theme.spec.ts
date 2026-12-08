@@ -7,6 +7,22 @@ test('follows the system theme on first visit, before the app boots', async ({ p
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, colorScheme: 'dark', motionReady: false });
+
+  test('the browser bar follows a dark system', async ({ page }) => {
+    await page.goto('/en/');
+    await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content', '#121212');
+  });
+});
+
+test('with JavaScript one theme-color follows the theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/en/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#121212');
+});
+
 // issue #678: the prerendered toggle showed the moon until hydration, then swapped to the sun
 test.describe('before hydration', () => {
   // the app never boots here, so no motion effect will start

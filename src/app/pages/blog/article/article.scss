@@ -138,8 +138,8 @@
       gap: var(--space-1);
       padding-left: var(--space-3);
     }
-    // inline code: a quiet tint, no rounded pill
     app-article .prose .run code {
+      overflow-wrap: anywhere;
       padding: 0 0.25em;
       background: var(--surface);
       font-family: var(--font-mono);
@@ -218,3 +218,19 @@
       color: inherit;
       text-decoration: none;
     }
+
+@supports (animation-timeline: scroll()) {
+  .reading-progress-fill {
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes reading-progress {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}

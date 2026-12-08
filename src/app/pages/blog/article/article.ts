@@ -68,6 +68,7 @@ export class ArticlePage {
     });
 
     afterNextRender(() => {
+      if (CSS.supports('animation-timeline: scroll()')) return;
       const updateProgress = () => {
         const el = document.documentElement;
         const total = el.scrollHeight - window.innerHeight;

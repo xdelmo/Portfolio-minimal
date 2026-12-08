@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use 'sass:math';
 
 $breakpoints: (
   md: 768px,
@@ -7,6 +8,12 @@ $breakpoints: (
 
 @mixin up($name) {
   @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+@mixin text-up($name) {
+  @media (min-width: math.div(map.get($breakpoints, $name), 16px) * 1em) {
     @content;
   }
 }

@@ -36,6 +36,7 @@ export const CHECKS = [
       'x-content-type-options': 'nosniff',
       'x-frame-options': 'DENY',
       'referrer-policy': 'strict-origin-when-cross-origin',
+      'strict-transport-security': 'max-age=',
     },
   },
   // issue #153: hashed build files are cached for a year; the name of main changes with every build, so read it from the page

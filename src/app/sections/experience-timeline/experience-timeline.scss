@@ -23,6 +23,7 @@
     }
     .chapters a {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-1);
       min-height: var(--space-3);
       padding-block: var(--space-1);
@@ -129,7 +130,7 @@
     }
     @include bp.up(md) {
       .timeline > li {
-        grid-template-columns: 12rem 1fr;
+        grid-template-columns: 12rem minmax(0, 1fr);
         column-gap: var(--space-4);
       }
       .period {

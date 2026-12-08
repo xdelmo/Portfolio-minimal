@@ -13,6 +13,8 @@ import { MotionPause } from '../motion/pause';
       [attr.aria-pressed]="motion.paused()"
       i18n-aria-label="@@motion.pause"
       aria-label="Pause animations"
+      i18n-title="@@motion.pause"
+      title="Pause animations"
     >
       <!-- both icons ship in the prerendered page; CSS picks one from data-motion-paused, set before first paint (issue #678) -->
       <svg class="play" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true">

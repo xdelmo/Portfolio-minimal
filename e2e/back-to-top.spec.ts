@@ -1,14 +1,29 @@
 import { expect, test, type Page } from './fixtures';
 
-// issue #129: on phones a button in the corner takes long pages back up
-test('on phones a back-to-top button shows after a screen and a half and goes back up', async ({ page, isMobile }) => {
+const scrollBackUp = async (page: Page): Promise<void> => {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        window.scrollTo(0, innerHeight * 4);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            window.scrollTo(0, innerHeight * 3);
+            resolve();
+          }),
+        );
+      }),
+  );
+};
+
+test('on phones a back-to-top button shows while scrolling back up past a screen and a half, and goes back up', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(!isMobile, 'phones');
   await page.goto('/en/');
   const button = page.getByRole('button', { name: 'Back to top' });
   await expect(button).toHaveCount(0);
-  await page.evaluate(() => {
-    window.scrollTo(0, innerHeight * 3);
-  });
+  await scrollBackUp(page);
   await expect(button).toBeVisible();
   await button.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
@@ -17,22 +32,36 @@ test('on phones a back-to-top button shows after a screen and a half and goes ba
 });
 
 // issue #683: a 10" tablet held upright has the phone header, so it gets the corner button too
-test('on a tablet held upright the back-to-top button shows in the corner', async ({ page, isMobile }) => {
+test('on a tablet held upright the back-to-top button shows in the corner', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, 'desktop projects set the size');
   await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/en/');
+  await scrollBackUp(page);
+  await expect(page.getByRole('button', { name: 'Back to top' })).toBeVisible();
+});
+
+test('on phones the back-to-top button stays away while reading down the page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'phones');
   await page.goto('/en/');
   await page.evaluate(() => {
     window.scrollTo(0, innerHeight * 3);
   });
-  await expect(page.getByRole('button', { name: 'Back to top' })).toBeVisible();
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  await expect(page.locator('app-back-to-top button')).toHaveCount(0);
 });
 
 test('on desktop there is no back-to-top button in the corner', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop');
   await page.goto('/en/');
-  await page.evaluate(() => {
-    window.scrollTo(0, innerHeight * 3);
-  });
+  await scrollBackUp(page);
   await expect(page.locator('app-back-to-top button')).toBeHidden();
 });
 
@@ -53,7 +82,12 @@ const animatesIn = async (page: Page): Promise<boolean> => {
           }
         });
         if (host) watch.observe(host, { childList: true, subtree: true, attributes: true });
-        window.scrollTo(0, innerHeight * 3);
+        window.scrollTo(0, innerHeight * 4);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            window.scrollTo(0, innerHeight * 3);
+          }),
+        );
         setTimeout(() => {
           watch.disconnect();
           resolve(animated);
@@ -63,9 +97,7 @@ const animatesIn = async (page: Page): Promise<boolean> => {
 };
 
 const animatesOut = async (page: Page): Promise<boolean> => {
-  await page.evaluate(() => {
-    window.scrollTo(0, innerHeight * 3);
-  });
+  await scrollBackUp(page);
   await expect(page.locator('app-back-to-top button')).toHaveCount(1);
   return page.evaluate(
     () =>
@@ -74,7 +106,8 @@ const animatesOut = async (page: Page): Promise<boolean> => {
         let animated = false;
         const watch = new MutationObserver(() => {
           const button = host?.querySelector('button');
-          if (button?.classList.contains('is-leaving') && button.getAnimations().length > 0) animated = true;
+          if (button?.classList.contains('is-leaving') && button.getAnimations().length > 0)
+            animated = true;
           if (!button) {
             watch.disconnect();
             resolve(animated);
@@ -107,9 +140,7 @@ test('on phones the button steps aside while the footer shows', async ({ page, i
   test.skip(!isMobile, 'phones');
   await page.goto('/en/');
   const button = page.getByRole('button', { name: 'Back to top' });
-  await page.evaluate(() => {
-    window.scrollTo(0, innerHeight * 3);
-  });
+  await scrollBackUp(page);
   await expect(button).toBeVisible();
   await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);

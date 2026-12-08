@@ -39,6 +39,8 @@ function toggle(pause: MotionPause, injector: Injector): void {
       [attr.aria-pressed]="on()"
       i18n-aria-label="@@music.toggle"
       aria-label="Background music"
+      i18n-title="@@music.toggle"
+      title="Background music"
     >
       <svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true">
         <path fill="currentColor" d="M1 3h2v2H1zM3 2h1v4H3zM4 1h1v6H4z" />

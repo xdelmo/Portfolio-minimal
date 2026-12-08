@@ -3,7 +3,7 @@ import { CASE_STUDIES } from './site';
 
 // axe checks names and contrast, not whether a page works from the keyboard. Screen readers and agentic
 // browsers act on the same focus order and accessibility tree (issue #691).
-const PAGES = ['/en/', '/it/', CASE_STUDIES[0], '/en/blog', '/it/blog/signals-in-production', '/en/404'];
+const PAGES = ['/en/', '/it/', CASE_STUDIES[0], '/en/blog', '/it/blog/signals-in-production', '/en/privacy', '/en/404'];
 const MAX_TABS = 80;
 
 for (const path of PAGES) {

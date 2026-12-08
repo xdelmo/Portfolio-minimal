@@ -3,14 +3,13 @@
 // the e2e, ten minutes in; this finds out in a second.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 
 /** The folders `playwright install --dry-run` names that are not on disk. */
 export function missingBrowsers(dryRun, exists = existsSync) {
   return [...dryRun.matchAll(/^\s*Install location:\s*(.+?)\s*$/gm)].map((m) => m[1]).filter((dir) => !exists(dir));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const problems = [];
   try {
     execFileSync('npm', ['ls', '--depth=0'], { stdio: 'pipe' });

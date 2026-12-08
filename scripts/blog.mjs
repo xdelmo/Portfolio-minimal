@@ -3,7 +3,6 @@
 // complete in both languages.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 
 const DIR = 'src/app/content/blog';
@@ -125,7 +124,7 @@ export async function readSources(dir = DIR) {
   return sources;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   // run with --import ./scripts/ts-resolve.mjs, like postbuild.mjs
   const { CONTENT_EN } = await import('../src/app/content/content.en.ts');
   const blog = buildBlog(await readSources(), CONTENT_EN.projects.map((p) => p.slug));

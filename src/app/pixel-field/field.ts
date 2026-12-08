@@ -41,11 +41,6 @@ export function easeOutCubic(t: number): number {
   return 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 }
 
-/** Each cell pulses at its own speed and phase, so the field twinkles at random. */
-export function twinkle(index: number, t: number): number {
-  return (Math.sin(t * (0.0006 + hash(index + 21) * 0.0018) + hash(index + 29) * Math.PI * 2) + 1) / 2;
-}
-
 /** A rectangle in CSS px, relative to the canvas. */
 export interface Box {
   x: number;

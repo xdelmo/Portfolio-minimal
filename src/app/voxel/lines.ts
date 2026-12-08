@@ -2,7 +2,6 @@ import type { Reaction } from './voice';
 
 /** What the moai says, a stone's few words (issue #393). Imported only by the lazy scene, so none of it is in the first load. */
 export const LINES: Readonly<Record<Reaction, readonly string[]>> = {
-  copy: [$localize`:@@moai.line.copy.1:Talk soon.`],
   hop: [$localize`:@@moai.line.hop.1:Hey.`, $localize`:@@moai.line.hop.2:Yes?`],
   gum: [$localize`:@@moai.line.gum.1:Gum gum.`],
   drag: [$localize`:@@moai.line.drag.1:Easy, I’m made of stone.`],

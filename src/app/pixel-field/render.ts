@@ -1,10 +1,7 @@
 import { Box, CLOUD_CELL, COMPOSE_MS, PULL, FieldLayout, breathe, closeAt, cloudDepth, composeIn, crumbleAt, drift, easeOutCubic, exitDepth, falloff, hash, openDepth, ripple, tone, windShift } from './field';
 
 export interface Palette {
-  dot: string;
-  /** `--px-1`...`--px-6`. */
   tones: readonly string[];
-  /** `--cloud-alpha`: how strong the cloud is in this theme. */
   alpha: number;
 }
 
@@ -34,7 +31,6 @@ export function readPalette(style: Pick<CSSStyleDeclaration, 'getPropertyValue'>
   const read = (name: string): string => style.getPropertyValue(name).trim();
   const alpha = parseFloat(read('--cloud-alpha'));
   return {
-    dot: read('--fg'),
     tones: ['--px-1', '--px-2', '--px-3', '--px-4', '--px-5', '--px-6'].map(read),
     alpha: Number.isNaN(alpha) ? 1 : alpha,
   };

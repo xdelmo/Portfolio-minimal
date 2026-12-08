@@ -19,9 +19,9 @@ import { articleJsonLd } from '../../../core/seo/seo';
 import { SeoService } from '../../../core/seo/seo.service';
 import { ContactPrompt } from '../../../layout/contact-prompt';
 import { type Effect, MotionHost } from '../../../motion/motion-host';
-import { burstPixels } from '../../../motion/pixel-burst';
 import { stickyEffect } from '../../../motion/effects/sticky';
 import { CodeBlock } from '../code-block/code-block';
+import { CopyButton } from '../copy-button';
 
 /**
  * A blog post (issue #1, issue #315). Its HTML is written at build time by scripts/blog.mjs from the repository's Markdown;
@@ -31,7 +31,7 @@ import { CodeBlock } from '../code-block/code-block';
   selector: 'app-article',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [RouterLink, CodeBlock, ContactPrompt, MotionHost],
+  imports: [RouterLink, CodeBlock, CopyButton, ContactPrompt, MotionHost],
   templateUrl: './article.html',
   styleUrl: './article.scss',
 })
@@ -54,9 +54,7 @@ export class ArticlePage {
   });
 
   protected readonly progress = signal(0);
-  protected readonly canCopy = signal(false);
-  protected readonly copied = signal(false);
-  private copyTimer: ReturnType<typeof setTimeout> | undefined;
+  protected readonly currentHref = (): string => window.location.href;
 
   constructor() {
     const seo = inject(SeoService);
@@ -70,7 +68,6 @@ export class ArticlePage {
     });
 
     afterNextRender(() => {
-      this.canCopy.set(typeof (navigator.clipboard as Clipboard | undefined)?.writeText === 'function');
       const updateProgress = () => {
         const el = document.documentElement;
         const total = el.scrollHeight - window.innerHeight;
@@ -85,22 +82,7 @@ export class ArticlePage {
       window.addEventListener('scroll', updateProgress, { passive: true });
       destroyRef.onDestroy(() => {
         window.removeEventListener('scroll', updateProgress);
-        clearTimeout(this.copyTimer);
       });
     });
-  }
-
-  protected async copyLink(btn?: HTMLElement): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-    } catch {
-      return;
-    }
-    this.copied.set(true);
-    if (btn) burstPixels(btn);
-    clearTimeout(this.copyTimer);
-    this.copyTimer = setTimeout(() => {
-      this.copied.set(false);
-    }, 2000);
   }
 }

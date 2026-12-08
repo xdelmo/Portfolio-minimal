@@ -85,3 +85,19 @@ export function isoShadow(cells: readonly { x: number; z: number }[], voxels: re
   };
   return cells.map(({ x, z }) => `M${point(x, z)}L${point(x + 1, z)}L${point(x + 1, z + 1)}L${point(x, z + 1)}Z`).join('');
 }
+
+export function shadowCells(voxels: readonly { x: number; y: number; z: number }[], maxY: number): { x: number; z: number }[] {
+  const cells = new Set<string>();
+  for (const v of voxels) {
+    if (v.y > maxY) continue;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        cells.add(`${String(v.x + dx)},${String(v.z + dz)}`);
+      }
+    }
+  }
+  return [...cells].map((k) => {
+    const [x, z] = k.split(',').map(Number);
+    return { x, z };
+  });
+}

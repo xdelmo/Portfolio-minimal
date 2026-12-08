@@ -93,7 +93,6 @@ export const CONTENT_EN: SiteContent = {
     },
     {
       slug: 'pokeverba',
-      sprite: 'crossword',
       title: 'PokèVerba',
       role: 'A side project with a friend who writes the content; I build and run the site. 2026.',
       result: 'A daily crossword whose answers never reach the browser.',

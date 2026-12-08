@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FIELD_EXIT, FieldLayout, RIPPLE_MS, addRipple, bounds, layout, levelUp } from './field';
-import { GAME_START } from '../game/game-start';
+import { GAME_START } from '../game/game-trigger';
 import { afterIntro } from '../motion/intro-state';
 import { MotionPause } from '../motion/pause';
 import { Paint, glPaint } from './gl';
@@ -57,7 +57,7 @@ export class PixelField {
 
   private paint: Paint | null = null;
   private grid: FieldLayout | null = null;
-  private palette: Palette = { dot: '', tones: [], alpha: 1 };
+  private palette: Palette = { tones: [], alpha: 1 };
   private readonly frame: FrameState = { t: 0, animate: false, pointer: null, ripples: [], clear: null, exit: 0 };
   private visible = true;
   private covered = false;

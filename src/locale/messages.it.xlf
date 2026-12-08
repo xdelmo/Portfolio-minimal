@@ -94,14 +94,6 @@
           <context context-type="linenumber">21,23</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="case.notFound" datatype="html">
-        <source>Project not found</source>
-        <target>Progetto non trovato</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/case-study/case-study.ts</context>
-          <context context-type="linenumber">28,29</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="notFound.home" datatype="html">
         <source>Go to the home page</source>
         <target>Vai alla home</target>
@@ -502,10 +494,6 @@
         <source>Copy link</source>
         <target>Copia link</target>
       </trans-unit>
-      <trans-unit id="blog.linkCopied" datatype="html">
-        <source>Copied</source>
-        <target>Copiato</target>
-      </trans-unit>
       <trans-unit id="blog.linkCopiedStatus" datatype="html">
         <source>Post link copied to clipboard</source>
         <target>Link dell’articolo copiato negli appunti</target>
@@ -542,7 +530,6 @@
         <source>View</source>
         <target>Vedi</target>
       </trans-unit>
-      <trans-unit id="moai.line.copy.1" datatype="html"><source>Talk soon.</source><target>A presto.</target></trans-unit>
       <trans-unit id="moai.line.hop.1" datatype="html"><source>Hey.</source><target>Ehi.</target></trans-unit>
       <trans-unit id="moai.line.hop.2" datatype="html"><source>Yes?</source><target>Sì?</target></trans-unit>
       <trans-unit id="moai.line.gum.1" datatype="html"><source>Gum gum.</source><target>Gomma gomma.</target></trans-unit>

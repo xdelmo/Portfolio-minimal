@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MotionPause, watchPause } from './pause';
+import { MotionPause } from './pause';
 
 describe('MotionPause', () => {
   beforeEach(() => {
@@ -28,15 +28,11 @@ describe('MotionPause', () => {
     vi.restoreAllMocks();
   });
 
-  it('tells code outside Angular through <html> and watchPause', () => {
+  it('toggles data-motion-paused on <html>', () => {
     const pause = TestBed.inject(MotionPause);
-    const seen: boolean[] = [];
-    const stop = watchPause((paused) => seen.push(paused));
     pause.toggle();
     expect(document.documentElement.hasAttribute('data-motion-paused')).toBe(true);
     pause.toggle();
-    stop();
-    pause.toggle();
-    expect(seen).toEqual([false, true, false]);
+    expect(document.documentElement.hasAttribute('data-motion-paused')).toBe(false);
   });
 });

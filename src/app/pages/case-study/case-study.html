@@ -31,9 +31,6 @@
 
         @if (p.image; as image) {
           <img appDepixelate class="shot" [class.shot--tall]="image.height > image.width" [ngSrc]="image.src" [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'" [loaderParams]="{ full: image.width }" [sizes]="image.height > image.width ? '(min-width: 400px) 360px, 100vw' : '(min-width: 1024px) 960px, 100vw'" [width]="image.width" [height]="image.height" [alt]="image.alt" priority />
-        } @else if (p.sprite; as sprite) {
-          <!-- no screenshot: the project's pixel item, as in the work list -->
-          <div class="item"><app-quest-sprite [name]="sprite" /></div>
         }
 
         <!-- desktop: the sections beside the text, the one being read lit like a node of the home's thread (issue #96, #643) -->
@@ -92,17 +89,17 @@
         <nav class="more page-more" i18n-aria-label="@@case.more" aria-label="More projects">
           <app-contact-prompt />
           @if (next(); as n) {
-            <a class="next" data-snap-zone [class.next--tall]="n.image && n.image.height > n.image.width" [routerLink]="['/work', n.slug]">
+            <a class="next media-hover" data-snap-zone [class.next--tall]="n.image && n.image.height > n.image.width" [routerLink]="['/work', n.slug]">
               <div class="next-text">
                 <span class="next-label" i18n="@@case.next">Next project</span>
                 <span class="next-title">{{ n.title }}</span>
                 <span class="next-result">{{ n.result }}</span>
               </div>
-              <div class="next-media" aria-hidden="true">
+              <div class="next-media media-frame" aria-hidden="true">
                 @if (n.image; as image) {
                   <img
                     appDepixelate="dither"
-                    class="next-shot"
+                    class="next-shot media-shot"
                     [ngSrc]="image.src"
                     [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'"
                     [loaderParams]="{ full: image.width }"
@@ -111,11 +108,9 @@
                     [sizes]="image.height > image.width ? '200px' : '(min-width: 768px) 320px, 100vw'"
                     alt=""
                   />
-                } @else if (n.sprite; as sprite) {
-                  <app-quest-sprite class="next-sprite" [name]="sprite" />
                 }
-                <span class="next-arrow" data-snap>
-                  <span class="next-arrow-label" i18n="@@work.view">View</span>
+                <span class="next-arrow media-badge" data-snap>
+                  <span class="next-arrow-label media-badge-label" i18n="@@work.view">View</span>
                   <app-pixel-arrow />
                 </span>
               </div>
@@ -123,9 +118,6 @@
           }
           <a class="touch-line" routerLink="/" fragment="work" i18n="@@case.back">See all projects</a>
         </nav>
-      } @else {
-        <h1 i18n="@@case.notFound">Project not found</h1>
-        <p class="not-found-home"><a class="touch-line" routerLink="/" i18n="@@notFound.home">Go to the home page</a></p>
       }
       </article>
     </div>

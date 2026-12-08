@@ -20,8 +20,13 @@ const commit = (lock) => {
 const before = commit('{}');
 const after = commit('{"v":2}');
 
+const bin = mkdtempSync(join(tmpdir(), 'post-checkout-bin-'));
+const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+writeFileSync(join(bin, 'git'), `#!/bin/sh\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+const sh = execFileSync('sh', ['-c', 'command -v sh'], { encoding: 'utf8' }).trim();
+
 const run = (env) =>
-  spawnSync('sh', [hook, before, after, '1'], { cwd: repo, encoding: 'utf8', env: { PATH: '/usr/bin:/bin', HOME: repo, ...env } });
+  spawnSync(sh, [hook, before, after, '1'], { cwd: repo, encoding: 'utf8', env: { PATH: bin, HOME: repo, ...env } });
 
 test('skips without npm on PATH', () => {
   const r = run({});

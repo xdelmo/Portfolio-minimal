@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="theme-color" content="#dedede">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
+  <meta name="text-scale" content="scale">
   <meta name="color-scheme" content="light dark">
   <script>
     (function () {
@@ -13,6 +15,7 @@
       }
       document.documentElement.setAttribute('data-theme', t);
       document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
+      document.querySelector('meta[name="theme-color"][media]').remove();
       document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#121212' : '#dedede');
       // the pause button's icon follows data-motion-paused before MotionPause boots (issue #678)
       try { if (sessionStorage.getItem('motion-paused') === '1') document.documentElement.setAttribute('data-motion-paused', ''); } catch (e) {}

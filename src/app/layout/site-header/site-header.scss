@@ -111,9 +111,7 @@
     .menu {
       margin-right: calc(-1 * var(--space-2));
     }
-    // the bar holds the links, the controls and the call to action from lg: at 768-1023px (a 10" tablet held upright)
-    // they were all squeezed in, so tablets keep the phone bar and its menu (issue #683)
-    @include bp.up(lg) {
+    @include bp.text-up(lg) {
       nav,
       .controls {
         display: flex;

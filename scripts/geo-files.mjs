@@ -55,7 +55,7 @@ export function projectMarkdown(p, c, locale) {
 }
 
 /** A blog post (issue #1): its Markdown is the source the page was built from. */
-export function articleMarkdown(a, c, locale) {
+function articleMarkdown(a, c, locale) {
   const project = c.projects.find((p) => p.slug === a.project);
   return `${[
     `# ${a.title}`,
@@ -65,7 +65,7 @@ export function articleMarkdown(a, c, locale) {
   ].join('\n\n')}\n`;
 }
 
-export function blogMarkdown(articles, c, locale) {
+function blogMarkdown(articles, c, locale) {
   return `${[`# Blog — ${c.person.name}`, list(articles, (a) => `- ${a.date} [${a.title}](${url(locale, `blog/${a.slug}`)}): ${a.description}`)].join('\n\n')}\n`;
 }
 

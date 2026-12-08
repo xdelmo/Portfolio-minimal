@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 
-export const DIR = 'src/app/content/blog';
+const DIR = 'src/app/content/blog';
 export const OUT = {
   en: 'src/app/content/blog.en.generated.ts',
   it: 'src/app/content/blog.it.generated.ts',

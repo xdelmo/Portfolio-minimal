@@ -39,7 +39,7 @@ export function contentSecurityPolicy(hashes) {
 }
 
 /** The other headers: no MIME sniffing, no framing, the origin only to other sites, no device APIs, own browsing group. */
-export const SECURITY_HEADERS = {
+const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',

@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const PACKAGE_JSON = 'package.json';
-export const PACKAGE_LOCK_JSON = 'package-lock.json';
+const PACKAGE_LOCK_JSON = 'package-lock.json';
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?$/;
 
@@ -181,7 +181,7 @@ function git(args, options = {}) {
 /**
  * Gets the latest semver tag (v*).
  */
-export function getLatestSemverTag(ref = 'master') {
+function getLatestSemverTag(ref = 'master') {
   try {
     return execFileSync(
       'git',

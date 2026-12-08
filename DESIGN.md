@@ -143,6 +143,7 @@ Rules:
 - The Two Themes Rule. Every new colour ships with a light and a dark value, both checked for AA; a token that is light in one theme can turn black in the other.
 - The Sentence Case Rule. Sentence case everywhere.
 - The Remembered Screen Rule. A project's screenshot is the screen a visitor would remember the product by (home or richest view, current version, filling 3:2, readable at 768px), not the one that illustrates a technical decision (edm-style, issue #688).
+- The OG Cover Rule. Blog OG covers (`cover.png`, optional per post) are native-grid pixel art in the OG palette only, generated with agy’s image model and cleaned by `og-art.mjs` — never a fake screenshot or photo (edm-style).
 - The Width Not Weight Rule. Hierarchy comes from size and the `wdth` axis at weight 600; don't add weights for emphasis.
 - (+3 more)
 Don't:

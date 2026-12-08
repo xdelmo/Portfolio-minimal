@@ -86,7 +86,7 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
           steps: [
             { node: '1. Tap to open', detail: 'The wax seal lifts and the lace envelope opens on a single tap.' },
             { node: '2. Loop frozen', detail: 'The render loop stops on the resting frame, using zero GPU while reading.' },
-            { node: '3. Eleven CSS slides', detail: 'Guests swipe eleven CSS scroll-snap slides with RSVP and offline PWA support.' },
+            { node: '3. Eleven CSS slides', detail: 'Guests swipe eleven CSS scroll-snap content slides with RSVP and offline PWA support.' },
           ],
         },
       ],
@@ -160,7 +160,7 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
           steps: [
             { node: '1. Tocco per aprire', detail: 'Il sigillo si solleva e i lembi della busta si aprono al primo tocco.' },
             { node: '2. Ciclo congelato', detail: 'Il rendering si ferma a busta aperta, azzerando il lavoro della GPU.' },
-            { node: '3. Undici slide CSS', detail: 'Lo scroll snap guida undici slide con RSVP e supporto offline PWA.' },
+            { node: '3. Undici slide CSS', detail: 'Lo scroll snap guida undici slide di contenuto con RSVP e supporto offline PWA.' },
           ],
         },
       ],

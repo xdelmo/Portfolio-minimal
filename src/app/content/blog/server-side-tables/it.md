@@ -5,7 +5,7 @@ date: 2026-03-02
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7434229982136168448/
 project: apexflow
 ---
-Nelle prime settimane del mio percorso in IPS ho affrontato una delle sfide classiche del frontend enterprise: la gestione di tabelle dati su larga scala con paginazione, ordinamento e filtri delegati al server. Con dieci record puoi permetterti di caricare l’intero dataset e filtrarlo in memoria nel browser. Con diecimila record questo approccio fallisce: il server deve occuparsi di affettare e ordinare i dati, mentre il client deve chiedere solo la fetta di record visibile in quel momento.
+Nelle prime settimane del mio percorso in IPS ho affrontato una delle sfide classiche del frontend enterprise: la gestione di tabelle dati su larga scala con paginazione, ordinamento e filtri delegati al server. Con dieci record puoi permetterti di caricare l’intero dataset e ordinarlo in memoria nel browser. Con diecimila record questo approccio fallisce: il server deve occuparsi di affettare e indicizzare i dati, mentre il client deve chiedere solo la fetta di record visibile in quel momento.
 
 Ho applicato questo approccio in ApexFlow. Le schermate di clienti, ordini e prodotti sono tabelle PrimeNG in modalità lazy-loading, e il mio obiettivo era superare l’antipattern in cui ogni interazione utente invoca manualmente un metodo imperativo `loadData()`.
 
@@ -20,7 +20,7 @@ Se questi valori vivono sparsi nelle proprietà di un componente, ogni evento (c
 
 ## Incapsulamento reattivo: TablePaginationState
 
-In ApexFlow ho isolato l’intera logica di paginazione nella classe `TablePaginationState`. Ogni parametro di navigazione è un `signal`, e un unico valore derivato `computed` genera l’oggetto di configurazione per i parametri HTTP:
+In ApexFlow ho isolato l’intera logica di paginazione nella classe `TablePaginationState` (qui in versione semplificata). Ogni parametro di navigazione è un `signal`, e un unico valore derivato `computed` genera l’oggetto di configurazione per i parametri HTTP:
 
 ```ts
 export class TablePaginationState {
@@ -73,4 +73,4 @@ L’architettura risolve tre problemi critici in poche righe:
 
 ## Risultato
 
-Ogni tabella dell’applicazione riutilizza la medesima classe `TablePaginationState`, nel componente della pagina o nel suo service facade. Il codice dei componenti resta dichiarativo: indica quali dati mostrare e come mapparli, mentre la sincronizzazione tra interfaccia e server passa dal flusso reattivo.
+Ogni tabella lato server di ApexFlow (clienti, ordini, prodotti, utenti) riutilizza la medesima classe `TablePaginationState`, nel componente della pagina o nel suo service facade. Il codice dei componenti resta dichiarativo: indica quali dati mostrare e come mapparli, mentre la sincronizzazione tra interfaccia e server passa dal flusso reattivo.

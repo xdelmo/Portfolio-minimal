@@ -4,15 +4,15 @@ description: A procedural lace envelope in Three.js that renders on demand, free
 date: 2026-11-26
 project: wedding-3d-invite
 ---
-Two friends wanted their paper wedding invitation—ivory satin, lace, pearls, a burgundy wax seal—rebuilt for the phone their guests already hold. Opening a link in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps render loop running behind eleven slides would warm up the phone for nothing.
+Two friends wanted their paper wedding invitation—ivory satin, lace, pearls, a burgundy wax seal—rebuilt for the phone their guests already hold. Opening a link in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps render loop running behind eleven content slides would warm up the phone for nothing.
 
-To keep it light, I generated the geometry in code with no 3D asset files and disposed the WebGL context as soon as the envelope finishes opening.
+To keep it light, I generated the geometry in code with no 3D asset files and freed every GPU resource as soon as the envelope finishes opening.
 
 ## Procedural lace and wax, zero 3D assets
 
 The envelope ships no GLTF meshes and no texture images. Each of the four flaps is an `ExtrudeGeometry` built from two quadratic Bézier curves with a scalloped outline, mounted inside a `THREE.Group` pivot placed on its outer hinge so the flaps fold back from the screen edges.
 
-Lace is painted on an offscreen 2D `<canvas>` as a height map: hexagonal tulle net, woven cloth petals, leaves, eyelets and festoon borders. One function, `bakeSurface()`, turns that height map into diffuse colour, a tangent-space `normalMap` and a `roughnessMap` in a single pass. Ambient occlusion comes from a downscale-and-upscale bilinear blur, which avoids iOS Safari filter quirks.
+Lace is painted on an offscreen 2D `<canvas>` as a height map: hexagonal tulle net, woven cloth petals, leaves, eyelets and festoon borders. One function, `bakeSurface()`, turns that height map into diffuse colour, a tangent-space `normalMap` and a `roughnessMap` in a single pass. Ambient occlusion comes from a downscale-and-upscale bilinear blur, which is cheap and works on iOS Safari too.
 
 Pearls are placed along the scallops and scattered over the satin with one `THREE.InstancedMesh` per flap (`MeshPhysicalMaterial` with `clearcoat`, `iridescence` and `sheen`), lit by `RoomEnvironment` through `PMREMGenerator`. The wax seal is a 128-segment `LatheGeometry` whose outer rim is nudged by three sine harmonics so it looks poured rather than stamped. Averaging the vertex normals along the first and last column hides the lathe join, and the monogram is rebaked as soon as `document.fonts.load('132px "Great Vibes"')` resolves.
 
@@ -40,7 +40,7 @@ const loop = (currentTime: number) => {
 };
 ```
 
-Disposal also resets WebGL’s `UNPACK_FLIP_Y_WEBGL` and `UNPACK_PREMULTIPLY_ALPHA_WEBGL` flags before calling `renderer.dispose()`. Without that reset, a React StrictMode remount reusing the same canvas context hits `INVALID_OPERATION` when creating new textures.
+Disposal also resets WebGL’s `UNPACK_FLIP_Y_WEBGL` and `UNPACK_PREMULTIPLY_ALPHA_WEBGL` flags before calling `renderer.dispose()`. Without that reset, a React StrictMode remount reusing the same canvas context hits `INVALID_OPERATION` when uploading data to new 3D textures.
 
 Two more details keep the GPU quiet:
 
@@ -68,9 +68,9 @@ const sw = fs
   .replace("'__PRECACHE__'", JSON.stringify(precache, null, 2));
 ```
 
-Because the cache name hashes the config, bundle filenames and couple assets, every deploy invalidates stale caches without manual version bumps.
+Because the cache name is the SHA-1 of the config, bundle filenames and couple assets, every deploy invalidates stale caches without manual version bumps.
 
-Offline audio hit one iOS Safari quirk: Safari requests `.m4a` and `.mp3` files with HTTP `Range` headers and rejects a plain `200` from Cache Storage. `src/sw.js` intercepts any request carrying a `Range` header and slices the cached `ArrayBuffer` into a `206 Partial Content` response so playback still works offline.
+Offline audio hit one iOS Safari quirk: Safari requests `.m4a` and `.mp3` files with HTTP `Range` headers and expects a `206 Partial Content`; a plain `200` served from Cache Storage breaks playback. `src/sw.js` intercepts any request carrying a `Range` header and slices the cached `ArrayBuffer` into a `206 Partial Content` response so playback still works offline.
 
 ## One palette, tested for WCAG AA in Vitest
 

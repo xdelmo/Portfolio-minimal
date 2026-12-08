@@ -4,15 +4,15 @@ description: Una busta di pizzo procedurale in Three.js che renderizza su richie
 date: 2026-11-26
 project: wedding-3d-invite
 ---
-Due amici volevano portare il loro invito di nozze di carta (raso avorio, pizzo, perle e sigillo di ceralacca bordeaux) sul telefono che gli ospiti hanno già in mano. Quando un link si apre da WhatsApp sotto rete mobile non c’è pazienza per modelli pesanti, e un loop a 60 fps acceso dietro undici slide scalderebbe il telefono per niente.
+Due amici volevano portare il loro invito di nozze di carta (raso avorio, pizzo, perle e sigillo di ceralacca bordeaux) sul telefono che gli ospiti hanno già in mano. Quando un link si apre da WhatsApp sotto rete mobile non c’è pazienza per modelli pesanti, e un loop a 60 fps acceso dietro undici slide di contenuto scalderebbe il telefono per niente.
 
-Per tenerlo leggero ho generato tutta la geometria da codice senza file 3D esterni e ho chiuso il contesto WebGL appena la busta finisce di aprirsi.
+Per tenerlo leggero ho generato tutta la geometria da codice senza file 3D esterni e ho liberato tutte le risorse GPU appena la busta finisce di aprirsi.
 
 ## Pizzo e ceralacca procedurali, zero file 3D
 
 La busta non carica nessun modello GLTF né immagini per le texture. Ognuno dei quattro lembi è una `ExtrudeGeometry` costruita da due curve di Bézier quadratiche con bordo smerlato, montata in un `THREE.Group` posizionato sulla cerniera esterna così da ribaltarsi dai bordi dello schermo come una busta vera.
 
-Il pizzo viene disegnato su un `<canvas>` 2D fuori schermo come mappa di altezza: rete di tulle esagonale, petali a punto tela, foglie, occhielli e bordi a festoni. Una sola funzione, `bakeSurface()`, ricava da quell’altezza colore diffuso, `normalMap` in spazio tangente e `roughnessMap` in un unico passaggio. L’occlusione ambientale usa una sfocatura bilineare per riduzione e ingrandimento, affidabile anche su Safari iOS.
+Il pizzo viene disegnato su un `<canvas>` 2D fuori schermo come mappa di altezza: rete di tulle esagonale, petali a punto tela, foglie, occhielli e bordi a festoni. Una sola funzione, `bakeSurface()`, ricava da quell’altezza colore diffuso, `normalMap` in spazio tangente e `roughnessMap` in un unico passaggio. L’occlusione ambientale usa una sfocatura bilineare per riduzione e ingrandimento, economica e supportata anche su Safari iOS.
 
 Le perle lungo gli smerli e sul raso usano una sola `THREE.InstancedMesh` per lembo (`MeshPhysicalMaterial` con `clearcoat`, `iridescence` e `sheen`), illuminate da `RoomEnvironment` tramite `PMREMGenerator`. Il sigillo di ceralacca è una `LatheGeometry` a 128 segmenti il cui bordo esterno è mosso da tre armoniche sinusoidali per sembrare colato a mano. Fare la media delle normali tra prima e ultima colonna elimina la riga di giunzione del tornio, e il monogramma viene ricalcolato appena `document.fonts.load('132px "Great Vibes"')` carica il font corsivo.
 
@@ -40,7 +40,7 @@ const loop = (currentTime: number) => {
 };
 ```
 
-La pulizia azzera anche i flag WebGL `UNPACK_FLIP_Y_WEBGL` e `UNPACK_PREMULTIPLY_ALPHA_WEBGL` prima di chiamare `renderer.dispose()`. Senza quell’azzeramento, un remount di React StrictMode sullo stesso contesto canvas finisce in `INVALID_OPERATION` alla creazione delle nuove texture.
+La pulizia azzera anche i flag WebGL `UNPACK_FLIP_Y_WEBGL` e `UNPACK_PREMULTIPLY_ALPHA_WEBGL` prima di chiamare `renderer.dispose()`. Senza quell’azzeramento, un remount di React StrictMode sullo stesso contesto canvas finisce in `INVALID_OPERATION` quando carica dati nelle nuove texture 3D.
 
 Altri due accorgimenti tengono ferma la GPU:
 
@@ -68,9 +68,9 @@ const sw = fs
   .replace("'__PRECACHE__'", JSON.stringify(precache, null, 2));
 ```
 
-Il nome della cache è l’hash SHA-1 di configurazione, file del bundle e asset della coppia: ogni deploy invalida le cache vecchie senza incrementi manuali.
+Il nome della cache è l’hash SHA-1 di configurazione, nomi dei file del bundle e asset della coppia: ogni deploy invalida le cache vecchie senza incrementi manuali.
 
-Sull’audio offline è saltato fuori un comportamento particolare di Safari iOS: richiede i file `.m4a` e `.mp3` con header HTTP `Range` e scarta una risposta `200` intera dalla cache. `src/sw.js` intercetta le richieste con header `Range` e ritaglia l’`ArrayBuffer` in cache in una `206 Partial Content`, così la musica parte anche senza rete.
+Sull’audio offline è saltato fuori un comportamento particolare di Safari iOS: richiede i file `.m4a` e `.mp3` con header HTTP `Range` e si aspetta una `206 Partial Content`; una `200` intera servita dalla cache blocca la riproduzione. `src/sw.js` intercetta le richieste con header `Range` e ritaglia l’`ArrayBuffer` in cache in una `206 Partial Content`, così la musica parte anche senza rete.
 
 ## Una sola palette, con il contrasto WCAG AA testato in Vitest
 

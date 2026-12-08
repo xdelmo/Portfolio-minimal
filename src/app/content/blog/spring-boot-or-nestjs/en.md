@@ -28,7 +28,7 @@ The second reason concerns **explicit architectural boundaries**.
 
 When frontend and backend share a language and type repository, the risk of accidental coupling is high: persistence concerns and internal database structures easily bleed into client-facing UI components. With two distinct languages, the HTTP boundary has to be explicit.
 
-On one side stand Spring Data JPA entities, repositories, and controllers:
+On one side stand Spring Data JPA entities, repositories, and controllers (simplified):
 
 ```java
 @RestController

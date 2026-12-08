@@ -122,12 +122,12 @@
         max-width: 72ch;
       }
     }
-    app-article .prose h2 {
+    app-article .prose > .run > h2 {
       margin-top: var(--space-6);
       font-size: var(--step-3);
       line-height: 1.2;
     }
-    app-article .prose h3 {
+    app-article .prose > .run > h3 {
       margin-top: var(--space-4);
       font-size: var(--step-1);
       line-height: 1.25;

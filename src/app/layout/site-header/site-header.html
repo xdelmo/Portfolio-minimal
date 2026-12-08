@@ -4,9 +4,9 @@
         ><app-moai-mark class="mark" /><span class="name" translate="no"><span>Emanuele{{ ' ' }}</span><span>Del Monte</span></span></a
       >
       <nav i18n-aria-label="@@nav.label" aria-label="Main">
-        <a data-magnetic routerLink="/" fragment="work" i18n="@@nav.work">Work</a>
-        <a data-magnetic routerLink="/" fragment="about" i18n="@@nav.about">About</a>
-        <a data-magnetic routerLink="/" fragment="experience" i18n="@@nav.experience">Experience</a>
+        <a data-magnetic routerLink="/" fragment="work" [attr.aria-current]="section() === 'work' ? 'location' : null" i18n="@@nav.work">Work</a>
+        <a data-magnetic routerLink="/" fragment="about" [attr.aria-current]="section() === 'about' ? 'location' : null" i18n="@@nav.about">About</a>
+        <a data-magnetic routerLink="/" fragment="experience" [attr.aria-current]="section() === 'experience' ? 'location' : null" i18n="@@nav.experience">Experience</a>
         <a data-magnetic routerLink="/blog" routerLinkActive ariaCurrentWhenActive="page" i18n="@@nav.blog">Blog</a>
       </nav>
       <div class="controls">

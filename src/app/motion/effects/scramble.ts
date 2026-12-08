@@ -4,10 +4,6 @@ const GLYPHS = 'abcdefghijklmnopqrstuvwxyz';
 const STEPS = 8;
 const STEP_MS = 45;
 
-/**
- * Menu links shuffle their letters for a moment on hover or focus, then settle on the real word. The link keeps
- * an aria-label with the real word, so its accessible name never changes; its width is held so nothing shifts.
- */
 export const scrambleEffect: Effect = (root, { desktop }) => {
   if (!desktop) return undefined;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('app-site-header nav a')];
@@ -60,7 +56,6 @@ export const scrambleEffect: Effect = (root, { desktop }) => {
   // shuffle or an underline caught half way froze there and started again when the pointer was found on the link
   // (issue #572). The click settles both before the picture is taken, and they stay settled until the pointer leaves.
   const onClick = (e: MouseEvent): void => {
-    // detail 0 is a keyboard click: no pointer will leave to undo it, and the focus already stopped the shuffle
     if (e.detail === 0 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (!(e.currentTarget instanceof HTMLElement)) return;
     settle(e.currentTarget);
@@ -81,7 +76,6 @@ export const scrambleEffect: Effect = (root, { desktop }) => {
   document.addEventListener('pointermove', onMove, { passive: true });
   for (const link of links) {
     link.addEventListener('pointerenter', onEnter);
-    link.addEventListener('focus', onEnter);
     link.addEventListener('click', onClick);
   }
 
@@ -89,7 +83,6 @@ export const scrambleEffect: Effect = (root, { desktop }) => {
     document.removeEventListener('pointermove', onMove);
     for (const link of links) {
       link.removeEventListener('pointerenter', onEnter);
-      link.removeEventListener('focus', onEnter);
       link.removeEventListener('click', onClick);
       link.removeAttribute('data-settled');
       const word = link.getAttribute('aria-label');

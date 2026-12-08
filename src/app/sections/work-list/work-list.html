@@ -12,7 +12,7 @@
               }
             </ul>
             <div class="actions">
-              <a class="button button--primary read" [routerLink]="['/work', project.slug]"
+              <a class="button read" [class.button--primary]="$first" [routerLink]="['/work', project.slug]"
                 ><span i18n="@@work.caseStudy">Read the case study</span><span class="visually-hidden">: {{ project.title }}</span></a
               >
               @if (project.repos.length) {

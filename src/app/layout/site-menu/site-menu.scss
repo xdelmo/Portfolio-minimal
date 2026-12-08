@@ -34,6 +34,13 @@
     [open] .cross {
       display: block;
     }
+    .site-menu[open]::before {
+      content: '';
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      background: var(--scrim);
+      pointer-events: none;
+    }
     // under the sticky header, across the screen; the links are big rows, easy to hit with a thumb
     .panel {
       position: fixed;

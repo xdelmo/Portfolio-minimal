@@ -23,6 +23,18 @@ test.describe('before hydration', () => {
   });
 });
 
+test.describe('without JavaScript in a dark system theme', () => {
+  test.use({ javaScriptEnabled: false, colorScheme: 'dark' });
+
+  test('the toggle shows the sun', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on phones the controls are in the menu panel (menu.spec)');
+    await page.goto('/en/');
+    const toggle = page.locator('.theme-toggle').first();
+    await expect(toggle.locator('.sun')).toBeVisible();
+    await expect(toggle.locator('.moon')).toBeHidden();
+  });
+});
+
 test('the toggle switches theme and the choice survives a reload',async ({ page, isMobile }) => {
   test.skip(isMobile, 'on phones the controls are in the menu panel (menu.spec)');
   await page.emulateMedia({ colorScheme: 'light' });

@@ -23,6 +23,7 @@
     }
     .chapters a {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-1);
       min-height: var(--space-3);
       padding-block: var(--space-1);

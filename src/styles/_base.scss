@@ -30,7 +30,7 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: var(--step-0);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   line-height: 1.55;
   font-variation-settings: 'wdth' 100;
   overflow-x: clip;
@@ -483,6 +483,7 @@ main:has(+ app-site-footer .seam--footer) {
 
 .page-more {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--rule);

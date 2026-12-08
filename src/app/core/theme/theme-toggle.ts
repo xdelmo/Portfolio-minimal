@@ -35,6 +35,14 @@ import { MoaiCues } from '../../voxel/moai-cues';
     :host-context([data-theme='dark']) .sun {
       display: block;
     }
+    @media (prefers-color-scheme: dark) {
+      :host-context(html:not([data-theme])) .moon {
+        display: none;
+      }
+      :host-context(html:not([data-theme])) .sun {
+        display: block;
+      }
+    }
     /* on hover the sun turns its rays, the moon rocks: in steps, like the site's other controls (issue #229) */
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
       svg {

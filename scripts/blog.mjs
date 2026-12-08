@@ -31,7 +31,7 @@ export function parseArticle(text, where) {
   }
   for (const key of REQUIRED) if (!meta[key]) throw new Error(`${where}: "${key}" is missing`);
   for (const key of ['date', 'updated']) {
-    if (meta[key] !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(meta[key]) || Number.isNaN(Date.parse(meta[key])))) {
+    if (meta[key] !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(meta[key]) && new Date(Date.parse(meta[key]) || 0).toISOString().startsWith(meta[key]))) {
       throw new Error(`${where}: "${key}" is not a date (YYYY-MM-DD)`);
     }
   }

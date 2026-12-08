@@ -23,18 +23,19 @@ pr=$(gh pr view --json number -q .number)
 sha=$(git rev-parse HEAD)
 
 i=0
-until [ "$(gh api "repos/{owner}/{repo}/actions/runs?head_sha=$sha" -q .total_count || echo 0)" -gt 0 ]; do
+until [ "$(gh api "repos/{owner}/{repo}/actions/runs?head_sha=$sha" -q '[.workflow_runs[] | select(.name == "CI")] | length' || echo 0)" -gt 0 ]; do
   i=$((i + 1))
-  [ "$i" -le 120 ] || { echo "ship: no Actions run started for $sha on PR #$pr; push a new non-empty commit" >&2; exit 1; }
+  [ "$i" -le 120 ] || { echo "ship: no CI run started for $sha on PR #$pr; push a new non-empty commit" >&2; exit 1; }
   sleep 5
 done
 
-sleep 5
-if gh pr checks "$pr" --watch --fail-fast --interval 5 >/dev/null; then
-  gh pr merge "$pr" --merge --delete-branch
-  echo "ship: PR #$pr merged into devel"
-else
-  gh pr checks "$pr" | grep -v pass >&2 || true
-  echo "ship: PR #$pr has failing checks; fix them on the branch" >&2
-  exit 1
-fi
+until gh pr checks "$pr" 2>/dev/null | grep -Eq '^CI ok[[:space:]]+pass'; do
+  sleep 5
+  if ! gh pr checks "$pr" --watch --fail-fast --interval 5 >/dev/null; then
+    gh pr checks "$pr" | grep -v pass >&2 || true
+    echo "ship: PR #$pr has failing checks; fix them on the branch" >&2
+    exit 1
+  fi
+done
+gh pr merge "$pr" --merge --delete-branch
+echo "ship: PR #$pr merged into devel"

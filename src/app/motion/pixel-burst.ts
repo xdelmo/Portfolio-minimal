@@ -7,18 +7,13 @@ const VECTORS: readonly (readonly [number, number])[] = [
   [8, -16],
 ];
 
-/**
- * Spawns six 8px pastel pixels from the centre of `button`, jumping outward in three steps and cleaning up once done.
- * Skipped under reduced motion or forced colours.
- */
-export function burstPixels(button: HTMLElement): void {
+export function burstPixels(button: HTMLElement, host: HTMLElement | null = button.parentElement): void {
   if (
     typeof matchMedia === 'function' &&
     (!matchMedia('(prefers-reduced-motion: no-preference)').matches || matchMedia('(forced-colors: active)').matches)
   ) {
     return;
   }
-  const host = button.parentElement;
   if (!host) return;
 
   const cx = button.offsetLeft + button.offsetWidth / 2 - 4;

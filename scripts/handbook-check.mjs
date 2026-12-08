@@ -2,7 +2,6 @@
 // path on a developer's machine. Run by .github/workflows/docs.yml before `mkdocs build`, and through its test by CI.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const RULES = [
   ['GitHub token', /\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})/],
@@ -26,8 +25,8 @@ export function checkHandbook(root) {
     .flatMap((f) => findLeaks(readFileSync(join(root, f), 'utf8')).map((leak) => `${f}:${leak}`));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const leaks = checkHandbook(join(fileURLToPath(import.meta.url), '../..'));
+if (import.meta.main) {
+  const leaks = checkHandbook(join(import.meta.dirname, '..'));
   if (leaks.length) {
     console.error(`The handbook is public, remove:\n${leaks.join('\n')}`);
     process.exit(1);

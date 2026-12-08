@@ -4,7 +4,6 @@
 // Never master, devel, v2 or archive/*: release branches stay on origin (issue #448).
 // `node scripts/cleanup-branches.mjs` prints the plan, `--apply` carries it out.
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 
 const KEPT = /^(master|devel|v2|archive\/.+)$/;
 
@@ -119,4 +118,4 @@ function run(apply) {
   process.exitCode = failed ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) run(process.argv.includes('--apply'));
+if (import.meta.main) run(process.argv.includes('--apply'));

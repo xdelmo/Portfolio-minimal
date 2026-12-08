@@ -1,4 +1,4 @@
-import { CLOUD_CELL, LEVEL_UP_GAP_MS, MAX_RIPPLES, POINTER_RADIUS, RIPPLE_MS, addRipple, easeOutCubic, levelUp, falloff, hash, layout, ripple, twinkle, BREATHE, CLEAR_PAD, DRIFT_FPS, WIND_S, breathe, cloudDepth, drift, tone, CLOSE_END, CLOSE_START, CLOSED_MIN, CRUMBLE_STEPS, WIND_CELLS, closeAt, crumbleAt, exitDepth, openDepth, windShift } from './field';
+import { CLOUD_CELL, LEVEL_UP_GAP_MS, MAX_RIPPLES, POINTER_RADIUS, RIPPLE_MS, addRipple, easeOutCubic, levelUp, falloff, hash, layout, ripple, BREATHE, CLEAR_PAD, DRIFT_FPS, WIND_S, breathe, cloudDepth, drift, tone, CLOSE_END, CLOSE_START, CLOSED_MIN, CRUMBLE_STEPS, WIND_CELLS, closeAt, crumbleAt, exitDepth, openDepth, windShift } from './field';
 
 describe('pixel field maths', () => {
   it('covers the canvas on the hero seam\'s grid: a cell edge on the centre line, the last row on the bottom edge', () => {
@@ -17,9 +17,6 @@ describe('pixel field maths', () => {
     for (let i = 0; i < 200; i++) {
       expect(hash(i)).toBeGreaterThanOrEqual(0);
       expect(hash(i)).toBeLessThan(1);
-      const w = twinkle(i, i * 37);
-      expect(w).toBeGreaterThanOrEqual(0);
-      expect(w).toBeLessThanOrEqual(1);
     }
     expect(easeOutCubic(-1)).toBe(0);
     expect(easeOutCubic(2)).toBe(1);

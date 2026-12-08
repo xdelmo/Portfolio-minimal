@@ -10,7 +10,7 @@ The global `pr-release` skill drives a release; this page holds what is specific
 
 ## `scripts/release.mjs`
 
-Tested by `scripts/release.test.mjs`. It bumps `package.json` and `package-lock.json`, regenerates `src/app/core/version.generated.ts` (`scripts/version.mjs`), commits `chore(release): vX.Y.Z`, tags, pushes to `master` and runs `gh release create`.
+Tested by `scripts/release.test.mjs`. It runs `npm version --no-git-tag-version`, commits `chore(release): vX.Y.Z`, tags, pushes to `master` and runs `gh release create --generate-notes`.
 
 ```bash
 node scripts/release.mjs --dry-run [--pr-number <n>]

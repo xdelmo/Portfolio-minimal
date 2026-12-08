@@ -1,4 +1,5 @@
-import { isEar, isEye, isHead, isTail, lidColor, nutellaShadowCells, nutellaVoxels } from './nutella.model';
+import { shadowCells } from './iso';
+import { isEar, isEye, isHead, isTail, lidColor, nutellaVoxels } from './nutella.model';
 
 describe('nutella model', () => {
   const voxels = nutellaVoxels();
@@ -23,7 +24,7 @@ describe('nutella model', () => {
   it('has a head, a tail and a shadow', () => {
     expect(voxels.some(isHead)).toBe(true);
     expect(voxels.some(isTail)).toBe(true);
-    expect(nutellaShadowCells(voxels).length).toBeGreaterThan(0);
+    expect(shadowCells(voxels, 4).length).toBeGreaterThan(0);
   });
 
   it('has eight eye voxels and non-black eyelids', () => {

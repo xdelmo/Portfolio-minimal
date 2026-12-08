@@ -193,6 +193,9 @@ canvas {
   font-weight: 600;
   text-decoration: none;
 }
+.repo-link svg {
+  flex: none;
+}
 /* Touch screens (issue #130): 44px targets. A tag grows to 44px; a link set as a line of text (.touch-line: a project
    title, a case study link) gets vertical padding, which on an inline element widens the target without moving the line */
 @media (pointer: coarse) {
@@ -497,4 +500,164 @@ main:has(+ app-site-footer .seam--footer) {
   text-decoration: underline;
   text-decoration-thickness: 0.06em;
   text-underline-offset: 0.1em;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .icon-button--tint:hover {
+    color: var(--link);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .icon-button--tint {
+    transition: color 120ms steps(2);
+  }
+}
+.icon-button--tint:active svg {
+  translate: 0 2px;
+}
+
+:is(app-moai-figure, app-nutella-figure) :is(.still, .layer) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:is(app-moai-figure, app-nutella-figure) .still--dark {
+  display: none;
+}
+[data-theme='dark'] :is(app-moai-figure, app-nutella-figure) .still--light {
+  display: none;
+}
+[data-theme='dark'] :is(app-moai-figure, app-nutella-figure) .still--dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) :is(app-moai-figure, app-nutella-figure) .still--light {
+    display: none;
+  }
+  html:not([data-theme]) :is(app-moai-figure, app-nutella-figure) .still--dark {
+    display: block;
+  }
+}
+:is(app-moai-figure, app-nutella-figure) .covered {
+  visibility: hidden;
+}
+
+.reading-progress {
+  position: sticky;
+  top: var(--header-h);
+  left: 0;
+  z-index: 35;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+}
+.reading-progress-fill {
+  width: 100%;
+  height: 100%;
+  scale: 0 1;
+  transform-origin: left;
+  background: var(--accent-line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-progress-fill {
+    transition: scale 100ms linear;
+  }
+}
+@media (forced-colors: active) {
+  .reading-progress-fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+.media-frame {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.media-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media-badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 40px;
+  height: 40px;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--fg);
+  @media (pointer: coarse) {
+    min-width: 44px;
+    height: 44px;
+  }
+}
+.media-badge-label {
+  max-width: 0;
+  overflow-x: clip;
+  margin-right: calc(-1 * var(--space-1));
+  opacity: 0;
+  font-size: var(--step--1);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.media-badge app-pixel-arrow {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .media-hover:hover .media-badge-label {
+    max-width: 5em;
+    margin-right: 0;
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .media-badge {
+    transition: background-color 120ms steps(2), color 120ms steps(2), border-color 120ms steps(2);
+  }
+  .media-badge app-pixel-arrow {
+    transition: transform 160ms steps(2);
+  }
+  .media-badge-label {
+    transition: max-width 160ms steps(4), margin-right 160ms steps(4), opacity 160ms steps(2);
+  }
+  .media-hover:hover .media-badge app-pixel-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .media-hover .media-shot {
+    translate: calc(var(--px, 0) * 1px) calc(var(--py, 0) * 1px);
+    transition: scale 300ms var(--ease-arrive);
+  }
+  .media-hover:hover .media-shot {
+    scale: 1.04;
+  }
 }

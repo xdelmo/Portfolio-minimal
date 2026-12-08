@@ -18,8 +18,8 @@ describe('side quest sprites', () => {
   }
 
   it('reveals each colour in a few steps, the same way every time', () => {
-    const layers = spritePaths(SPRITES.crossword, 4);
+    const layers = spritePaths(SPRITES.robot, 4);
     expect(new Set(layers.map((l) => l.t)).size).toBeLessThanOrEqual(4);
-    expect(layers).toEqual(spritePaths(SPRITES.crossword, 4));
+    expect(layers).toEqual(spritePaths(SPRITES.robot, 4));
   });
 });

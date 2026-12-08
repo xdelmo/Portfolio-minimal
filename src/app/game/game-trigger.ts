@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, ComponentRef, DestroyRef, ViewContainerRef, afterNextRender, inject, signal } from '@angular/core';
-import { LEAD_IN_MS, announceGameStart } from './game-start';
 import { MoaiCues } from '../voxel/moai-cues';
 import type { PlayerCard } from './player-card/player-card';
+
+export const GAME_START = 'game:start';
+const LEAD_IN_MS = 600;
 
 /** ↑ ↑ ↓ ↓ ← → ← → B A, as KeyboardEvent.key values. */
 export const KONAMI: readonly string[] = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -138,8 +140,8 @@ export class GameTrigger {
     if (this.card || this.opening) return;
     this.opening = true;
     this.cues.cue('found');
-    // the hero answers with a level up when it can be seen: the card waits for it, loading meanwhile
-    const leadIn = announceGameStart() ? new Promise((resolve) => setTimeout(resolve, LEAD_IN_MS)) : null;
+    const announced = !document.dispatchEvent(new Event(GAME_START, { cancelable: true }));
+    const leadIn = announced ? new Promise((resolve) => setTimeout(resolve, LEAD_IN_MS)) : null;
     let PlayerCard: typeof import('./player-card/player-card').PlayerCard;
     try {
       [{ PlayerCard }] = await Promise.all([import('./player-card/player-card'), leadIn]);

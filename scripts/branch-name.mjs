@@ -3,7 +3,6 @@
 // `--pre-push` reads the refs git hands the pre-push hook, checks every branch being pushed and refuses a direct push to
 // a long-lived branch: those change only through a pull request (ALLOW_PROTECTED_PUSH=1 lets the owner through).
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 
 const PREFIXES = ['feat', 'fix', 'docs', 'chore', 'ci', 'test', 'refactor', 'perf', 'style', 'build'];
 // the long-lived branches, and the archived copy of the Gatsby site
@@ -23,7 +22,7 @@ export function pushedBranches(stdin) {
     .map(([, , remoteRef]) => remoteRef.slice('refs/heads/'.length));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const names = process.argv[2] === '--pre-push' ? pushedBranches(readFileSync(0, 'utf8')) : process.argv.slice(2);
   const wrong = names.filter((name) => !validBranch(name));
   for (const name of wrong) {

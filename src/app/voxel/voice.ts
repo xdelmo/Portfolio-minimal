@@ -1,6 +1,5 @@
 /** What the moai has a line for (issue #393). */
 export type Reaction =
-  | 'copy'
   | 'hop'
   | 'gum'
   | 'drag'
@@ -20,7 +19,7 @@ export const COOLDOWN_MS = 10_000;
 /** How long a line stays up. */
 export const LINE_MS = 3000;
 /** Rare lines the visitor asked for: they always pass and replace the open one. */
-export const ALWAYS: ReadonlySet<Reaction> = new Set<Reaction>(['copy', 'found']);
+export const ALWAYS: ReadonlySet<Reaction> = new Set<Reaction>(['found']);
 
 export interface VoiceState {
   readonly lastAt: number | null;

@@ -33,7 +33,7 @@ ScrollSmoother (`motion/smoother.ts`) è attivo solo su desktop con mouse e mai 
     I pin e il filo di pixel misurano le sezioni prima che siano idratate: provato, cinque test e2e fallivano.
 
 !!! note "Una sola pausa"
-    `MotionPause` (`motion/pause.ts`) è l'unico interruttore: il codice Angular lo inietta, gli effetti GSAP usano `watchPause()`. È il pulsante dell'header che ferma tutto il movimento automatico (WCAG 2.2.2).
+    `MotionPause` (`motion/pause.ts`) è l'unico interruttore: il codice Angular lo inietta. È il pulsante dell'header che ferma tutto il movimento automatico (WCAG 2.2.2).
 
 !!! note "Un solo padrone per proprietà scrubbata"
     Due ScrollTrigger sulla stessa `--p` finiscono per contendersela a seconda dell'altezza della finestra: su telefoni in orizzontale la cucitura dell'hero parte sotto la piega, quindi `effects/dissolve.ts` salta `.seam--hero` e la lascia solo a `effects/hero.ts`.

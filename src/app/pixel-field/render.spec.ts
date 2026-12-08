@@ -17,7 +17,6 @@ function fakeContext() {
 }
 
 const palette: Palette = {
-  dot: '#1d1d1c',
   tones: ['#0066d4', '#7fb2ec', '#b9d5f5', '#c9b8f5', '#dccff8', '#ffc9a8'],
   alpha: 0.78,
 };
@@ -164,8 +163,8 @@ describe('readPalette', () => {
   });
 
   it('reads the pixel colours from CSS custom properties', () => {
-    const values: Record<string, string> = { '--px-1': ' #0066d4', '--fg': '#1d1d1c', '--px-2': 'a', '--px-3': 'b', '--px-4': 'c', '--px-5': 'd', '--px-6': 'e', '--cloud-alpha': ' 0.78' };
+    const values: Record<string, string> = { '--px-1': ' #0066d4', '--px-2': 'a', '--px-3': 'b', '--px-4': 'c', '--px-5': 'd', '--px-6': 'e', '--cloud-alpha': ' 0.78' };
     const p = readPalette({ getPropertyValue: (name: string) => values[name] });
-    expect(p).toEqual({ dot: '#1d1d1c', tones: ['#0066d4', 'a', 'b', 'c', 'd', 'e'], alpha: 0.78 });
+    expect(p).toEqual({ tones: ['#0066d4', 'a', 'b', 'c', 'd', 'e'], alpha: 0.78 });
   });
 });

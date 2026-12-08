@@ -12,7 +12,7 @@
     "test": "ng test",
     "start:it": "npm run generate && ng serve -c development-it --port 4201",
     "i18n:extract": "ng extract-i18n --output-path src/locale",
-    "nutella:image": "node --import ./scripts/ts-resolve.mjs scripts/nutella-image.mjs",
+    "voxel:images": "node --import ./scripts/ts-resolve.mjs scripts/voxel-images.mjs",
     "og:images": "node --import ./scripts/ts-resolve.mjs scripts/og-images.mjs",
     "verify:deploy": "node scripts/verify-deploy.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
@@ -58,7 +58,6 @@
     "http-server": "^14.1.1",
     "jsdom": "^31.0.1",
     "marked": "^18.4.0",
-    "prettier": "^3.10.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.74.0",
     "vitest": "^5.1.2"

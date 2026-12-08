@@ -2,7 +2,6 @@ import { afterNextRender, ChangeDetectionStrategy, Component, input, output, sig
 import type { NutellaMood } from '../nutella.motion';
 import { NutellaScene } from '../nutella-scene/nutella-scene';
 
-/** Still render of Nutella, made by scripts/nutella-image.mjs; width and height are CSS pixels. */
 export const NUTELLA_IMAGE = { src: 'images/nutella.png', darkSrc: 'images/nutella-dark.png', size: 256 } as const;
 
 /**
@@ -15,7 +14,7 @@ export const NUTELLA_IMAGE = { src: 'images/nutella.png', darkSrc: 'images/nutel
   imports: [NutellaScene],
   host: { '[attr.data-mood]': 'mood()' },
   templateUrl: './nutella-figure.html',
-  styleUrl: './nutella-figure.scss',
+  styles: ':host { position: relative; display: block; width: 100%; height: 100%; }',
 })
 export class NutellaFigure {
   readonly mood = input<NutellaMood>('idle');

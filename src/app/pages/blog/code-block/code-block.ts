@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
-import { burstPixels } from '../../../motion/pixel-burst';
-
-/** How long the button says "Copied" before it offers to copy again. */
-export const COPIED_MS = 2000;
+import { CopyButton } from '../copy-button';
 
 function escapeHtml(text: string): string {
   return text
@@ -62,6 +59,7 @@ export function highlightCode(raw: string, lang?: string): string {
   selector: 'app-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [CopyButton],
   templateUrl: './code-block.html',
   styleUrl: './code-block.scss',
 })
@@ -72,35 +70,14 @@ export class CodeBlock {
   private readonly pre = viewChild.required<ElementRef<HTMLElement>>('pre');
   /** A tab stop only when it overflows (issue #695); true in the prerendered page, where nothing can measure it. */
   protected readonly scrollable = signal(true);
-  protected readonly canCopy = signal(false);
-  protected readonly copied = signal(false);
-  private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      this.canCopy.set(typeof (navigator.clipboard as Clipboard | undefined)?.writeText === 'function');
       const pre = this.pre().nativeElement;
       const size = new ResizeObserver(() => { this.scrollable.set(pre.scrollWidth > pre.clientWidth); });
       size.observe(pre);
       destroyRef.onDestroy(() => { size.disconnect(); });
     });
-    destroyRef.onDestroy(() => {
-      clearTimeout(this.timer);
-    });
-  }
-
-  protected async copy(btn?: HTMLElement): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.code());
-    } catch {
-      return;
-    }
-    this.copied.set(true);
-    if (btn) burstPixels(btn);
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.copied.set(false);
-    }, COPIED_MS);
   }
 }

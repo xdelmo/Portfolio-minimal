@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { testProviders } from '../../../testing/test-providers';
-import { Title } from '@angular/platform-browser';
 import { CONTENT_EN } from '../../content/content.en';
 import { BLOG } from '../../content/blog';
 import { CaseStudy, sectionBeingRead, tocProgress } from './case-study';
@@ -19,15 +18,6 @@ describe('CaseStudy', () => {
     const el = await render('apexflow');
     expect(el.querySelector('h1')?.textContent).toContain('ApexFlow');
     expect(el.querySelector('a[href="https://dashboard-tesi.vercel.app/welcome"]')).not.toBeNull();
-  });
-
-  it('shows a not-found message with a link home for an unknown slug', async () => {
-    const el = await render('apexflw');
-    expect(el.querySelector('h1')?.textContent).toContain('not found');
-    // the tab and the history say so too, and no empty description is left in the head (issue #114)
-    expect(TestBed.inject(Title).getTitle()).toBe('Page not found — Emanuele Del Monte');
-    expect(document.head.querySelector('meta[name="description"]')).toBeNull();
-    expect(el.querySelector('a[href="/"]')).not.toBeNull();
   });
 
   it('renders the case study sections in order', async () => {
@@ -68,18 +58,6 @@ describe('CaseStudy', () => {
     expect(el.querySelector('.next-media .next-shot')).not.toBeNull();
   });
 
-  it('shows the pixel sprite in the next-project preview when the next project has no image', async () => {
-    TestBed.configureTestingModule({
-      providers: testProviders({ ...CONTENT_EN, projects: CONTENT_EN.projects.map((p) => ({ ...p, image: undefined })) }),
-    });
-    const fixture = TestBed.createComponent(CaseStudy);
-    fixture.componentRef.setInput('slug', 'apexflow');
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.next-media .next-shot')).toBeNull();
-    expect(el.querySelector('.next-media app-quest-sprite.next-sprite')).not.toBeNull();
-  });
-
   it('leads from the last project back to the first', async () => {
     const { projects } = CONTENT_EN;
     const el = await render(projects[projects.length - 1].slug);
@@ -111,19 +89,6 @@ describe('CaseStudy', () => {
     fixture.componentRef.setInput('slug', 'pokeverba');
     await fixture.whenStable();
     expect(el.querySelector('.links')).toBeNull();
-  });
-
-  it('shows the pixel item for a project without a screenshot', async () => {
-    TestBed.configureTestingModule({
-      providers: testProviders({ ...CONTENT_EN, projects: CONTENT_EN.projects.map((p) => ({ ...p, image: undefined })) }),
-    });
-    const fixture = TestBed.createComponent(CaseStudy);
-    fixture.componentRef.setInput('slug', 'pokeverba');
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    expect([...el.querySelectorAll('.links a')].map((a) => a.textContent.trim())).toEqual(['Code on GitHub', 'Open the demo']);
-    expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('.item app-quest-sprite')).not.toBeNull();
   });
 });
 

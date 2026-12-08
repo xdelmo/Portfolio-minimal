@@ -41,3 +41,18 @@ test('skips on CI and Netlify', () => {
     assert.doesNotMatch(r.stdout, /running npm ci/);
   }
 });
+
+test('installs without a git error on a new worktree', () => {
+  const tools = mkdtempSync(join(tmpdir(), 'post-checkout-npm-'));
+  for (const tool of ['npm', 'npx']) {
+    writeFileSync(join(tools, tool), `#!/bin/sh\necho "${tool} $*"\n`, { mode: 0o755 });
+  }
+  const r = spawnSync(sh, [hook, '0'.repeat(40), after, '1'], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { PATH: `${tools}:${bin}`, HOME: repo },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, '');
+  assert.match(r.stdout, /npm ci/);
+});

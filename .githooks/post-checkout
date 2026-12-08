@@ -1,10 +1,9 @@
 #!/bin/sh
 # A branch switch that changes package-lock.json brings node_modules and Playwright's browsers up to date at once
 # (issue #214): on 2026-10-17 a switch to v2 left both behind, and two pushes failed ten minutes into verify.
-# $1 old HEAD, $2 new HEAD, $3 1 for a branch checkout (0 for a file checkout).
 [ "$3" = 1 ] || exit 0
 [ "$1" = "$2" ] && exit 0
-git diff --quiet "$1" "$2" -- package-lock.json && exit 0
+case $1 in *[!0]*) git diff --quiet "$1" "$2" -- package-lock.json && exit 0 ;; esac
 # Only on a developer's machine: Netlify keeps the hooks in its cached clone and checks out before npm exists (issue #298).
 [ -n "$CI" ] || [ -n "$NETLIFY" ] && exit 0
 export PATH="$HOME/.local/node/current/bin:$PATH"

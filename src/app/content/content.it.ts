@@ -133,7 +133,7 @@ export const CONTENT_IT: SiteContent = {
       role: 'Progettato e costruito da solo nel 2026, per il matrimonio di due amici.',
       result: 'Un invito di nozze che si apre come una busta vera, poi smette di usare la GPU.',
       summary:
-        'Un invito di nozze digitale pensato per il telefono: una busta di pizzo in Three.js che si apre al tocco, poi la giornata raccontata in undici slide, con RSVP e funzionamento offline.',
+        'Un invito di nozze digitale pensato per il telefono: una busta di pizzo in Three.js che si apre al tocco, poi la giornata raccontata in undici slide di contenuto, con RSVP e funzionamento offline.',
       repos: [{ label: 'Codice su GitHub', url: 'https://github.com/xdelmo/wedding-3d-invite' }],
       image: {
         src: 'images/work/wedding-invite.webp',
@@ -147,7 +147,7 @@ export const CONTENT_IT: SiteContent = {
         architecture: [
           "Single-page app in React e TypeScript, compilata con Vite e con lo stile in Tailwind CSS, pensata prima per il telefono; su desktop l’invito sta in una cornice grande come uno smartphone.",
           'La busta è una scena Three.js: lembi di pizzo che si aprono, un sigillo di ceralacca che si solleva e perle con materiali fisicamente realistici.',
-          'Undici slide a schermo intero con lo scroll snap di CSS, con il conto alla rovescia, le mappe e il salvataggio nel calendario.',
+          'Undici slide di contenuto a schermo intero con lo scroll snap di CSS, con il conto alla rovescia, le mappe e il salvataggio nel calendario.',
           "Le risposte all’RSVP finiscono in un foglio Google tramite Google Apps Script, così non c’è un server da gestire; un service worker fa funzionare l’invito anche offline, come PWA.",
         ],
         decisions: [

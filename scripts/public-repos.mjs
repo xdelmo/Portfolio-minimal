@@ -4,7 +4,6 @@
 // Writes src/app/content/public-repos.generated.ts (git-ignored); `--print` only prints the list, as JSON.
 import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { pathToFileURL } from 'node:url';
 
 export const OUT = 'src/app/content/public-repos.generated.ts';
 const SOURCES = ['src/app/content/content.en.ts', 'src/app/content/content.it.ts'];
@@ -57,7 +56,7 @@ export async function liveList(urls, fetchImpl = globalThis.fetch) {
   return urls.filter((url) => list.includes(url));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const urls = repoUrls(await Promise.all(SOURCES.map((f) => readFile(f, 'utf8'))));
   let found;
   let failure;

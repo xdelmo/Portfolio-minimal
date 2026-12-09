@@ -5,7 +5,7 @@ date: 2026-01-28
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7422344320042594307/
 project: apexflow
 ---
-When I designed the architecture for ApexFlow, building it around Angular 19 and Signals was a calculated technical bet. Signals had just reached stability, most tutorials still defaulted to `BehaviorSubject` for everything, and I was setting out to build an enterprise CRM dashboard with varied data flows and role-based permissions. Looking back, it was the soundest architectural choice in the entire project.
+When I designed the architecture for ApexFlow, building it around Angular 19 and Signals was a calculated technical bet. Signals were stable and still new to most codebases, and most tutorials still defaulted to `BehaviorSubject` for everything, and I was setting out to build an enterprise CRM dashboard with varied data flows and role-based permissions. Looking back, it was the soundest architectural choice in the entire project.
 
 The clearest test was the authentication module, which every route guard, navigation bar and view depends on.
 
@@ -36,7 +36,7 @@ export class AuthService {
 }
 ```
 
-From there, consuming state becomes a direct synchronous read. In templates, `auth.currentUser()?.name` registers a fine-grained dependency for that specific view slice. In route guards, authorization checks become a synchronous read, with no observable to await or unsubscribe from:
+From there, consuming state becomes a direct synchronous read. In templates, `auth.currentUser()?.name` registers a dependency for that component’s view, so only components that read the signal are refreshed. In route guards, authorization checks become a synchronous read, with no observable to await or unsubscribe from:
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -50,12 +50,12 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Logging in and out reduce to direct `.set()` calls. Dependent components update automatically through Angular’s fine-grained reactivity, without manual notification dispatches or re-evaluating the entire component tree.
+Logging in and out update the two signals with `.set()` (after the HTTP call and the storage writes). Only the components that read those signals update, without manual notification dispatches.
 
 ## What disappears from the codebase
 
 - **Manual subscriptions.** No component opens a stream to track authentication: no `ngOnDestroy` cleanup boilerplate, and no subscription left open when navigating across complex screens.
-- **Timing and order bugs.** A signal always holds an immediate value. A route guard never executes before an initial subject emission because there is no stream to wait for.
+- **Timing and order bugs.** A signal always holds a current value, so a guard never waits for a first emission (as it would with a `Subject` that has not emitted yet).
 - **Debugging guesswork.** State is a tangible value at a point in time, not an ephemeral stream: you can place a breakpoint anywhere and inspect it directly without injecting temporary `tap()` operators.
 
 ## Where RxJS remains indispensable

@@ -140,12 +140,14 @@ export class CaseStudy {
     });
     effect(() => {
       const p = this.project();
-      this.seo.setJsonLd('ld-page', p ? caseStudyJsonLd(p, this.content.person, this.locale) : null);
-      this.seo.update(
-        p
-          ? { path: `/work/${p.slug}`, title: caseStudyTitle(p, this.content.person), description: p.summary, ogImage: p.slug }
-          : { path: `/work/${this.slug()}`, title: $localize`:@@notFound.pageTitle:Page not found — Emanuele Del Monte`, description: '', noindex: true },
-      );
+      if (!p) return;
+      this.seo.setJsonLd('ld-page', caseStudyJsonLd(p, this.content.person, this.locale));
+      this.seo.update({
+        path: `/work/${p.slug}`,
+        title: caseStudyTitle(p, this.content.person),
+        description: p.summary,
+        ogImage: p.slug,
+      });
     });
   }
 }

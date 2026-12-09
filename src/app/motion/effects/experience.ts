@@ -96,12 +96,11 @@ export const experienceEffect: Effect = (root, { gsap, desktop }) => {
   list.addEventListener('focusin', reveal);
   // the phones' shrink, if the window was a phone one a moment ago (issue #109, see motion-host.ts)
   gsap.set(items, { scale: 1 });
+  gsap.set(items.slice(1), { yPercent: 130 });
   items.forEach((item, i) => {
     if (i === 0) return;
-    // the cards already on the deck step back as the new one arrives on top
     deck.to(items.slice(0, i), { y: '-=14', scale: '-=0.035', duration: 1 }, i - 1);
-    // opaque from the start, so the text of the cards below never shows through
-    deck.from(item, { yPercent: 130, duration: 1 }, i - 1);
+    deck.to(item, { yPercent: 0, duration: 1 }, i - 1);
   });
   return () => {
     list.classList.remove('is-stacked');

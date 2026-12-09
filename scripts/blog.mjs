@@ -3,10 +3,9 @@
 // complete in both languages.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 
-export const DIR = 'src/app/content/blog';
+const DIR = 'src/app/content/blog';
 export const OUT = {
   en: 'src/app/content/blog.en.generated.ts',
   it: 'src/app/content/blog.it.generated.ts',
@@ -32,7 +31,7 @@ export function parseArticle(text, where) {
   }
   for (const key of REQUIRED) if (!meta[key]) throw new Error(`${where}: "${key}" is missing`);
   for (const key of ['date', 'updated']) {
-    if (meta[key] !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(meta[key]) || Number.isNaN(Date.parse(meta[key])))) {
+    if (meta[key] !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(meta[key]) && new Date(Date.parse(meta[key]) || 0).toISOString().startsWith(meta[key]))) {
       throw new Error(`${where}: "${key}" is not a date (YYYY-MM-DD)`);
     }
   }
@@ -125,7 +124,7 @@ export async function readSources(dir = DIR) {
   return sources;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   // run with --import ./scripts/ts-resolve.mjs, like postbuild.mjs
   const { CONTENT_EN } = await import('../src/app/content/content.en.ts');
   const blog = buildBlog(await readSources(), CONTENT_EN.projects.map((p) => p.slug));

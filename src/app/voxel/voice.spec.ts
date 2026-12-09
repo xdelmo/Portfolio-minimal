@@ -18,12 +18,11 @@ describe('speak', () => {
     expect(speak(a.state, 'gum', 1, 1000 + COOLDOWN_MS, first)?.variant).toBe(0);
   });
 
-  it('lets the copy and found lines through at once, and counts the cooldown from them', () => {
+  it('lets the found line through at once, and counts the cooldown from it', () => {
     const a = said(QUIET, 'hop', 2, 0, first);
-    const copy = said(a.state, 'copy', 1, 1);
-    expect(speak(copy.state, 'found', 1, 2, first)).not.toBeNull();
-    expect(speak(copy.state, 'hop', 2, COOLDOWN_MS, first)).toBeNull();
-    expect(speak(copy.state, 'hop', 2, COOLDOWN_MS + 1, first)).not.toBeNull();
+    const found = said(a.state, 'found', 1, 1);
+    expect(speak(found.state, 'hop', 2, COOLDOWN_MS, first)).toBeNull();
+    expect(speak(found.state, 'hop', 2, COOLDOWN_MS + 1, first)).not.toBeNull();
   });
 
   it('never says the same variant twice in a row', () => {

@@ -4,7 +4,7 @@ description: Come ho costruito il backend di ApexFlow in Spring Boot e Java 21 p
 date: 2026-11-22
 project: apexflow
 ---
-La dashboard di ApexFlow è nata contro json-server: un file `db.json` e una finta API REST con un solo comando. Mi ha permesso di costruire tabelle, filtri e form prima che esistesse un backend vero. Il prezzo è un contratto: il frontend impara il dialetto di json-server, `_page`, `_limit`, `_sort`, `name_like`, il totale in un header `X-Total-Count`.
+La dashboard di ApexFlow è nata contro json-server: un file `db.json` e una finta API REST con un solo comando. Mi ha permesso di costruire tabelle, filtri e form prima che esistesse un backend vero. Il prezzo è un contratto: il frontend impara il dialetto di json-server (0.17): `_page`, `_limit`, `_sort`, `name_like`, il totale in un header `X-Total-Count`.
 
 Quando è arrivato il momento del backend vero, mi sono dato una regola: il frontend non cambia. Passare dal mock a Spring Boot doveva essere una questione di configurazione, `npm run start:springboot` al posto di `npm start`. Questo post racconta cosa ha chiesto quella regola al backend.
 

@@ -53,7 +53,6 @@ test('pull_request touching only docs, agent config, or non-CI workflows uses fa
 test('pull_request touching checkOnly files runs fullCheck without build, e2e, or lhci', () => {
   const files = [
     'eslint.config.cjs',
-    '.prettierrc',
     '.githooks/pre-commit',
     '.claude/skills/component-split/inline-size.mjs',
     'scripts/after-paint.test.mjs',

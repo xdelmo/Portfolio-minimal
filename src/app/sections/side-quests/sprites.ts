@@ -11,28 +11,6 @@ const INK = { k: '--fg' };
 
 /** The item each side quest would be in a game's inventory. */
 export const SPRITES = {
-  // PokèVerba: a crossword grid, one square filled in, one lit
-  crossword: {
-    palette: { ...INK, w: '--surface', a: '--accent', l: '--px-4' },
-    rows: [
-      'kkkkkkkkkkkkkkkk',
-      'kaaaakwwwwkkkkkk',
-      'kaaaakwwwwkkkkkk',
-      'kaaaakwwwwkkkkkk',
-      'kaaaakwwwwkkkkkk',
-      'kkkkkkkkkkkkkkkk',
-      'kwwwwkllllkwwwwk',
-      'kwwwwkllllkwwwwk',
-      'kwwwwkllllkwwwwk',
-      'kwwwwkllllkwwwwk',
-      'kkkkkkkkkkkkkkkk',
-      'kkkkkkwwwwkwwwwk',
-      'kkkkkkwwwwkwwwwk',
-      'kkkkkkwwwwkwwwwk',
-      'kkkkkkwwwwkwwwwk',
-      'kkkkkkkkkkkkkkkk',
-    ],
-  },
   // Risacca mod: the turkey of its running joke and transformation, tail fanned out
   turkey: {
     palette: { ...INK, b: '--px-3', p: '--px-6', l: '--px-4', a: '--accent' },

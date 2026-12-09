@@ -28,41 +28,16 @@
     .case-shell {
       display: block;
     }
-    .reading-progress {
-      position: sticky;
-      top: var(--header-h);
-      left: 0;
-      z-index: 35;
-      width: 100%;
-      height: 2px;
-      pointer-events: none;
-    }
-    .reading-progress-fill {
-      width: 100%;
-      height: 100%;
-      scale: 0 1;
-      transform-origin: left;
-      background: var(--accent-line);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .reading-progress-fill {
-        transition: scale 100ms linear;
-      }
-    }
-    @media (forced-colors: active) {
-      .reading-progress-fill {
-        forced-color-adjust: none;
-        background: Highlight;
-      }
-    }
     .case-study {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);
       padding-block: var(--space-12);
     }
     .intro,
     section {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
     }
     .summary {
@@ -147,30 +122,13 @@
       gap: var(--space-1);
       align-content: center;
     }
-    .not-found-home {
-      display: grid;
-      justify-items: start;
-    }
     .next-result {
       max-width: 42ch;
       color: var(--fg-muted);
       font-size: var(--step--1);
     }
     .next-media {
-      position: relative;
-      display: grid;
-      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-      place-items: center;
-      aspect-ratio: 3 / 2;
-      overflow: hidden;
-      border: 1px solid var(--rule);
       background: var(--bg);
-    }
-    .next-shot {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
     }
     .next--tall .next-shot {
       width: auto;
@@ -178,49 +136,7 @@
       height: calc(100% - 2 * var(--space-2));
       object-fit: contain;
     }
-    .next-sprite {
-      width: 36%;
-      aspect-ratio: 1;
-    }
-    .next-arrow {
-      position: absolute;
-      top: var(--space-2);
-      right: var(--space-2);
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-1);
-      min-width: 40px;
-      height: 40px;
-      padding-inline: var(--space-1);
-      border: 1px solid var(--rule);
-      background: var(--bg);
-      color: var(--fg);
-      @media (pointer: coarse) {
-        min-width: 44px;
-        height: 44px;
-      }
-    }
-    .next-arrow-label {
-      max-width: 0;
-      overflow-x: clip;
-      margin-right: calc(-1 * var(--space-1));
-      opacity: 0;
-      font-size: var(--step--1);
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-    .next-arrow app-pixel-arrow {
-      width: 16px;
-      height: 16px;
-    }
     @media (hover: hover) {
-      .next:hover .next-arrow-label {
-        max-width: 5em;
-        margin-right: 0;
-        opacity: 1;
-      }
       .next:hover .next-arrow {
         border-color: var(--fg);
         background: var(--fg);
@@ -235,30 +151,8 @@
         transform: translate(-4px, -4px);
         box-shadow: 4px 4px 0 var(--fg);
       }
-      .next-arrow {
-        transition: background-color 120ms steps(2), color 120ms steps(2), border-color 120ms steps(2);
-      }
-      .next-arrow app-pixel-arrow {
-        transition: transform 160ms steps(2);
-      }
-      .next-arrow-label {
-        transition: max-width 160ms steps(4), margin-right 160ms steps(4), opacity 160ms steps(2);
-      }
-      .next:hover .next-arrow app-pixel-arrow {
-        transform: translate(2px, -2px);
-      }
     }
     @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .next-shot,
-      .next-sprite {
-        translate: calc(var(--px, 0) * 1px) calc(var(--py, 0) * 1px);
-      }
-      .next-media .next-shot {
-        transition: scale 300ms var(--ease-arrive);
-      }
-      .next:hover .next-shot {
-        scale: 1.04;
-      }
       .next--tall:hover .next-shot {
         scale: 1;
       }
@@ -282,8 +176,7 @@
         grid-template-columns: 13rem minmax(0, 1fr);
       }
       .intro,
-      .shot,
-      .item {
+      .shot {
         grid-column: 1 / -1;
       }
       section,
@@ -396,16 +289,4 @@
     }
     .shot--tall {
       max-width: 360px;
-    }
-    .item {
-      display: grid;
-      place-items: center;
-      max-width: 480px;
-      aspect-ratio: 3 / 2;
-      border: 1px solid var(--rule);
-      background: var(--surface);
-    }
-    .item app-quest-sprite {
-      width: 36%;
-      aspect-ratio: 1;
     }

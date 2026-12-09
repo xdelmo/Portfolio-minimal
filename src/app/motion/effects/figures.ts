@@ -1,10 +1,5 @@
 import type { Effect } from '../motion-host';
 
-/**
- * The About's big numbers count up once as they come into view (issue #392): from 0 to the value, a million passing
- * through thousands (€0K … €999K, then €1M). The page is rendered with the real values; they drop to 0 only when the
- * row starts entering the screen, so a page that never scrolls there, a test or a reader keeps the real text.
- */
 export const figuresEffect: Effect = (root, { gsap, ScrollTrigger }) => {
   const els = [...root.querySelectorAll<HTMLElement>('#about .figure-value')];
   if (!els.length) return undefined;
@@ -20,7 +15,7 @@ export const figuresEffect: Effect = (root, { gsap, ScrollTrigger }) => {
         const counter = { n: 0 };
         gsap.to(counter, {
           n: Number(digits) * (thousands ? 1000 : 1),
-          duration: 1.4,
+          duration: 0.8,
           delay: 0.1 * i,
           ease: 'power2.out',
           onUpdate: () => {

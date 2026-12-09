@@ -1,22 +1,17 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import {
   BoxGeometry,
   Color,
-  DirectionalLight,
   Group,
-  HemisphereLight,
   InstancedMesh,
-  MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
-  OrthographicCamera,
-  PlaneGeometry,
   Scene,
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { watchPause } from '../../motion/pause';
-import { COS30, isoBounds, isoFaces } from '../iso';
+import { MotionPause } from '../../motion/pause';
+import { isoBounds, isoFaces, shadowCells } from '../iso';
 import {
   isEar,
   isEye,
@@ -26,16 +21,14 @@ import {
   lidColor,
   NECK,
   NUTELLA_FRAME,
-  nutellaShadowCells,
   nutellaVoxels,
   RIGHT_EAR,
   type NutellaColor,
   type NutellaVoxel,
 } from '../nutella.model';
 import { createNutellaMotion, POSE_FPS, quantize, type NutellaMood } from '../nutella.motion';
+import { addVoxelLights, createShadowMesh, isoCamera, paintShadow } from '../voxel-scene';
 
-const ISO_TO_WORLD = Math.sqrt(2 / 3);
-const SHADOW = '--moai-shadow';
 const ARRIVAL_CRY_S = 0.5;
 
 /**
@@ -63,10 +56,16 @@ export class NutellaScene {
   readonly drawn = output();
   readonly barked = output();
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly pause = inject(MotionPause);
   private readonly cleanups: (() => void)[] = [];
   private raf = 0;
+  private sync?: () => void;
 
   constructor() {
+    effect(() => {
+      this.pause.paused();
+      this.sync?.();
+    });
     afterNextRender(() => {
       try {
         this.start();
@@ -147,34 +146,13 @@ export class NutellaScene {
     const leftEar = part(leftEarVoxels, new Vector3(LEFT_EAR.x + 0.5, LEFT_EAR.y + 0.5, LEFT_EAR.z + 0.5), head, headPivot);
     const rightEar = part(rightEarVoxels, new Vector3(RIGHT_EAR.x + 0.5, RIGHT_EAR.y + 0.5, RIGHT_EAR.z + 0.5), head, headPivot);
 
-    // shadow stays directly on the scene so it stays grounded while Nutella hops
-    const cells = nutellaShadowCells(voxels);
-    const shadowGeometry = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const shadowMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false });
-    const shadow = new InstancedMesh(shadowGeometry, shadowMaterial, cells.length);
-    cells.forEach((c, i) => {
-      dummy.position.set(c.x + 0.5, 0.01, c.z + 0.5);
-      dummy.updateMatrix();
-      shadow.setMatrixAt(i, dummy.matrix);
-    });
-    scene.add(shadow, new HemisphereLight(0xffffff, 0x555555, 2.4));
-    const sun = new DirectionalLight(0xffffff, 1.4);
-    sun.position.set(2, 4, 3);
-    scene.add(sun);
-    this.cleanups.push(() => {
-      shadowGeometry.dispose();
-      shadowMaterial.dispose();
-    });
+    const shadow = createShadowMesh(shadowCells(voxels, 4), 0.5);
+    scene.add(shadow.mesh);
+    addVoxelLights(scene);
+    this.cleanups.push(shadow.dispose);
 
-    // the same camera as the moai: isometric from (1, 1, 1), framed on the still drawing's bounds
     const bounds = isoBounds(isoFaces(voxels.map(({ x, y, z }) => ({ x, y, z, color: 'stone' as const }))));
-    const sx = (bounds.minX + bounds.width / 2) / COS30;
-    const sy = 2 * (bounds.minY + bounds.height / 2);
-    const target = new Vector3((sx + sy) / 2, 0, (sy - sx) / 2);
-    const half = (Math.max(bounds.width, bounds.height) * ISO_TO_WORLD * NUTELLA_FRAME) / 2;
-    const camera = new OrthographicCamera(-half, half, half, -half, 0.1, 200);
-    camera.position.copy(target).add(new Vector3(50, 50, 50));
-    camera.lookAt(target);
+    const camera = isoCamera(bounds, Math.max(bounds.width, bounds.height) * NUTELLA_FRAME);
 
     let hasDrawn = false;
     const renderScene = (): void => {
@@ -209,10 +187,7 @@ export class NutellaScene {
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
       if (currentBlink) setBlink(true, style);
-      // a see-through token, rgb(r g b / a): Three.js does not read the space-separated form
-      const [r = 0, g = 0, b = 0, a = 1] = (style.getPropertyValue(SHADOW).match(/[\d.]+/g) ?? []).map(Number);
-      shadowMaterial.color.setStyle(`rgb(${String(r)},${String(g)},${String(b)})`);
-      shadowMaterial.opacity = a;
+      paintShadow(shadow.material, style);
       renderScene();
     };
 
@@ -254,13 +229,11 @@ export class NutellaScene {
       this.raf = requestAnimationFrame(frame);
     };
 
-    // she moves only while seen, with motion allowed and the pause button off; otherwise she rests in her pose
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const desktopPointer = matchMedia('(min-width: 1024px) and (hover: hover)');
     let visible = false;
-    let paused = false;
     const sync = (): void => {
-      const run = visible && !paused && !still.matches && !document.hidden;
+      const run = visible && !this.pause.paused() && !still.matches && !document.hidden;
       if (run && !this.raf) {
         last = performance.now();
         this.raf = requestAnimationFrame(frame);
@@ -269,9 +242,10 @@ export class NutellaScene {
         this.raf = 0;
       }
     };
+    this.sync = sync;
 
     const onPointerDown = (): void => {
-      if (paused || still.matches || document.hidden) return;
+      if (this.pause.paused() || still.matches || document.hidden) return;
       motion.bark(quantize(t));
       lastFrame = -1;
       this.barked.emit();
@@ -303,10 +277,6 @@ export class NutellaScene {
     document.addEventListener('visibilitychange', sync);
     canvas.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    const unwatch = watchPause((p) => {
-      paused = p;
-      sync();
-    });
     this.cleanups.push(() => {
       sizes.disconnect();
       views.disconnect();
@@ -315,7 +285,7 @@ export class NutellaScene {
       document.removeEventListener('visibilitychange', sync);
       canvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
-      unwatch();
+      this.sync = undefined;
     });
     resize();
     paint();

@@ -4,10 +4,22 @@ import { CASE_STUDIES, PROJECTS, press } from './site';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-const PAGES = ['/en/', '/it/', ...CASE_STUDIES, '/en/404', '/it/404', '/en/privacy/', '/it/privacy/', '/en/blog', '/it/blog/signals-in-production'];
+const PAGES = [
+  '/en/',
+  '/it/',
+  ...CASE_STUDIES,
+  '/en/404',
+  '/it/404',
+  '/en/privacy/',
+  '/it/privacy/',
+  '/en/blog',
+  '/it/blog/signals-in-production',
+];
 
 for (const path of PAGES) {
-  test(`${path} loads without errors, meets WCAG 2.2 AA in light and dark themes, and scrolls to the footer`, async ({ page }) => {
+  test(`${path} loads without errors, meets WCAG 2.2 AA in light and dark themes, and scrolls to the footer`, async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(e.message));
@@ -49,7 +61,10 @@ test('pages declare the right language', async ({ page }) => {
 test('search results get a title that names the skill, in the page language', async ({ page }) => {
   await page.goto('/en/');
   await expect(page).toHaveTitle('Emanuele Del Monte — Angular Frontend Engineer');
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^I build Angular interfaces/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^I build Angular interfaces/,
+  );
   await page.goto('/it/');
   await expect(page).toHaveTitle('Emanuele Del Monte — Frontend Engineer Angular');
   await page.goto('/en/work/apexflow');
@@ -58,14 +73,32 @@ test('search results get a title that names the skill, in the page language', as
 
 test('case study has canonical and hreflang links', async ({ page }) => {
   await page.goto('/it/work/apexflow');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.emanueledelmonte.it/it/work/apexflow');
-  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://www.emanueledelmonte.it/en/work/apexflow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://www.emanueledelmonte.it/it/work/apexflow',
+  );
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
+    'href',
+    'https://www.emanueledelmonte.it/en/work/apexflow',
+  );
   await expect(page.locator('link[hreflang="x-default"]')).toHaveCount(1);
 });
 
 const WILD = {
-  en: { title: 'A wild 404 appeared!', menu: 'What to do', prompt: 'What will you do?', hints: ['See the projects.', 'Write to me.', 'Open the player card.', 'Back to the home page.'], moves: ['My work', 'Contact', 'Bag: the player card', 'Run: to the home page'] },
-  it: { title: 'È apparso un 404 selvatico!', menu: 'Cosa fare', prompt: 'Cosa vuoi fare?', hints: ['Guarda i progetti.', 'Scrivimi.', 'Apri la scheda giocatore.', 'Torna alla home.'], moves: ['Progetti', 'Contatti', 'Zaino: la scheda giocatore', 'Fuggi: alla home'] },
+  en: {
+    title: 'A wild 404 appeared!',
+    menu: 'What to do',
+    prompt: 'What will you do?',
+    hints: ['See the projects.', 'Write to me.', 'Open the player card.', 'Back to the home page.'],
+    moves: ['My work', 'Contact', 'Bag: the player card', 'Run: to the home page'],
+  },
+  it: {
+    title: 'È apparso un 404 selvatico!',
+    menu: 'Cosa fare',
+    prompt: 'Cosa vuoi fare?',
+    hints: ['Guarda i progetti.', 'Scrivimi.', 'Apri la scheda giocatore.', 'Torna alla home.'],
+    moves: ['Progetti', 'Contatti', 'Zaino: la scheda giocatore', 'Fuggi: alla home'],
+  },
 };
 for (const [locale, { title, menu: label, moves, hints, prompt }] of Object.entries(WILD)) {
   test(`the ${locale} 404 is a wild encounter with a battle menu`, async ({ page, request }) => {
@@ -106,7 +139,13 @@ for (const [locale, { title, menu: label, moves, hints, prompt }] of Object.entr
   });
 }
 
-const hasWebGL = (page: Page) => page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl')));
+const hasWebGL = (page: Page) =>
+  page.evaluate(() =>
+    Boolean(
+      document.createElement('canvas').getContext('webgl2') ??
+      document.createElement('canvas').getContext('webgl'),
+    ),
+  );
 
 const infiniteFoeAnimations = (page: Page) =>
   page.locator('.foe').evaluate((el) =>
@@ -121,17 +160,24 @@ async function countNutellaDraws(page: Page): Promise<void> {
     const w = window as unknown as { nutellaDraws: number };
     w.nutellaDraws = 0;
     const gl = WebGL2RenderingContext.prototype;
-    const clear = Object.getOwnPropertyDescriptor(gl, 'clear')?.value as (this: WebGL2RenderingContext, mask: number) => void;
+    const clear = Object.getOwnPropertyDescriptor(gl, 'clear')?.value as (
+      this: WebGL2RenderingContext,
+      mask: number,
+    ) => void;
     gl.clear = function (mask: number) {
-      if (this.canvas instanceof HTMLCanvasElement && this.canvas.closest('app-nutella-scene')) w.nutellaDraws++;
+      if (this.canvas instanceof HTMLCanvasElement && this.canvas.closest('app-nutella-scene'))
+        w.nutellaDraws++;
       clear.call(this, mask);
     };
   });
 }
 
-const nutellaDraws = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as { nutellaDraws: number }).nutellaDraws);
+const nutellaDraws = (page: Page): Promise<number> =>
+  page.evaluate(() => (window as unknown as { nutellaDraws: number }).nutellaDraws);
 
-test('Nutella animates without a continuous CSS bob, and the pause button stops her', async ({ page }) => {
+test('Nutella animates without a continuous CSS bob, and the pause button stops her', async ({
+  page,
+}) => {
   await countNutellaDraws(page);
   await page.goto('/en/404');
   expect(await infiniteFoeAnimations(page)).toEqual([]);
@@ -151,7 +197,9 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('h1')).toBeVisible();
     expect(await infiniteFoeAnimations(page)).toEqual([]);
     await expect(page.locator('app-nutella-scene')).toHaveCount(0);
-    await expect(page.locator('app-nutella-figure img.still').filter({ visible: true })).toHaveCount(1);
+    await expect(
+      page.locator('app-nutella-figure img.still').filter({ visible: true }),
+    ).toHaveCount(1);
   });
 });
 
@@ -166,14 +214,20 @@ test.describe('without JavaScript', () => {
 
   test('Nutella still render is visible on the 404', async ({ page }) => {
     await page.goto('/en/404');
-    await expect(page.locator('app-nutella-figure img.still').filter({ visible: true })).toHaveCount(1);
+    await expect(
+      page.locator('app-nutella-figure img.still').filter({ visible: true }),
+    ).toHaveCount(1);
   });
 });
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (m) => {
-    if (m.type() === 'error' || (m.type() === 'warning' && m.text().includes('Too many active WebGL contexts'))) errors.push(m.text());
+    if (
+      m.type() === 'error' ||
+      (m.type() === 'warning' && m.text().includes('Too many active WebGL contexts'))
+    )
+      errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
@@ -215,7 +269,7 @@ for (const locale of ['en', 'it']) {
   test(`project images load in the ${locale} build`, async ({ page }) => {
     await page.goto(`/${locale}/`);
     const images = page.locator('#work img.shot');
-    await expect(images).toHaveCount(3);
+    await expect(images).toHaveCount(PROJECTS.filter((p) => p.image).length);
     // WebP, about a third of the JPEG (issue #353)
     for (const img of await images.all()) await expect(img).toHaveAttribute('src', /\.webp$/);
     // query the live DOM on every attempt: WebKit can replace the elements while hydrating
@@ -245,12 +299,19 @@ for (const path of ['/en/', '/it/work/apexflow']) {
   test(`${path} is hydrated, not drawn again in the browser`, async ({ page }) => {
     await page.addInitScript(() => {
       document.addEventListener('DOMContentLoaded', () => {
-        (window as unknown as { prerendered: Element | null }).prerendered = document.querySelector('main h1');
+        (window as unknown as { prerendered: Element | null }).prerendered =
+          document.querySelector('main h1');
       });
     });
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    expect(await page.evaluate(() => (window as unknown as { prerendered: Element | null }).prerendered === document.querySelector('main h1'))).toBe(true);
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { prerendered: Element | null }).prerendered ===
+          document.querySelector('main h1'),
+      ),
+    ).toBe(true);
   });
 }
 
@@ -258,7 +319,13 @@ test('each page carries one JSON-LD graph that is replaced when navigating', asy
   const types = () =>
     page
       .locator('script[type="application/ld+json"]')
-      .evaluateAll((els) => els.map((el) => (JSON.parse(el.textContent) as { '@graph': { '@type': string }[] })['@graph'].map((n) => n['@type']).join(',')));
+      .evaluateAll((els) =>
+        els.map((el) =>
+          (JSON.parse(el.textContent) as { '@graph': { '@type': string }[] })['@graph']
+            .map((n) => n['@type'])
+            .join(','),
+        ),
+      );
   await page.goto('/en/');
   expect(await types()).toEqual(['WebSite,ProfilePage,Person']);
   await page.locator('#work h3 a').first().click();
@@ -266,10 +333,15 @@ test('each page carries one JSON-LD graph that is replaced when navigating', asy
   await expect.poll(types).toEqual(['BreadcrumbList,SoftwareSourceCode,Person']);
 });
 
-test('every page links a Markdown twin that exists, and llms.txt is published', async ({ page, request }) => {
+test('every page links a Markdown twin that exists, and llms.txt is published', async ({
+  page,
+  request,
+}) => {
   for (const path of ['/en/', '/it/work/apexflow']) {
     await page.goto(path);
-    const href = await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href');
+    const href = await page
+      .locator('link[rel="alternate"][type="text/markdown"]')
+      .getAttribute('href');
     const res = await request.get(new URL(href ?? '').pathname);
     expect(res.ok()).toBe(true);
     expect(await res.text()).toMatch(/^# /);
@@ -303,9 +375,14 @@ test('an unknown URL shows the not-found page and keeps the URL', async ({ page 
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
 
-test('a case study ends with the next one, which opens at its top (#91, #644)', async ({ page, isMobile }) => {
+test('a case study ends with the next one, which opens at its top (#91, #644)', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/it/work/apexflow');
-  const next = page.getByRole('navigation', { name: 'Altri progetti' }).getByRole('link', { name: /Progetto successivo/ });
+  const next = page
+    .getByRole('navigation', { name: 'Altri progetti' })
+    .getByRole('link', { name: /Progetto successivo/ });
   await expect(next.locator('.next-result')).not.toBeEmpty();
   await expect(next.locator('.next-media .next-shot')).toBeAttached();
   await next.scrollIntoViewIfNeeded();
@@ -319,7 +396,10 @@ test('a case study ends with the next one, which opens at its top (#91, #644)', 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test('on desktop a case study keeps an index of its sections beside the text, marking the one being read (#96, #643)', async ({ page, isMobile }) => {
+test('on desktop a case study keeps an index of its sections beside the text, marking the one being read (#96, #643)', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/en/work/apexflow');
   const toc = page.getByRole('navigation', { name: 'On this page' });
   const bar = page.locator('app-case-study .reading-progress');
@@ -329,7 +409,13 @@ test('on desktop a case study keeps an index of its sections beside the text, ma
     await page.evaluate(() => {
       window.scrollTo(0, Math.round(document.documentElement.scrollHeight * 0.5));
     });
-    await expect.poll(() => page.locator('app-case-study .reading-progress-fill').evaluate((el) => parseFloat(getComputedStyle(el).scale))).toBeGreaterThan(0.1);
+    await expect
+      .poll(() =>
+        page
+          .locator('app-case-study .reading-progress-fill')
+          .evaluate((el) => parseFloat(getComputedStyle(el).scale)),
+      )
+      .toBeGreaterThan(0.1);
     return;
   }
   await expect(bar).toBeHidden();
@@ -337,7 +423,13 @@ test('on desktop a case study keeps an index of its sections beside the text, ma
   await expect(page).toHaveURL(/#decisions$/);
   await expect(toc.locator('[aria-current="location"]')).toHaveText('Key decisions');
   await expect(toc.locator('a').first()).toHaveClass(/is-passed/);
-  await expect.poll(() => toc.locator('ul').evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--toc') || '0'))).toBeGreaterThan(0.5);
+  await expect
+    .poll(() =>
+      toc
+        .locator('ul')
+        .evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--toc') || '0')),
+    )
+    .toBeGreaterThan(0.5);
   // it stays under the header while the page scrolls past it
   const top = await toc.evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThan(0);
@@ -346,24 +438,43 @@ test('on desktop a case study keeps an index of its sections beside the text, ma
 
 // issue #114: a shared link names the site; the 404 says what it is and has no empty description; the sitemap repeats
 // each page's x-default
-test('pages name the site, the 404 says what it is without empty descriptions, the sitemap has x-default', async ({ page, request }) => {
+test('pages name the site, the 404 says what it is without empty descriptions, the sitemap has x-default', async ({
+  page,
+  request,
+}) => {
   await page.goto('/en/');
-  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'Emanuele Del Monte');
-  for (const [path, title] of [['/en/404', 'Page not found — Emanuele Del Monte'], ['/it/404', 'Pagina non trovata — Emanuele Del Monte']]) {
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+    'content',
+    'Emanuele Del Monte',
+  );
+  for (const [path, title] of [
+    ['/en/404', 'Page not found — Emanuele Del Monte'],
+    ['/it/404', 'Pagina non trovata — Emanuele Del Monte'],
+  ]) {
     await page.goto(path);
     await expect(page).toHaveTitle(title);
-    await expect(page.locator('meta[name="description"], meta[property="og:description"]')).toHaveCount(0);
+    await expect(
+      page.locator('meta[name="description"], meta[property="og:description"]'),
+    ).toHaveCount(0);
   }
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(sitemap).toContain('hreflang="x-default" href="https://www.emanueledelmonte.it/en/work/apexflow"');
+  expect(sitemap).toContain(
+    'hreflang="x-default" href="https://www.emanueledelmonte.it/en/work/apexflow"',
+  );
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`the whole home page meets WCAG 2.2 AA after scrolling through it, ${colorScheme} theme (axe)`, async ({ page }) => {
+  test(`the whole home page meets WCAG 2.2 AA after scrolling through it, ${colorScheme} theme (axe)`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('/en/');
     // walk down the page so every scroll animation reaches its final state, then check everything at once
-    for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += 600) {
+    for (
+      let y = 0;
+      y < (await page.evaluate(() => document.documentElement.scrollHeight));
+      y += 600
+    ) {
       await page.evaluate((top) => {
         window.scrollTo(0, top);
       }, y);
@@ -378,7 +489,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('the Person in the JSON-LD has a photo that is really served', async ({ page, request }) => {
   await page.goto('/it/');
   const graph = await page.locator('script[type="application/ld+json"]').first().textContent();
-  const person = (JSON.parse(graph ?? '{}') as { '@graph': { '@type': string; image?: string }[] })['@graph'].find((n) => n['@type'] === 'Person');
+  const person = (JSON.parse(graph ?? '{}') as { '@graph': { '@type': string; image?: string }[] })[
+    '@graph'
+  ].find((n) => n['@type'] === 'Person');
   expect(person?.image).toMatch(/\/images\/emanuele\.jpg$/);
   const response = await request.get(new URL(person?.image ?? '').pathname);
   expect(response.status()).toBe(200);
@@ -397,24 +510,18 @@ for (const lang of ['en', 'it']) {
   });
 }
 
-// a case study without a screenshot shows the project's pixel item, the same one as in the work list
-for (const { slug, sprite } of PROJECTS.filter((p) => !p.image)) {
-  test(`the ${slug} case study opens with its pixel item`, async ({ page }) => {
-    await page.goto(`/en/work/${slug}`);
-    const item = page.locator('.case-study .item app-quest-sprite');
-    await expect(item).toBeVisible();
-    await expect(item).toHaveAttribute('data-sprite', sprite ?? '');
-    await expect(page.locator('.case-study img.shot')).toHaveCount(0);
-  });
-}
-
 // A link to a home section from another page lands on that section. The home's motion effects start right after the
 // navigation, and ScrollTrigger's first measure (scroll to the top and back) used to stop the smooth scroll after a
 // few pixels, on desktop where the pins make it slow: the visitor stayed on the hero.
 for (const [from, name, link] of [
   ['/en/404', 'My work', (page: Page) => page.locator('.move', { hasText: 'My work' })],
   ['/en/404', 'Contact', (page: Page) => page.locator('.move', { hasText: 'Contact' })],
-  ['/en/work/apexflow', 'Experience', (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Experience' })],
+  [
+    '/en/work/apexflow',
+    'Experience',
+    (page: Page) =>
+      page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Experience' }),
+  ],
 ] as const) {
   test(`${from}: ${name} lands on its home section`, async ({ page, isMobile }) => {
     test.skip(isMobile && from !== '/en/404', 'on phones the header links sit in the menu');
@@ -434,3 +541,14 @@ for (const [from, name, link] of [
     await expect.poll(landed).toBe(true);
   });
 }
+
+test('on desktop the header marks the home section on screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the header links are in the menu on phones');
+  await page.goto('/en/');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.locator('[aria-current="location"]')).toHaveCount(0);
+  await page.locator('#about').evaluate((el) => {
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY);
+  });
+  await expect(nav.locator('[aria-current="location"]')).toHaveText('About');
+});

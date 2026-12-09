@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 
 const DOCS_PATTERNS = [
   /^[^/]+\.md$/,
@@ -15,7 +14,7 @@ const DOCS_PATTERNS = [
 ];
 
 const CHECK_ONLY_PATTERNS = [
-  /^(eslint\.config\.cjs|\.prettierrc)$/,
+  /^eslint\.config\.cjs$/,
   /^\.githooks\//,
   /^\.claude\/skills\/component-split\//,
   /^scripts\/.*\.test\.mjs$/,
@@ -86,7 +85,7 @@ export function computePlan({ event, files, truncated = false }) {
   return { fullCheck, build, e2e, lhci, e2eChanged: hasChangedSpec };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const files = parseFileLines(readFileSync(0, 'utf8'));
   const event = process.env.EVENT_NAME || 'pull_request';
   const truncated = process.argv.includes('--truncated');

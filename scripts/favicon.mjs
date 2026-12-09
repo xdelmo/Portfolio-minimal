@@ -43,7 +43,7 @@ export function logoPath() {
 }
 
 /** The logo path, ink on light tabs and paper on dark ones. */
-export function faviconSvg() {
+function faviconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(SIZE)} ${String(SIZE)}" shape-rendering="crispEdges"><style>path{fill:${INK}}@media (prefers-color-scheme:dark){path{fill:${PAPER}}}</style><path d="${logoPath()}"/></svg>\n`;
 }
 

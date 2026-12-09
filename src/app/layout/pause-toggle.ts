@@ -8,11 +8,13 @@ import { MotionPause } from '../motion/pause';
   template: `
     <button
       type="button"
-      class="pause-toggle"
+      class="icon-button icon-button--tint pause-toggle"
       (click)="motion.toggle()"
       [attr.aria-pressed]="motion.paused()"
       i18n-aria-label="@@motion.pause"
       aria-label="Pause animations"
+      i18n-title="@@motion.pause"
+      title="Pause animations"
     >
       <!-- both icons ship in the prerendered page; CSS picks one from data-motion-paused, set before first paint (issue #678) -->
       <svg class="play" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true">
@@ -24,36 +26,12 @@ import { MotionPause } from '../motion/pause';
     </button>
   `,
   styles: `
-    .pause-toggle {
-      display: grid;
-      place-items: center;
-      width: 48px;
-      height: 48px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--fg);
-      cursor: pointer;
-    }
     .play,
     :host-context([data-motion-paused]) .pause {
       display: none;
     }
     :host-context([data-motion-paused]) .play {
       display: block;
-    }
-    @media (hover: hover) {
-      .pause-toggle:hover {
-        color: var(--link);
-      }
-    }
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .pause-toggle {
-        transition: color 120ms steps(2);
-      }
-    }
-    .pause-toggle:active svg {
-      translate: 0 2px;
     }
     @media (prefers-reduced-motion: reduce) {
       :host {

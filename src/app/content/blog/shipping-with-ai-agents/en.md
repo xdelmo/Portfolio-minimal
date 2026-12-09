@@ -9,7 +9,7 @@ That only works because the repository decides what “done” means. An agent c
 
 ## Every change starts as an issue
 
-Every problem gets a GitHub issue before anyone investigates it. The branch carries the issue number and a prefix that says what kind of change it is: `fix/599-accent-contrast` or `feat/1-blog`. A script, `scripts/branch-name.mjs`, enforces the prefix and slug format in the `pre-push` hook and again in CI, so a branch named by a worktree tool gets renamed before it leaves the machine.
+Every problem gets a GitHub issue before anyone investigates it. The branch carries the issue number and a prefix that says what kind of change it is: `fix/599-accent-contrast` or `feat/1-blog`. A script, `scripts/branch-name.mjs`, enforces the prefix and slug format in the `pre-push` hook and again in CI, so a branch named by a worktree tool is refused until it is renamed, before it leaves the machine.
 
 The hook also refuses direct pushes to `devel` and `master`. Everything goes through a pull request.
 
@@ -29,7 +29,7 @@ An agent forgets everything between sessions. Whatever it learned has to end up 
 
 ## Failures become rules
 
-When something breaks in CI and no automatic guard can prevent it, the fix comes with a rule in `CODING_STANDARDS.md`. Agents read that file before writing tests or motion code.
+When something breaks in CI and no automatic guard can prevent it, the fix comes with a rule in `CODING_STANDARDS.md` or `CLAUDE.md`. Agents read these files before writing tests or motion code.
 
 The clearest example is WebKit. Most red CI runs used to be Safari and iPhone failures nobody had seen locally, because WebKit does not run natively on my Mac. Now `npm run e2e:webkit` runs the same tests in CI’s Linux Playwright image through a container, and it is part of the local `verify`. Another rule came from a fanless laptop sleeping halfway through the suite: wrap long runs in `caffeinate`.
 

@@ -20,8 +20,13 @@ const commit = (lock) => {
 const before = commit('{}');
 const after = commit('{"v":2}');
 
+const bin = mkdtempSync(join(tmpdir(), 'post-checkout-bin-'));
+const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+writeFileSync(join(bin, 'git'), `#!/bin/sh\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+const sh = execFileSync('sh', ['-c', 'command -v sh'], { encoding: 'utf8' }).trim();
+
 const run = (env) =>
-  spawnSync('sh', [hook, before, after, '1'], { cwd: repo, encoding: 'utf8', env: { PATH: '/usr/bin:/bin', HOME: repo, ...env } });
+  spawnSync(sh, [hook, before, after, '1'], { cwd: repo, encoding: 'utf8', env: { PATH: bin, HOME: repo, ...env } });
 
 test('skips without npm on PATH', () => {
   const r = run({});
@@ -35,4 +40,19 @@ test('skips on CI and Netlify', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.doesNotMatch(r.stdout, /running npm ci/);
   }
+});
+
+test('installs without a git error on a new worktree', () => {
+  const tools = mkdtempSync(join(tmpdir(), 'post-checkout-npm-'));
+  for (const tool of ['npm', 'npx']) {
+    writeFileSync(join(tools, tool), `#!/bin/sh\necho "${tool} $*"\n`, { mode: 0o755 });
+  }
+  const r = spawnSync(sh, [hook, '0'.repeat(40), after, '1'], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { PATH: `${tools}:${bin}`, HOME: repo },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, '');
+  assert.match(r.stdout, /npm ci/);
 });

@@ -1,5 +1,5 @@
-import { COS30, isoBounds, isoFaces, isoShadow } from './iso';
-import { MOAI_BLEED, MOAI_BOUNDS, MOAI_FRAME, moaiCell, moaiShadowCells, moaiVoxels } from './moai.model';
+import { COS30, isoBounds, isoFaces, isoShadow, shadowCells } from './iso';
+import { MOAI_BLEED, MOAI_BOUNDS, MOAI_FRAME, moaiCell, moaiVoxels } from './moai.model';
 import { GUM_LIPS, bubbleCells } from './motion';
 
 describe('moai model', () => {
@@ -74,8 +74,9 @@ describe('moai frame', () => {
 });
 
 describe('moai shadow', () => {
-  const cells = moaiShadowCells();
-  const base = moaiVoxels().filter((v) => v.y === MOAI_BOUNDS.minY);
+  const voxels = moaiVoxels();
+  const cells = shadowCells(voxels, MOAI_BOUNDS.minY);
+  const base = voxels.filter((v) => v.y === MOAI_BOUNDS.minY);
   const has = (x: number, z: number): boolean => cells.some((c) => c.x === x && c.z === z);
 
   it('lies under the whole base and one cell round it, no further', () => {

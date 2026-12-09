@@ -98,7 +98,7 @@ jobs:
       - if: needs.changes.outputs.full_check != 'true'
         run: node scripts/handbook-check.mjs
       - if: needs.changes.outputs.full_check != 'true'
-        run: node --test scripts/branch-name.test.mjs scripts/ci-changes.test.mjs scripts/handbook-check.test.mjs scripts/inline-size.test.mjs scripts/workflow-inputs.test.mjs
+        run: node --test scripts/agent-rules.test.mjs scripts/branch-name.test.mjs scripts/ci-changes.test.mjs scripts/handbook-check.test.mjs scripts/inline-size.test.mjs scripts/workflow-inputs.test.mjs
 
   build:
     name: Build

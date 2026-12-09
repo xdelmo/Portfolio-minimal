@@ -1,4 +1,5 @@
-import { watchPause } from '../motion/pause';
+import { effect, type Injector } from '@angular/core';
+import type { MotionPause } from '../motion/pause';
 import { bell, BELLS, BPM, SONG, STEPS_PER_BEAT, type NoteEvent } from './song';
 
 const STEP = 60 / BPM / STEPS_PER_BEAT;
@@ -29,8 +30,7 @@ interface Tone {
   send?: AudioNode;
 }
 
-/** Plays the ambient loop on `ctx`, quietly; returns the function that fades it out and stops it. */
-export function play(ctx: AudioContext): () => void {
+export function play(ctx: AudioContext, pause: MotionPause, injector: Injector): () => void {
   // everything goes through a warm low-pass: the raw pulse waves are too bright for a background
   const out = ctx.createGain();
   out.gain.value = 0.22;
@@ -113,26 +113,23 @@ export function play(ctx: AudioContext): () => void {
   schedule();
   const timer = setInterval(schedule, TICK_MS);
 
-  // a background tab and the site's pause button both hush it; the audio clock stops too, so it resumes in place.
-  // The pause state at the press itself is ignored: pressing play is the visitor asking for music.
   let paused = false;
-  let first = true;
+  let previous = pause.paused();
   const sync = (): void => {
     void (document.hidden || paused ? ctx.suspend() : ctx.resume());
   };
-  const unwatch = watchPause((value) => {
-    if (first) {
-      first = false;
-      return;
-    }
+  const watcher = effect(() => {
+    const value = pause.paused();
+    if (value === previous) return;
+    previous = value;
     paused = value;
     sync();
-  });
+  }, { injector });
   document.addEventListener('visibilitychange', sync);
 
   return () => {
     clearInterval(timer);
-    unwatch();
+    watcher.destroy();
     document.removeEventListener('visibilitychange', sync);
     // already silent (hidden tab, site paused): cut it there, resuming would play a last bit of it
     if (ctx.state === 'suspended') {

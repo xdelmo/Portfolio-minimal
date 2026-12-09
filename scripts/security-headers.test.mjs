@@ -13,8 +13,9 @@ test('hashes every inline script that runs, once, and skips data blocks and exte
   assert.deepEqual(inlineScriptHashes([page('t()'), page('t()')]), [sha('t()'), sha('boot()')].sort());
 });
 
-test('matches inline script tags case-insensitively with optional closing whitespace', () => {
+test('matches any end tag a browser accepts, in any case (issue #732)', () => {
   assert.deepEqual(inlineScriptHashes(['<SCRIPT>upper()</script >']), [sha('upper()')]);
+  assert.deepEqual(inlineScriptHashes(['<script>odd()</script\t\n bar><script>next()</script>']), [sha('next()'), sha('odd()')].sort());
 });
 
 test('the policy allows the hashes and the site only, and forbids framing', () => {

@@ -3,7 +3,7 @@
 // bootstrap), allowed by hash; computed from the built pages at every build, so a change to them never needs a hand edit.
 import { createHash } from 'node:crypto';
 
-const INLINE_SCRIPT = /<script(\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi;
+const INLINE_SCRIPT = /<script(\s[^>]*)?>([\s\S]*?)<\/script[^>]*>/gi;
 // data blocks (JSON-LD, Angular's transfer state) are never run, so a CSP does not apply to them
 const EXECUTABLE = (attrs) => !/\ssrc=/.test(attrs) && !/\stype="(?!text\/javascript"|module")[^"]*"/.test(attrs);
 
@@ -39,12 +39,13 @@ export function contentSecurityPolicy(hashes) {
 }
 
 /** The other headers: no MIME sniffing, no framing, the origin only to other sites, no device APIs, own browsing group. */
-export const SECURITY_HEADERS = {
+const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
+  'Strict-Transport-Security': 'max-age=31536000',
 };
 
 /** Build files whose name carries a content hash: a new content gets a new name, so they never need revalidating. */

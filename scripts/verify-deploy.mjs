@@ -1,7 +1,7 @@
 // Checks a Netlify deploy against the redirect, 404, SEO/GEO and security header rules (spec §8, §9, §14).
 // Usage: npm run verify:deploy -- https://deploy-preview-<n>--<site>.netlify.app
 import { argv, exit } from 'node:process';
-import { URL, pathToFileURL } from 'node:url';
+import { URL } from 'node:url';
 
 const it = { 'accept-language': 'it-IT,it;q=0.9,en;q=0.8' };
 
@@ -36,6 +36,7 @@ export const CHECKS = [
       'x-content-type-options': 'nosniff',
       'x-frame-options': 'DENY',
       'referrer-policy': 'strict-origin-when-cross-origin',
+      'strict-transport-security': 'max-age=',
     },
   },
   // issue #153: hashed build files are cached for a year; the name of main changes with every build, so read it from the page
@@ -82,7 +83,7 @@ export async function runChecks(base, fetchImpl = globalThis.fetch, checks = CHE
   return rows;
 }
 
-if (import.meta.url === pathToFileURL(argv[1]).href) {
+if (import.meta.main) {
   const base = argv[2];
   if (!base) {
     console.error('Usage: npm run verify:deploy -- <base-url>');

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { SIDE_QUESTS } from './site';
 
 const sprites = (page: Page) => page.locator('#side-quests app-quest-sprite');
 const progress = (page: Page) => sprites(page).evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).getPropertyValue('--p') || '1')));
@@ -6,13 +7,13 @@ const progress = (page: Page) => sprites(page).evaluateAll((els) => els.map((el)
 test('side quests sit on a lavender band, each with its own pixel sprite', async ({ page }) => {
   await page.goto('/en/');
   await expect(page.locator('#side-quests')).toHaveClass(/band--lavender/);
-  await expect(sprites(page)).toHaveCount(3);
+  await expect(sprites(page)).toHaveCount(SIDE_QUESTS.length);
   for (const svg of await sprites(page).locator('svg').all()) {
     await expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(await svg.locator('path').count()).toBeGreaterThan(3);
   }
   const shapes = await sprites(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-sprite')));
-  expect(new Set(shapes).size).toBe(3);
+  expect(new Set(shapes).size).toBe(SIDE_QUESTS.length);
 });
 
 test('the sprites assemble from their pixels as they scroll in', async ({ page }) => {

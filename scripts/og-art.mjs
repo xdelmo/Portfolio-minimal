@@ -298,7 +298,7 @@ export function placeCoverArt({
   };
 }
 
-export async function processCoverImage(inputPath, outPath) {
+export async function processCoverImage(inputPath, outPath, cellSize) {
   const b64 = readFileSync(inputPath).toString('base64');
   const browser = await chromium.launch();
   try {
@@ -316,7 +316,7 @@ export async function processCoverImage(inputPath, outPath) {
       return { width, height, data: Array.from(data) };
     }, b64);
 
-    const result = downsampleAndSnap(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height);
+    const result = downsampleAndSnap(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height, { cellSize });
     const pngB64 = await page.evaluate(({ width, height, pixels }) => {
       const c = document.createElement('canvas');
       c.width = width;
@@ -336,9 +336,10 @@ export async function processCoverImage(inputPath, outPath) {
 }
 
 if (import.meta.main) {
-  const [inputPath, slug] = process.argv.slice(2);
-  if (!inputPath || !slug) {
-    console.error('Usage: node scripts/og-art.mjs <input.png> <slug>');
+  const [inputPath, slug, cellArg] = process.argv.slice(2);
+  const cell = cellArg === undefined ? undefined : Number(cellArg);
+  if (!inputPath || !slug || (cell !== undefined && !(Number.isInteger(cell) && cell > 0))) {
+    console.error('Usage: node scripts/og-art.mjs <input.png> <slug> [cell size in px]');
     process.exit(1);
   }
   const dir = join('src/app/content/blog', slug);
@@ -347,6 +348,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   const outPath = join(dir, 'cover.png');
-  const { width, height, cellSize } = await processCoverImage(inputPath, outPath);
+  const { width, height, cellSize } = await processCoverImage(inputPath, outPath, cell);
   console.log(`${outPath}: ${String(width)}x${String(height)} (cell ${String(cellSize)}px)`);
 }

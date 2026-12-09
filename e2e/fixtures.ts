@@ -72,5 +72,6 @@ export const test = base.extend<{ intro: boolean; moaiWaved: boolean; motionRead
       return response;
     };
     await use(page);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   },
 });

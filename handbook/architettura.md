@@ -18,7 +18,7 @@ flowchart LR
 
 1. **Generazione** (`npm run generate`, eseguito da build, start, verify e `npm install`): `scripts/blog.mjs` trasforma i post Markdown in un modulo TypeScript, `scripts/public-repos.mjs` chiede a GitHub quali repository sono pubblici.
 2. **Build**: `ng build` prerenderizza entrambe le lingue in `dist/portfolio/browser/en` e `/it`.
-3. **Post-build**: `scripts/postbuild.mjs` legge le pagine prerenderizzate e scrive sitemap, `robots.txt`, gli header (CSP inclusa), le rewrite per i case study, `llms.txt`, una copia Markdown di ogni pagina, un feed Atom del blog per lingua e il file della chiave IndexNow. Dopo ogni deploy di produzione un plugin Netlify locale manda a IndexNow tutti gli URL della sitemap.
+3. **Post-build**: `scripts/postbuild.mjs` legge le pagine prerenderizzate e scrive sitemap, `robots.txt`, gli header (CSP inclusa), le rewrite per i case study, `llms.txt`, una copia Markdown di ogni pagina, un feed Atom del blog per lingua e il file della chiave IndexNow. Dopo ogni deploy di produzione (mai sulle anteprime) il plugin Netlify locale `netlify/plugins/indexnow` manda a IndexNow tutti gli URL della sitemap; se l’invio fallisce lo scrive nel log e il deploy resta valido.
 4. **Deploy**: Netlify serve la cartella statica e applica i redirect di `netlify.toml`.
 
 ## Struttura del codice

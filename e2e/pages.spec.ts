@@ -350,6 +350,20 @@ test('every page links a Markdown twin that exists, and llms.txt is published', 
   expect(await llms.text()).toContain('/it/work/apexflow.md');
 });
 
+test('every page links the Atom feed of its language, and the feed lists the posts', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/it/');
+  const href = await page
+    .locator('link[rel="alternate"][type="application/atom+xml"]')
+    .getAttribute('href');
+  expect(href).toBe('https://www.emanueledelmonte.it/it/feed.xml');
+  const feed = await (await request.get('/it/feed.xml')).text();
+  expect(feed).toContain('<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="it">');
+  expect(feed).toContain('<entry>');
+});
+
 test('og:image follows the page and is dropped on the 404', async ({ page, request }) => {
   await page.goto('/it/work/apexflow');
   const og = page.locator('meta[property="og:image"]');

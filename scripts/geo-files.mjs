@@ -69,6 +69,40 @@ function blogMarkdown(articles, c, locale) {
   return `${[`# Blog — ${c.person.name}`, list(articles, (a) => `- ${a.date} [${a.title}](${url(locale, `blog/${a.slug}`)}): ${a.description}`)].join('\n\n')}\n`;
 }
 
+const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stamp = (d) => `${d}T00:00:00Z`;
+
+export function atomFeed(articles, c, locale) {
+  const self = url(locale, 'feed.xml');
+  const updated = articles.map((a) => a.updated ?? a.date).sort().at(-1);
+  const entries = articles.map((a) => {
+    const page = url(locale, `blog/${a.slug}`);
+    return [
+      '  <entry>',
+      `    <id>${page}</id>`,
+      `    <title>${xml(a.title)}</title>`,
+      `    <link rel="alternate" type="text/html" href="${page}"/>`,
+      `    <link rel="alternate" type="text/markdown" href="${page}.md"/>`,
+      `    <published>${stamp(a.date)}</published>`,
+      `    <updated>${stamp(a.updated ?? a.date)}</updated>`,
+      `    <summary>${xml(a.description)}</summary>`,
+      '  </entry>',
+    ].join('\n');
+  });
+  return `${[
+    '<?xml version="1.0" encoding="utf-8"?>',
+    `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${locale}">`,
+    `  <id>${self}</id>`,
+    `  <title>${xml(`Blog — ${c.person.name}`)}</title>`,
+    `  <link rel="self" type="application/atom+xml" href="${self}"/>`,
+    `  <link rel="alternate" type="text/html" href="${url(locale, 'blog')}"/>`,
+    `  <updated>${stamp(updated)}</updated>`,
+    `  <author><name>${xml(c.person.name)}</name><uri>${url(locale)}</uri></author>`,
+    ...entries,
+    '</feed>',
+  ].join('\n')}\n`;
+}
+
 export function llmsTxt(contents, blog = {}) {
   const { en } = contents;
   const sections = Object.entries(contents).map(([locale, c]) =>
@@ -92,5 +126,8 @@ export function geoFiles(contents, blog = {}) {
       ? [{ path: `${locale}/blog.md`, body: blogMarkdown(blog[locale], c, locale) }, ...blog[locale].map((a) => ({ path: `${locale}/blog/${a.slug}.md`, body: articleMarkdown(a, c, locale) }))]
       : []),
   ]);
-  return [...pages, { path: 'llms.txt', body: llmsTxt(contents, blog) }, { path: 'llms-full.txt', body: pages.map((p) => p.body).join('\n---\n\n') }];
+  const feeds = Object.entries(contents)
+    .filter(([locale]) => blog[locale]?.length)
+    .map(([locale, c]) => ({ path: `${locale}/feed.xml`, body: atomFeed(blog[locale], c, locale) }));
+  return [...pages, ...feeds, { path: 'llms.txt', body: llmsTxt(contents, blog) }, { path: 'llms-full.txt', body: pages.map((p) => p.body).join('\n---\n\n') }];
 }

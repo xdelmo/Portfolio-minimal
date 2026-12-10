@@ -37,5 +37,12 @@ until gh pr checks "$pr" 2>/dev/null | grep -Eq '^CI ok[[:space:]]+pass'; do
     exit 1
   fi
 done
-gh pr merge "$pr" --merge --delete-branch
+n=0
+until gh pr merge "$pr" --merge; do
+  [ "$(gh pr view "$pr" --json state -q .state)" = MERGED ] && break
+  n=$((n + 1))
+  [ "$n" -lt 3 ] || { echo "ship: could not merge PR #$pr" >&2; exit 1; }
+  sleep 10
+done
+gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/$branch" >/dev/null 2>&1 || echo "ship: remote branch $branch not deleted" >&2
 echo "ship: PR #$pr merged into devel"

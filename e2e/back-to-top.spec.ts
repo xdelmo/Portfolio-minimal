@@ -98,6 +98,7 @@ const animatesIn = async (page: Page): Promise<boolean> => {
 
 const animatesOut = async (page: Page): Promise<boolean> => {
   await scrollBackUp(page);
+  await expect(page.locator('app-back-to-top button:not(.is-entering):not(.is-leaving)')).toHaveCount(1);
   await expect(page.locator('app-back-to-top button')).toHaveCount(1);
   return page.evaluate(
     () =>

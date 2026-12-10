@@ -13,7 +13,7 @@ Il selettore di lingua scrive il cookie `nf_lang`, che Netlify rispetta nel redi
 ## Tema senza flash
 
 - Uno script inline in `src/index.html` imposta `data-theme` prima della prima pittura, leggendo la preferenza salvata o quella del sistema.
-- Dopo l'idratazione subentra `ThemeService`, con la logica in funzioni pure (`core/theme/theme.ts`).
+- Dopo l'idratazione subentra `ThemeService`, con la logica in funzioni pure (`core/theme/theme.service.ts`).
 - Tutti i colori sono variabili CSS in `src/styles/_tokens.scss`, perché il tema le cambia a runtime.
 
 ## Palette

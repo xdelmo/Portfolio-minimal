@@ -114,7 +114,7 @@ describe('blog JSON-LD', () => {
   it('describes a post with its dates, its author and a three-step breadcrumb', () => {
     const graph = articleJsonLd({ ...article, updated: '2026-10-20' }, CONTENT_IT.person, 'it')['@graph'] as Record<string, unknown>[];
     const post = graph.find((n) => n['@type'] === 'BlogPosting');
-    expect(post).toMatchObject({ datePublished: '2026-10-11', dateModified: '2026-10-20', inLanguage: 'it', author: { '@id': PERSON_ID } });
+    expect(post).toMatchObject({ datePublished: '2026-10-11', dateModified: '2026-10-20', inLanguage: 'it', author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID } });
     const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList')?.['itemListElement'] as unknown[];
     expect(crumbs).toHaveLength(3);
   });

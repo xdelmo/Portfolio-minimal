@@ -116,6 +116,7 @@ export function blogJsonLd(articles: readonly Article[], person: Person, locale:
     name: `Blog — ${person.name}`,
     inLanguage: locale,
     author: { '@id': PERSON_ID },
+    publisher: { '@id': PERSON_ID },
     blogPost: articles.map((a) => ({ '@type': 'BlogPosting', headline: a.title, url: pageUrl(`/blog/${a.slug}`, locale), datePublished: a.date })),
   };
 }
@@ -144,6 +145,7 @@ export function articleJsonLd(article: Article, person: Person, locale: Locale):
         dateModified: article.updated ?? article.date,
         inLanguage: locale,
         author: { '@id': PERSON_ID },
+        publisher: { '@id': PERSON_ID },
         image: ogImageUrl(`blog-${article.slug}`, locale),
       },
       personNode(person, locale),

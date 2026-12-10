@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { geoFiles, homeMarkdown, llmsTxt, projectMarkdown } from './geo-files.mjs';
+import { atomFeed, geoFiles, homeMarkdown, llmsTxt, projectMarkdown } from './geo-files.mjs';
 
 const project = {
   slug: 'demo',
@@ -60,4 +60,26 @@ test('llms.txt links every markdown page of both languages', () => {
 test('geoFiles writes one file per page plus llms.txt and llms-full.txt', () => {
   const paths = geoFiles({ en: content, it: content }).map((f) => f.path).sort();
   assert.deepEqual(paths, ['en/index.md', 'en/work/demo.md', 'it/index.md', 'it/work/demo.md', 'llms-full.txt', 'llms.txt']);
+});
+
+test('atomFeed lists every post with its dates and escapes the text', () => {
+  const posts = [
+    { slug: 'new', title: 'Signals & <RxJS>', description: 'A "quoted" post', date: '2026-12-01', updated: '2026-12-05' },
+    { slug: 'old', title: 'Old', description: 'Older', date: '2026-10-01' },
+  ];
+  const feed = atomFeed(posts, content, 'en');
+  assert.match(feed, /<feed xmlns="http:\/\/www.w3.org\/2005\/Atom" xml:lang="en">/);
+  assert.match(feed, /<link rel="self" type="application\/atom\+xml" href="https:\/\/www.emanueledelmonte.it\/en\/feed.xml"\/>/);
+  assert.match(feed, /^ {2}<updated>2026-12-05T00:00:00Z<\/updated>$/m);
+  assert.equal(feed.match(/<entry>/g)?.length, 2);
+  assert.match(feed, /<title>Signals &amp; &lt;RxJS&gt;<\/title>/);
+  assert.match(feed, /<summary>A &quot;quoted&quot; post<\/summary>/);
+  assert.match(feed, /href="https:\/\/www.emanueledelmonte.it\/en\/blog\/old.md"/);
+});
+
+test('geoFiles adds a feed only for a language with posts', () => {
+  const blog = { en: [{ slug: 'p', title: 'P', description: 'D', date: '2026-12-01', markdown: 'x' }] };
+  const paths = geoFiles({ en: content, it: content }, blog).map((f) => f.path);
+  assert.ok(paths.includes('en/feed.xml'));
+  assert.ok(!paths.includes('it/feed.xml'));
 });

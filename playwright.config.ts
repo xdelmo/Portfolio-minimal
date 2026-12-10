@@ -17,7 +17,7 @@ export default defineConfig({
   workers: 2,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
-  reporter: process.env['CI'] ? 'github' : 'list',
+  reporter: process.env['CI'] ? [['github'], ['json', { outputFile: 'e2e-results.json' }]] : 'list',
   use: { baseURL: 'http://localhost:4300', trace: 'retain-on-failure' },
   webServer: {
     command: 'npx http-server dist/portfolio/browser -p 4300 -s -c-1',

@@ -247,6 +247,16 @@ jobs:
         run: npx playwright install-deps webkit
       - name: Run E2E tests
         run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }} --workers=${{ matrix.workers }}
+      - if: always()
+        name: List first-attempt failures
+        run: node scripts/flaky.mjs extract e2e-results.json first-failures.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: first-failures-${{ matrix.project }}-${{ strategy.job-index }}
+          path: first-failures.json
+          if-no-files-found: ignore
+          retention-days: 8
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

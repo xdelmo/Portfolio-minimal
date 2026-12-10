@@ -56,6 +56,7 @@ export class SeoService {
       this.addLink({ rel: link.rel, href: link.href, ...(link.hreflang ? { hreflang: link.hreflang } : {}) });
     }
     this.addLink({ rel: 'alternate', type: 'text/markdown', href: `${SITE_URL}${markdownPath(page.path, this.locale)}` });
+    this.addLink({ rel: 'alternate', type: 'application/atom+xml', title: 'Blog', href: `${SITE_URL}/${this.locale}/feed.xml` });
   }
 
   private addLink(attrs: Record<string, string>): void {

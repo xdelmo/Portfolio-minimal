@@ -2,6 +2,7 @@
 // Usage: npm run verify:deploy -- https://deploy-preview-<n>--<site>.netlify.app
 import { argv, exit } from 'node:process';
 import { URL } from 'node:url';
+import { INDEXNOW_KEY } from './indexnow.mjs';
 
 const it = { 'accept-language': 'it-IT,it;q=0.9,en;q=0.8' };
 
@@ -24,6 +25,8 @@ export const CHECKS = [
   { name: "/sw.js retires the old Gatsby service worker (issue #289)", path: '/sw.js', status: 200, contains: 'unregister()' },
   { name: 'web app manifest (issue #355)', path: '/it/manifest.webmanifest', status: 200, contentType: 'application/manifest+json', contains: '"maskable"' },
   { name: 'llms.txt', path: '/llms.txt', status: 200, contains: '# Emanuele Del Monte' },
+  { name: 'Atom feed of the Italian blog (issue #790)', path: '/it/feed.xml', status: 200, contentType: 'application/atom+xml', contains: '<entry>' },
+  { name: 'IndexNow key file at the root (issue #790)', path: `/${INDEXNOW_KEY}.txt`, status: 200, contains: INDEXNOW_KEY },
   { name: 'index.md is served as Markdown', path: '/en/index.md', status: 200, contentType: 'text/markdown', contains: '# Emanuele Del Monte' },
   { name: 'og image for the Italian home', path: '/it/og/it-home.png', status: 200, contentType: 'image/png' },
   // issue #113: the _headers file postbuild writes

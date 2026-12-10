@@ -31,11 +31,6 @@ export function nearestPaletteColor(rgb, palette = OG_PALETTE) {
   return best.toLowerCase();
 }
 
-export function integerFitScale(width, height, maxWidth, maxHeight) {
-  if (width <= 0 || height <= 0 || maxWidth <= 0 || maxHeight <= 0) return 0;
-  return Math.max(1, Math.min(Math.floor(maxWidth / width), Math.floor(maxHeight / height)));
-}
-
 export function sampleBgColor(data, width, height) {
   const corners = [
     [0, 0],
@@ -218,87 +213,28 @@ export function validateCoverPalette(data, width, height, file, palette = OG_PAL
   }
 }
 
-function hitsBox(coverWidth, coverHeight, opaquePixels, cx, cy, scale, box) {
-  if (!opaquePixels) {
-    return cx < box.right && cx + coverWidth * scale > box.left && cy < box.bottom && cy + coverHeight * scale > box.top;
-  }
-  for (let row = 0; row < coverHeight; row++) {
-    const py1 = cy + row * scale;
-    const py2 = py1 + scale;
-    if (py2 <= box.top || py1 >= box.bottom) continue;
-    for (let col = 0; col < coverWidth; col++) {
-      if (opaquePixels[(row * coverWidth + col) * 4 + 3] === 0) continue;
-      const px1 = cx + col * scale;
-      const px2 = px1 + scale;
-      if (px2 > box.left && px1 < box.right) return true;
-    }
-  }
-  return false;
-}
-
 export function placeCoverArt({
   coverWidth,
   coverHeight,
-  textRight,
   textCenterY,
-  cardWidth = 1200,
   cardHeight = 630,
-  boxWidth = 384,
-  boxHeight = 400,
-  rightMargin = 48,
-  minGap = 80,
-  moaiBox = { x: 1200 - 32 - (160 * 288) / 655, y: 630 - 32 - 160, width: (160 * 288) / 655, height: 160 },
-  moaiMargin = 16,
-  opaquePixels = null,
+  box = 288,
+  boxRight = Math.floor(1200 - 32 - (160 * 288) / 655 - 16),
+  edge = 24,
 }) {
-  const paddedMoai = {
-    left: moaiBox.x - moaiMargin,
-    top: moaiBox.y - moaiMargin,
-    right: moaiBox.x + moaiBox.width + moaiMargin,
-    bottom: moaiBox.y + moaiBox.height + moaiMargin,
-  };
-  let scale = integerFitScale(coverWidth, coverHeight, boxWidth, boxHeight);
-
-  while (scale > 1) {
-    const w = coverWidth * scale;
-    const h = coverHeight * scale;
-    const defaultX = cardWidth - rightMargin - w;
-    const defaultY = Math.max(24, Math.min(cardHeight - 24 - h, Math.round(textCenterY - h / 2)));
-
-    if (defaultX - textRight < minGap) {
-      scale--;
-      continue;
-    }
-
-    if (!hitsBox(coverWidth, coverHeight, opaquePixels, defaultX, defaultY, scale, paddedMoai)) {
-      return { x: defaultX, y: defaultY, scale };
-    }
-
-    for (let cx = defaultX - 1; cx >= Math.ceil(textRight + minGap); cx--) {
-      if (!hitsBox(coverWidth, coverHeight, opaquePixels, cx, defaultY, scale, paddedMoai)) {
-        return { x: cx, y: defaultY, scale };
-      }
-    }
-
-    for (let cy = defaultY - 1; cy >= 24; cy--) {
-      if (!hitsBox(coverWidth, coverHeight, opaquePixels, defaultX, cy, scale, paddedMoai)) {
-        return { x: defaultX, y: cy, scale };
-      }
-    }
-
-    scale--;
-  }
-
-  const w = coverWidth * scale;
-  const h = coverHeight * scale;
+  const scale = box / Math.max(coverWidth, coverHeight);
+  const width = coverWidth * scale;
+  const height = coverHeight * scale;
+  const centerY = Math.max(edge + box / 2, Math.min(cardHeight - edge - box / 2, textCenterY));
   return {
-    x: cardWidth - rightMargin - w,
-    y: Math.max(24, Math.min(cardHeight - 24 - h, Math.round(textCenterY - h / 2))),
-    scale,
+    x: Math.round(boxRight - box + (box - width) / 2),
+    y: Math.round(centerY - height / 2),
+    width: Math.round(width),
+    height: Math.round(height),
   };
 }
 
-export async function processCoverImage(inputPath, outPath) {
+export async function processCoverImage(inputPath, outPath, cellSize) {
   const b64 = readFileSync(inputPath).toString('base64');
   const browser = await chromium.launch();
   try {
@@ -316,7 +252,7 @@ export async function processCoverImage(inputPath, outPath) {
       return { width, height, data: Array.from(data) };
     }, b64);
 
-    const result = downsampleAndSnap(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height);
+    const result = downsampleAndSnap(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height, { cellSize });
     const pngB64 = await page.evaluate(({ width, height, pixels }) => {
       const c = document.createElement('canvas');
       c.width = width;
@@ -336,9 +272,10 @@ export async function processCoverImage(inputPath, outPath) {
 }
 
 if (import.meta.main) {
-  const [inputPath, slug] = process.argv.slice(2);
-  if (!inputPath || !slug) {
-    console.error('Usage: node scripts/og-art.mjs <input.png> <slug>');
+  const [inputPath, slug, cellArg] = process.argv.slice(2);
+  const cell = cellArg === undefined ? undefined : Number(cellArg);
+  if (!inputPath || !slug || (cell !== undefined && !(Number.isInteger(cell) && cell > 0))) {
+    console.error('Usage: node scripts/og-art.mjs <input.png> <slug> [cell size in px]');
     process.exit(1);
   }
   const dir = join('src/app/content/blog', slug);
@@ -347,6 +284,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   const outPath = join(dir, 'cover.png');
-  const { width, height, cellSize } = await processCoverImage(inputPath, outPath);
+  const { width, height, cellSize } = await processCoverImage(inputPath, outPath, cell);
   console.log(`${outPath}: ${String(width)}x${String(height)} (cell ${String(cellSize)}px)`);
 }

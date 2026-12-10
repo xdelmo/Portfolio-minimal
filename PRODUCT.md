@@ -23,7 +23,7 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 ## Operating Context
 
 - Bilingual (English source, Italian translation), language from the browser plus a manual switch; light and dark theme from the OS plus a toggle.
-- Visitors read on desktop and phone; an AI agent reads `llms.txt` and the Markdown copy of every page.
+- Visitors read on desktop and phone; an AI agent reads `llms.txt`, the Markdown copy of every page and the blog's Atom feed.
 - Home (hero, about, selected work, side quests, experience, stack, contact), one page per case study, a blog, privacy page.
 - Case study structure: problem → architecture → technical choices → result → demo and repository links.
 

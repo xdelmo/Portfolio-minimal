@@ -8,6 +8,7 @@ import { CONTENT_IT } from '../src/app/content/content.it.ts';
 import { PUBLIC_REPOS } from '../src/app/content/public-repos.generated.ts';
 import { onlyPublic } from '../src/app/content/public-repos.ts';
 import { withScriptsAfterPaint } from './after-paint.mjs';
+import { INDEXNOW_KEY } from './indexnow.mjs';
 import { geoFiles } from './geo-files.mjs';
 import { INITIAL_JS_BUDGET, SW_KILL_SWITCH, fontPreloads, initialScripts, staticImports, withFontPreload } from './postbuild-helpers.mjs';
 import { HASHED_FILE, contentSecurityPolicy, headersFile, inlineScriptHashes } from './security-headers.mjs';
@@ -71,6 +72,7 @@ if (noGeo.length) throw new Error(`postbuild: pages without a Markdown copy or a
 
 await writeFile(join(ROOT, 'sitemap.xml'), sitemapXml(pages));
 await writeFile(join(ROOT, 'robots.txt'), robotsTxt(SITE_URL));
+await writeFile(join(ROOT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 await writeFile(join(ROOT, 'sw.js'), SW_KILL_SWITCH);
 await writeFile(join(ROOT, '_redirects'), redirectsFile(pages));
 const hashes = inlineScriptHashes(htmls);

@@ -74,6 +74,29 @@
   to = "/en/404/index.html"
   status = 404
 
+[[plugins]]
+  package = "./netlify/plugins/indexnow"
+
+[[headers]]
+  for = "/en/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/it/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/en/feed.xml"
+  [headers.values]
+    Content-Type = "application/atom+xml; charset=utf-8"
+
+[[headers]]
+  for = "/it/feed.xml"
+  [headers.values]
+    Content-Type = "application/atom+xml; charset=utf-8"
+
 # Markdown versions of the pages (scripts/geo-files.mjs)
 [[headers]]
   for = "/*.md"

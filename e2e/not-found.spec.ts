@@ -38,6 +38,7 @@ test('hydrating Netlify static 404 HTML on unknown project and blog slugs keeps 
     await expect(page.locator('app-site-footer [data-press-start]')).toBeVisible();
     await expect(page.locator('h1')).toHaveText('A wild 404 appeared!');
     await expect(page.locator('.battle')).toBeVisible();
+    await page.waitForLoadState('networkidle');
   }
 
   expect(pageErrors).toEqual([]);

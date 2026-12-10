@@ -534,12 +534,19 @@ test.describe('voice', () => {
     if (!box) throw new Error('no canvas');
     return [box.x + box.width / 2 + dx, box.y + box.height / 2] as const;
   };
+  const watchHop = (page: Page) => page.locator('app-moai-scene').evaluate((el) => {
+    Object.assign(window, { hopped: false });
+    new MutationObserver(() => { if (el.hasAttribute('data-hop')) Object.assign(window, { hopped: true }); })
+      .observe(el, { attributes: true, attributeFilter: ['data-hop'] });
+  });
+  const hopped = (page: Page) => expect.poll(() => page.evaluate(() => (window as unknown as { hopped: boolean }).hopped)).toBe(true);
 
   test('says nothing until asked; a click makes it hop and say a word, hidden from screen readers, for 3 s', async ({ page }) => {
     await expect(line(page)).toHaveCount(0);
     const host = page.locator('app-moai-scene');
+    await watchHop(page);
     await page.mouse.click(...(await at(page)));
-    await expect(host).toHaveAttribute('data-hop', '');
+    await hopped(page);
     await expect(host).toHaveAttribute('data-line', 'hop');
     await expect(line(page)).toHaveText(/^(Hey\.|Yes\?)$/);
     await expect(line(page)).toHaveAttribute('aria-hidden', 'true');
@@ -554,8 +561,9 @@ test.describe('voice', () => {
     await expect(line(page)).toHaveCount(1);
     await page.clock.fastForward(3100);
     await expect(host).not.toHaveAttribute('data-hop');
+    await watchHop(page);
     await page.mouse.click(...(await at(page)));
-    await expect(host).toHaveAttribute('data-hop', '');
+    await hopped(page);
     await expect(line(page)).toHaveCount(0);
     await page.clock.fastForward(7000);
     await page.mouse.click(...(await at(page, 40)));

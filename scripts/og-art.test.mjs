@@ -6,7 +6,6 @@ import {
   downsampleAndSnap,
   findSubjectBounds,
   hexToRgb,
-  integerFitScale,
   nearestPaletteColor,
   placeCoverArt,
   sampleBgColor,
@@ -59,14 +58,6 @@ test('nearestPaletteColor snaps exact and noisy RGB colours to the nearest OG_PA
   assert.equal(nearestPaletteColor([250, 180, 138]), '#f0a982');
   assert.equal(nearestPaletteColor([241, 241, 239]), '#f2f2f2');
   assert.equal(nearestPaletteColor([0, 89, 185]), '#0058b8');
-});
-
-test('integerFitScale returns the largest integer scale fitting inside maxWidth x maxHeight', () => {
-  assert.equal(integerFitScale(23, 22, 384, 400), 16);
-  assert.equal(integerFitScale(16, 16, 384, 400), 24);
-  assert.equal(integerFitScale(32, 32, 384, 400), 12);
-  assert.equal(integerFitScale(400, 100, 384, 400), 1);
-  assert.equal(integerFitScale(0, 10, 384, 400), 0);
 });
 
 test('detectCellSize detects cell sizes on clean and slightly noisy pixel grids', () => {
@@ -134,42 +125,19 @@ test('validateCoverPalette throws with file name and hex colour on off-palette o
   );
 });
 
-test('placeCoverArt keeps 80px gap and avoids overlapping the moai', () => {
-  const sparsePixels = new Uint8ClampedArray(23 * 22 * 4);
-  for (let r = 0; r < 14; r++) {
-    for (let c = 0; c < 23; c++) {
-      sparsePixels[(r * 23 + c) * 4 + 3] = 255;
-    }
-  }
-  const sparse = placeCoverArt({
-    coverWidth: 23,
-    coverHeight: 22,
-    textRight: 680,
-    textCenterY: 315,
-    opaquePixels: sparsePixels,
-  });
-  assert.deepEqual(sparse, { x: 784, y: 139, scale: 16 });
+test('placeCoverArt gives every cover the same box, centred on the text and clear of the moai', () => {
+  const square = placeCoverArt({ coverWidth: 22, coverHeight: 22, textCenterY: 315 });
+  const fine = placeCoverArt({ coverWidth: 44, coverHeight: 44, textCenterY: 315 });
+  assert.deepEqual(square, fine);
+  assert.equal(square.width, 288);
+  assert.equal(square.y + square.height / 2, 315);
 
-  const dense = placeCoverArt({
-    coverWidth: 23,
-    coverHeight: 22,
-    textRight: 680,
-    textCenterY: 315,
-  });
-  assert.ok(dense.x - 680 >= 80, `gap ${dense.x - 680} < 80`);
+  const wide = placeCoverArt({ coverWidth: 21, coverHeight: 13, textCenterY: 300 });
+  assert.equal(wide.width, 288);
+  assert.equal(wide.x + wide.width, square.x + square.width);
+  assert.equal(Math.round(wide.y + wide.height / 2), 300);
+
   const moaiLeft = 1200 - 32 - (160 * 288) / 655;
-  const moaiTop = 630 - 32 - 160;
-  const overlapsMoai =
-    dense.x + 23 * dense.scale > moaiLeft - 16 && dense.y + 22 * dense.scale > moaiTop - 16;
-  assert.equal(overlapsMoai, false);
-
-  const wideText = placeCoverArt({
-    coverWidth: 23,
-    coverHeight: 22,
-    textRight: 720,
-    textCenterY: 315,
-    opaquePixels: sparsePixels,
-  });
-  assert.ok(wideText.x - 720 >= 80);
-  assert.ok(wideText.scale < 16);
+  assert.ok(square.x + square.width <= moaiLeft - 16);
+  assert.ok(square.x - (64 + 640) >= 80);
 });

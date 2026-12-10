@@ -153,6 +153,7 @@ jobs:
         with:
           name: reports-lhci-${{ matrix.index }}
           path: .lighthouseci
+          include-hidden-files: true
 
   e2e:
     name: E2E (${{ matrix.name }})

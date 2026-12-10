@@ -91,29 +91,21 @@ for (const [locale, c] of [['en', CONTENT_EN], ['it', CONTENT_IT]]) {
       </style>
       ${SHADOW}<img class="moai" alt="" src="data:image/png;base64,${MOAI}"><main><h1>${title}</h1><p>${byline}</p></main>`);
       await page.evaluate('document.fonts.ready.then(() => true)');
-      const { textRight, textCenterY } = await page.evaluate(() => {
+      const { textCenterY } = await page.evaluate(() => {
         const h1 = document.querySelector('h1');
         for (let size = 56; size > 48 && h1.getBoundingClientRect().height > size * 1.08 * 2 + 1; size -= 8) {
           h1.style.fontSize = `${String(size - 8)}px`;
         }
-        const rects = [...document.querySelectorAll('h1, p')].flatMap((el) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return [...range.getClientRects()];
-        });
         const h1Rect = h1.getBoundingClientRect();
         const pRect = document.querySelector('p').getBoundingClientRect();
         return {
-          textRight: Math.max(...rects.map((r) => r.right)),
           textCenterY: (h1Rect.top + pRect.bottom) / 2,
         };
       });
-      const { x, y, scale } = placeCoverArt({
+      const { x, y, width, height } = placeCoverArt({
         coverWidth: cover.width,
         coverHeight: cover.height,
-        textRight,
         textCenterY,
-        opaquePixels: cover.data,
       });
       await page.evaluate(({ b64Src, left, top, width, height }) => {
         const img = document.createElement('img');
@@ -125,7 +117,7 @@ for (const [locale, c] of [['en', CONTENT_EN], ['it', CONTENT_IT]]) {
         img.style.width = `${String(width)}px`;
         img.style.height = `${String(height)}px`;
         document.body.appendChild(img);
-      }, { b64Src: cover.b64, left: x, top: y, width: cover.width * scale, height: cover.height * scale });
+      }, { b64Src: cover.b64, left: x, top: y, width, height });
       await page.screenshot({ path: `public/og/${locale}-${key}.png` });
       continue;
     }

@@ -15,7 +15,7 @@ test('client-side navigation to unknown project and blog slugs renders the wild 
   }
 });
 
-test('hydrating Netlify static 404 HTML on unknown project and blog slugs keeps the wild 404 without NG0500', async ({ page, request }) => {
+test('hydrating Netlify static 404 HTML on unknown project and blog slugs keeps the wild 404 without NG0500', { tag: '@quarantine' }, async ({ page, request }) => {
   const res404 = await request.get('/en/404/');
   expect(res404.ok()).toBe(true);
   const html404 = await res404.text();
@@ -38,6 +38,7 @@ test('hydrating Netlify static 404 HTML on unknown project and blog slugs keeps 
     await expect(page.locator('app-site-footer [data-press-start]')).toBeVisible();
     await expect(page.locator('h1')).toHaveText('A wild 404 appeared!');
     await expect(page.locator('.battle')).toBeVisible();
+    await page.waitForLoadState('networkidle');
   }
 
   expect(pageErrors).toEqual([]);

@@ -1,6 +1,6 @@
 # Prima pittura e Lighthouse
 
-La CI richiede Lighthouse mobile ≥ 0.95 (il migliore di tre run). L'LCP della home è il titolo dell'hero, cioè testo: tutto ciò che parte prima della prima pittura finisce sul percorso critico.
+La CI richiede Lighthouse mobile ≥ 0.90 (il migliore di tre run): era 0.95, abbassata a dicembre 2026 perché il TBT della home la faceva oscillare tra 0.81 e 0.97 (#814). L'LCP della home è il titolo dell'hero, cioè testo: tutto ciò che parte prima della prima pittura finisce sul percorso critico.
 
 ## Cosa resta fuori dal percorso critico
 

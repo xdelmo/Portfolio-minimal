@@ -43,7 +43,7 @@ export function projectMarkdown(p, c, locale) {
     `## ${l.links}`,
     [...(p.demoUrl ? [`- Demo: ${p.demoUrl}`] : []), ...p.repos.map((r) => `- [${r.label}](${r.url})`)].join('\n'),
     `## ${l.context}`,
-    p.caseStudy.context,
+    typeof p.caseStudy.context === 'string' ? p.caseStudy.context : p.caseStudy.context.map((c) => `**${c.label}:** ${c.text}`).join('\n\n'),
     `## ${l.architecture}`,
     list(p.caseStudy.architecture, (a) => `- ${a}`),
     `## ${l.decisions}`,

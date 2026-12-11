@@ -2,10 +2,11 @@
 title: Signals in un’app vera: il modulo di autenticazione di ApexFlow
 description: Come lo stato di autenticazione del mio progetto di tesi è passato ai Signals di Angular, cosa ha tolto dal codice e dove RxJS resta lo strumento giusto.
 date: 2026-01-28
+updated: 2026-12-11
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7422344320042594307/
 project: apexflow
 ---
-Quando ho impostato l’architettura di ApexFlow, costruirla su Angular 19 e sui Signals era una scommessa tecnica. I Signals erano ormai stabili ma ancora poco diffusi, e la maggior parte dei tutorial continuava a usare `BehaviorSubject` per qualsiasi cosa e io stavo progettando una dashboard CRM con dati eterogenei e permessi basati sui ruoli. Ripensandoci, è stata la scelta architetturale più solida dell’intero progetto.
+Quando ho impostato l’architettura di ApexFlow, costruirla su Angular 19 e sui Signals era una scommessa tecnica. I Signals erano ormai stabili ma ancora poco diffusi, i tutorial che leggevo usavano ancora `BehaviorSubject` per qualsiasi cosa, e io stavo progettando una dashboard CRM con dati eterogenei e permessi basati sui ruoli. Ripensandoci, è stata la scelta architetturale più solida dell’intero progetto.
 
 Il banco di prova più netto è stato il modulo di autenticazione: lo stato critico da cui dipende ogni route guard, barra di navigazione e vista dell’applicazione.
 
@@ -36,7 +37,7 @@ export class AuthService {
 }
 ```
 
-Da quel momento, consumare lo stato diventa una lettura diretta. Nel template, `auth.currentUser()?.name` registra una dipendenza per la view di quel componente, quindi si aggiornano solo i componenti che leggono il signal. Nelle guard di routing la verifica diventa una lettura sincrona, senza observable da attendere o da chiudere:
+Da quel momento, consumare lo stato diventa una lettura diretta. Nel template, `auth.currentUser()?.name` è una lettura diretta: la view mostra il nuovo valore al successivo change detection, senza pipe `async` e senza sottoscrizioni. Nelle guard di routing la verifica diventa una lettura sincrona, senza observable da attendere o da chiudere:
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -50,7 +51,7 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Login e logout aggiornano i due signal con `.set()` (dopo la chiamata HTTP e la scrittura nello storage). Si aggiornano solo i componenti che leggono quei signal, senza bisogno di notifiche manuali.
+Login e logout aggiornano i due signal con `.set()` (dopo la chiamata HTTP e la scrittura nello storage). Ogni view che li legge mostra i nuovi valori al successivo change detection, senza bisogno di notifiche manuali.
 
 ## Cosa scompare dal codice
 

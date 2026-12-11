@@ -30,8 +30,13 @@ export interface Decision {
   body: string;
 }
 
+export interface ContextPoint {
+  label: string;
+  text: string;
+}
+
 export interface CaseStudyBody {
-  context: string;
+  context: string | readonly ContextPoint[];
   architecture: readonly string[];
   decisions: readonly Decision[];
   outcome: string;

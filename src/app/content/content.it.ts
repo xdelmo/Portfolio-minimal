@@ -22,7 +22,7 @@ export const CONTENT_IT: SiteContent = {
   hero: {
     headline: 'Ingegnere per metodo, curioso per natura',
     voice: 'curioso per natura',
-    lede: 'Sono Emanuele, Frontend Engineer in IPS S.p.A. Costruisco interfacce Angular che restano veloci quando i dati diventano tanti, e lascio un easter egg a chi guarda bene.',
+    lede: 'Sono Emanuele, Frontend Engineer in IPS S.p.A., sviluppo frontend web dal\u00a02022. Le mie interfacce Angular restano veloci quando i dati diventano tanti, e lascio un easter egg a chi guarda bene.',
     peek: 'bene',
   },
   aboutStatement: 'Una tabella con migliaia di righe deve sembrare una con dieci.',
@@ -62,8 +62,20 @@ export const CONTENT_IT: SiteContent = {
         height: 1024,
       },
       caseStudy: {
-        context:
-          'ApexFlow è la mia tesi in Ingegneria Informatica: una piattaforma SaaS simulata, di quelle con cui un’azienda tecnologica gestisce clienti, abbonamenti, prodotti e ordini, con i vincoli di un sistema in produzione.',
+        context: [
+          {
+            label: 'Il problema',
+            text: 'Un’azienda che vende abbonamenti passa la giornata su tabelle lunghe di clienti, prodotti e ordini. Se ogni tabella scarica nel browser tutte le sue righe, la dashboard rallenta man mano che l’azienda cresce.',
+          },
+          {
+            label: 'Cosa ho costruito',
+            text: 'Per la tesi in IPS S.p.A. ho costruito entrambe le metà di ApexFlow: la dashboard in Angular e il server in Spring Boot. Gestisce clienti, prodotti e ordini in abbonamento, mostra il fatturato mese per mese e ha due ruoli, amministratore e utente normale.',
+          },
+          {
+            label: 'La scelta difficile',
+            text: 'Le tabelle ordinano, filtrano e cambiano pagina sul server, che manda solo le righe sullo schermo. È più lavoro, perché ogni filtro richiede una query corrispondente sul server, ma il browser riceve una pagina alla volta, per quanto crescano i dati.',
+          },
+        ],
         architecture: [
           'Single-page app in Angular 19 con componenti standalone e Signals per lo stato.',
           'PrimeNG per i componenti che mostrano molti dati: tabelle, form, dialog e notifiche.',

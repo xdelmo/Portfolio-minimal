@@ -38,7 +38,7 @@ flowchart LR
 
 ## Principi
 
-- **La logica che può rompersi vive in funzioni pure** accanto a servizi sottili: `core/theme/theme.ts`, `core/i18n/locale.ts`, `core/seo/seo.ts` hanno test unitari, i servizi si limitano a collegarle ad Angular.
+- **La logica che può rompersi vive in funzioni pure** accanto a servizi sottili: `core/theme/theme.service.ts`, `core/i18n/locale.ts`, `core/seo/seo.ts` hanno test unitari, i servizi si limitano a collegarle ad Angular.
 - **Un solo sorgente per ogni contenuto**: pagine, Markdown per gli agenti, `llms.txt` e immagini Open Graph nascono dagli stessi file.
 - **Tutto ciò che è pesante è lazy**: GSAP, Three.js, il player card, la musica e i contenuti di ogni lingua sono chunk separati.
 - **Ogni regressione arrivata in CI lascia una guardia**: una regola di lint, un test o un controllo in uno script.

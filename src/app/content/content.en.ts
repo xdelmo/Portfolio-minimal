@@ -21,7 +21,7 @@ export const CONTENT_EN: SiteContent = {
   hero: {
     headline: 'Engineer by method, curious by nature',
     voice: 'curious by nature',
-    lede: "I’m Emanuele, Frontend Engineer at IPS S.p.A. I\u00a0build Angular interfaces that stay fast when the data gets big, and I\u00a0leave an easter egg for whoever looks closely.",
+    lede: "I’m Emanuele, Frontend Engineer at IPS S.p.A., building web frontends since\u00a02022. My Angular interfaces stay fast when the data gets big, and I\u00a0leave an easter egg for whoever looks closely.",
     peek: 'closely',
   },
   aboutStatement: 'A table with thousands of rows should feel like one with ten.',
@@ -64,8 +64,20 @@ export const CONTENT_EN: SiteContent = {
         height: 1024,
       },
       caseStudy: {
-        context:
-          'ApexFlow is my Computer Engineering thesis: a simulated SaaS platform of the kind a tech company uses to manage customers, subscriptions, products and orders, under the constraints of a production system.',
+        context: [
+          {
+            label: 'The problem',
+            text: 'A company that sells subscriptions spends the day in long tables of customers, products and orders. If every table downloads all of its rows to the browser, the dashboard gets slower as the business grows.',
+          },
+          {
+            label: 'What I built',
+            text: 'For my thesis at IPS S.p.A. I built both halves of ApexFlow: the dashboard in Angular and the server in Spring Boot. It handles customers, products and subscription orders, shows revenue month by month, and has two roles, admin and regular user.',
+          },
+          {
+            label: 'The hard choice',
+            text: 'The tables sort, filter and page on the server, which sends only the rows on screen. It is more work, because every filter needs a matching query on the server, but the browser gets one page at a time however much the data grows.',
+          },
+        ],
         architecture: [
           'Angular 19 single-page app with standalone components and Signals for state.',
           'PrimeNG for data-heavy components: tables, forms, dialogs and toasts.',

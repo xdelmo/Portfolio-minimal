@@ -69,3 +69,5 @@ src/locale/messages.xlf
 # MkDocs output (handbook)
 /site/
 /.venv/
+e2e-results.json
+first-failures.json

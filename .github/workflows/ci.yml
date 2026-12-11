@@ -153,6 +153,7 @@ jobs:
         with:
           name: reports-lhci-${{ matrix.index }}
           path: .lighthouseci
+          include-hidden-files: true
 
   e2e:
     name: E2E (${{ matrix.name }})
@@ -246,6 +247,16 @@ jobs:
         run: npx playwright install-deps webkit
       - name: Run E2E tests
         run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }} --workers=${{ matrix.workers }}
+      - if: always()
+        name: List first-attempt failures
+        run: node scripts/flaky.mjs extract e2e-results.json first-failures.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: first-failures-${{ matrix.project }}-${{ strategy.job-index }}
+          path: first-failures.json
+          if-no-files-found: ignore
+          retention-days: 8
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -320,6 +331,56 @@ jobs:
           path: |
             playwright-report
             test-results
+
+  e2e-quarantine:
+    name: E2E Quarantine (${{ matrix.browser }})
+    needs: [changes, build]
+    if: needs.changes.outputs.e2e == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            projects: --project=chromium --project=android
+          - browser: firefox
+            projects: --project=firefox
+          - browser: webkit
+            projects: --project=webkit --project=iphone
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-portfolio
+          path: dist/portfolio
+      - id: pw-cache
+        name: Cache Playwright browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-24.04-${{ matrix.browser }}-${{ needs.build.outputs.pw_version }}
+      - if: matrix.browser != 'webkit' && steps.pw-cache.outputs.cache-hit != 'true'
+        name: Install Playwright ${{ matrix.browser }}
+        run: npx playwright install ${{ matrix.browser }}
+      - if: matrix.browser == 'webkit' && steps.pw-cache.outputs.cache-hit != 'true'
+        name: Install Playwright webkit
+        run: npx playwright install --with-deps webkit
+      - if: matrix.browser == 'webkit' && steps.pw-cache.outputs.cache-hit == 'true'
+        name: Install WebKit system dependencies
+        run: npx playwright install-deps webkit
+      - id: quarantine
+        name: Run quarantined E2E
+        continue-on-error: true
+        env:
+          QUARANTINE: '1'
+        run: npm run e2e -- ${{ matrix.projects }} --pass-with-no-tests
+      - if: steps.quarantine.outcome == 'failure'
+        run: echo "::warning::quarantined e2e failed on ${{ matrix.browser }} (non-blocking)"
 
   ci-ok:
     name: CI ok

@@ -2,6 +2,7 @@
 title: Pubblicare un portfolio con gli agenti AI e una CI che decide
 description: La maggior parte dei commit di questo sito la scrivono agenti AI senza review umana, protetti da issue obbligatorie, controlli sui branch e una CI che decide.
 date: 2026-11-21
+updated: 2026-12-11
 ---
 La maggior parte dei commit di questo sito la scrivono agenti AI. Io descrivo un problema, un agente apre un’issue, scrive la modifica, e la pull request si mergia da sola quando la CI passa. Non rivedo ogni pull request.
 
@@ -31,7 +32,7 @@ Un agente dimentica tutto tra una sessione e l’altra. Quello che ha imparato d
 
 Quando qualcosa si rompe in CI e nessun controllo automatico può impedirlo, la correzione arriva con una regola in `CODING_STANDARDS.md` o in `CLAUDE.md`. Gli agenti leggono questi file prima di scrivere test o codice di animazione.
 
-L’esempio più chiaro è WebKit. La maggior parte delle CI rosse erano errori su Safari e iPhone che nessuno aveva visto in locale, perché WebKit non gira in modo nativo sul mio Mac. Ora `npm run e2e:webkit` lancia gli stessi test nell’immagine Linux di Playwright usata in CI, dentro un container, e fa parte del `verify` locale. Un’altra regola è nata da un portatile senza ventola che andava in stop a metà dei test: i run lunghi si lanciano con `caffeinate`.
+L’esempio più chiaro è WebKit. La maggior parte delle CI rosse erano errori su Safari e iPhone che nessuno aveva visto in locale, perché WebKit non gira in modo nativo sul mio Mac. Ora `npm run e2e:webkit` lancia gli stessi test nell’immagine Docker Linux di Playwright, alla stessa versione di Playwright della CI, e fa parte del `verify` locale. Un’altra regola è nata da un portatile senza ventola che andava in stop a metà dei test: i run lunghi si lanciano con `caffeinate`.
 
 Ogni regola è piccola. Insieme fanno sì che lo stesso errore arrivi di rado in CI una seconda volta.
 
@@ -40,3 +41,5 @@ Ogni regola è piccola. Insieme fanno sì che lo stesso errore arrivi di rado in
 Alcune decisioni restano mie. `devel` raccoglie il lavoro, e solo io dico quando va online: una grande pull request da `devel` a `master`, mergiata dopo un sì esplicito. La direzione del design, i testi che parlano per me e tutto ciò che tocca la privacy restano a me.
 
 Gli agenti sono veloci nelle parti che hanno una risposta giusta chiara. È il repository il motivo per cui posso lasciarli lavorare da soli.
+
+Le skill che ho scritto per queste faccende ora sono un plugin pubblico per Claude Code: [busywork](/it/blog/busywork-agent-skills) racconta cosa fa ciascuna.

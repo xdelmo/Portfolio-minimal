@@ -18,14 +18,15 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 
 ## Positioning
 
-"I build Angular interfaces that stay fast when the data gets big": Angular and Signals in an enterprise context (IPS S.p.A., ApexFlow's server-side tables), backed by the site itself as proof of craft: the living pixel field, the voxel moai, the hidden game, Lighthouse performance ≥ 0.95 and WCAG 2.2 AA in both languages and themes.
+"I build Angular interfaces that stay fast when the data gets big": Angular and Signals in an enterprise context (IPS S.p.A., ApexFlow's server-side tables), backed by the site itself as proof of craft: the living pixel field, the voxel moai, the hidden game, Lighthouse performance ≥ 0.90 and WCAG 2.2 AA in both languages and themes.
 
 ## Operating Context
 
 - Bilingual (English source, Italian translation), language from the browser plus a manual switch; light and dark theme from the OS plus a toggle.
 - Visitors read on desktop and phone; an AI agent reads `llms.txt`, the Markdown copy of every page and the blog's Atom feed.
 - Home (hero, about, selected work, side quests, experience, stack, contact), one page per case study, a blog, privacy page.
-- Case study structure: problem → architecture → technical choices → result → demo and repository links.
+- Case study structure: problem → architecture → technical choices → result → demo and repository links. The context can be three labelled points (the problem, what I built, the hard choice) in plain words for a reader outside the field, as ApexFlow's is (issue #827).
+- The hero lede says role, company and "since 2022" right under the headline, each once (issue #829); no eyebrow above it.
 
 ## Capabilities and Constraints
 
@@ -45,7 +46,7 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 
 - Case studies: ApexFlow (lead, the first and widest card on the home), PokèVerba, Wedding 3D Invite; side quests Telegram bots, the Risacca mod and 3D-printed CAD objects. Images in `public/images/work/`.
 - Experience, education and certifications as on LinkedIn (aligned 2026-10-06), in the content files.
-- Blog posts in `src/app/content/blog/` are drafts written from LinkedIn posts, not yet reviewed by Emanuele.
+- Blog posts in `src/app/content/blog/` started as drafts written from LinkedIn posts; every technical claim has been checked against the code it describes and the official docs (issues #760, #821). Sentences that cannot be verified (a one-off measurement, an opinion) are left for Emanuele to confirm.
 - Absent, never to be fabricated: CV (not published, never mentioned), metrics, testimonials, clients, press.
 
 ## Product Principles

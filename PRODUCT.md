@@ -26,7 +26,7 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 - Visitors read on desktop and phone; an AI agent reads `llms.txt`, the Markdown copy of every page and the blog's Atom feed.
 - Home (hero, about, selected work, side quests, experience, stack, contact), one page per case study, a blog, privacy page.
 - Case study structure: problem → architecture → technical choices → result → demo and repository links. The context can be three labelled points (the problem, what I built, the hard choice) in plain words for a reader outside the field, as ApexFlow's is (issue #827).
-- The hero opens with one line of role, stack and experience (`hero.role`, issue #826), so the level reads before the headline.
+- The hero lede says role, company and "since 2022" right under the headline, each once (issue #829); no eyebrow above it.
 
 ## Capabilities and Constraints
 

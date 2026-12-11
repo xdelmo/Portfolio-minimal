@@ -19,10 +19,9 @@ export const CONTENT_EN: SiteContent = {
       'I build Angular interfaces that stay fast when the data gets big. Frontend Engineer at IPS S.p.A. in Aprilia, Italy.',
   },
   hero: {
-    role: 'Frontend Engineer\u00a0· Angular and Signals\u00a0· building web frontends since 2022',
     headline: 'Engineer by method, curious by nature',
     voice: 'curious by nature',
-    lede: "I’m Emanuele, Frontend Engineer at IPS S.p.A. I\u00a0build Angular interfaces that stay fast when the data gets big, and I\u00a0leave an easter egg for whoever looks closely.",
+    lede: "I’m Emanuele, Frontend Engineer at IPS S.p.A., building web frontends since\u00a02022. My Angular interfaces stay fast when the data gets big, and I\u00a0leave an easter egg for whoever looks closely.",
     peek: 'closely',
   },
   aboutStatement: 'A table with thousands of rows should feel like one with ten.',

@@ -20,10 +20,9 @@ export const CONTENT_IT: SiteContent = {
       'Sviluppo interfacce Angular che restano veloci anche con molti dati. Frontend Engineer in IPS S.p.A. ad Aprilia.',
   },
   hero: {
-    role: 'Frontend Engineer\u00a0· Angular e Signals\u00a0· sviluppo frontend web dal 2022',
     headline: 'Ingegnere per metodo, curioso per natura',
     voice: 'curioso per natura',
-    lede: 'Sono Emanuele, Frontend Engineer in IPS S.p.A. Costruisco interfacce Angular che restano veloci quando i dati diventano tanti, e lascio un easter egg a chi guarda bene.',
+    lede: 'Sono Emanuele, Frontend Engineer in IPS S.p.A., sviluppo frontend web dal\u00a02022. Le mie interfacce Angular restano veloci quando i dati diventano tanti, e lascio un easter egg a chi guarda bene.',
     peek: 'bene',
   },
   aboutStatement: 'Una tabella con migliaia di righe deve sembrare una con dieci.',

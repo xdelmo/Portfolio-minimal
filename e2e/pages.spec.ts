@@ -17,38 +17,40 @@ const PAGES = [
 ];
 
 for (const path of PAGES) {
-  test(`${path} loads without errors, meets WCAG 2.2 AA in light and dark themes, and scrolls to the footer`, async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto(path);
-    await expect(page.locator('h1')).toHaveCount(1);
-    const light = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-    expect(light.violations).toEqual([]);
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.evaluate(async () => {
-      await Promise.all(
-        document
-          .getAnimations()
-          .filter((a) => a instanceof CSSTransition)
-          .map((a) => a.finished.catch(() => undefined)),
-      );
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
+  test(
+    `${path} loads without errors, meets WCAG 2.2 AA in light and dark themes, and scrolls to the footer`,
+    { tag: path === '/it/work/wedding-3d-invite' ? '@quarantine' : [] },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.goto(path);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const light = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(light.violations).toEqual([]);
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.evaluate(async () => {
+        await Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a instanceof CSSTransition)
+            .map((a) => a.finished.catch(() => undefined)),
+        );
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
         });
       });
-    });
-    const dark = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-    expect(dark.violations).toEqual([]);
-    await page.locator('footer').scrollIntoViewIfNeeded();
-    await expect(page.locator('footer')).toBeInViewport();
-    expect(errors).toEqual([]);
-  });
+      const dark = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(dark.violations).toEqual([]);
+      await page.locator('footer').scrollIntoViewIfNeeded();
+      await expect(page.locator('footer')).toBeInViewport();
+      expect(errors).toEqual([]);
+    },
+  );
 }
 
 test('pages declare the right language', async ({ page }) => {

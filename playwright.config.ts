@@ -10,12 +10,15 @@ const webkitAvailable =
 const CHROMIUM_ONLY = [/\/(links|repos|manifest|privacy|fixtures)\.spec\.ts$/];
 const MOBILE_ONLY = [/\/touch\.spec\.ts$/];
 const DESKTOP_ONLY = [/\/idle\.spec\.ts$/];
+const QUARANTINE = process.env['QUARANTINE'] === '1';
 
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   workers: 2,
   forbidOnly: !!process.env['CI'],
+  grep: QUARANTINE ? /@quarantine/ : undefined,
+  grepInvert: QUARANTINE ? undefined : /@quarantine/,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['json', { outputFile: 'e2e-results.json' }]] : 'list',
   use: { baseURL: 'http://localhost:4300', trace: 'retain-on-failure' },

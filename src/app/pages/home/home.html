@@ -1,6 +1,7 @@
     <div class="motion" [appMotion]="effects">
     <section class="hero" aria-labelledby="hero-title">
       <div class="copy" #copy>
+      <p class="role">{{ content.hero.role }}</p>
       <h1 id="hero-title"><span class="method">{{ head[0] }}</span>&ngsp;<span class="voice">{{ head[1] }}</span></h1>
       <p class="lede">{{ lede[0] }}<app-moai-peek [word]="lede[1]" />{{ lede[2] }}</p>
       <!-- one way in from the first screen, a line of text rather than buttons (issue #339 took those out, #532) -->

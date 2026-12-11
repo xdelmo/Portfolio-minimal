@@ -18,14 +18,15 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 
 ## Positioning
 
-"I build Angular interfaces that stay fast when the data gets big": Angular and Signals in an enterprise context (IPS S.p.A., ApexFlow's server-side tables), backed by the site itself as proof of craft: the living pixel field, the voxel moai, the hidden game, Lighthouse performance ≥ 0.95 and WCAG 2.2 AA in both languages and themes.
+"I build Angular interfaces that stay fast when the data gets big": Angular and Signals in an enterprise context (IPS S.p.A., ApexFlow's server-side tables), backed by the site itself as proof of craft: the living pixel field, the voxel moai, the hidden game, Lighthouse performance ≥ 0.90 and WCAG 2.2 AA in both languages and themes.
 
 ## Operating Context
 
 - Bilingual (English source, Italian translation), language from the browser plus a manual switch; light and dark theme from the OS plus a toggle.
 - Visitors read on desktop and phone; an AI agent reads `llms.txt`, the Markdown copy of every page and the blog's Atom feed.
 - Home (hero, about, selected work, side quests, experience, stack, contact), one page per case study, a blog, privacy page.
-- Case study structure: problem → architecture → technical choices → result → demo and repository links.
+- Case study structure: problem → architecture → technical choices → result → demo and repository links. The context can be three labelled points (the problem, what I built, the hard choice) in plain words for a reader outside the field, as ApexFlow's is (issue #827).
+- The hero opens with one line of role, stack and experience (`hero.role`, issue #826), so the level reads before the headline.
 
 ## Capabilities and Constraints
 

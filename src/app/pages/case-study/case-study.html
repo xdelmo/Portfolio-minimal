@@ -45,7 +45,16 @@
 
         <section id="context" aria-labelledby="context-title">
           <h2 id="context-title" i18n="@@case.context">Context</h2>
-          <p>{{ p.caseStudy.context }}</p>
+          @if (typeof p.caseStudy.context === 'string') {
+            <p>{{ p.caseStudy.context }}</p>
+          } @else {
+            <dl class="points">
+              @for (point of p.caseStudy.context; track point.label) {
+                <dt>{{ point.label }}</dt>
+                <dd>{{ point.text }}</dd>
+              }
+            </dl>
+          }
         </section>
 
         <section id="architecture" aria-labelledby="architecture-title">

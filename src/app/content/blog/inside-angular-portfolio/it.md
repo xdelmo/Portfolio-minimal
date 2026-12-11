@@ -2,6 +2,7 @@
 title: Come ho architettato questo portfolio in Angular 22
 description: Prerendering statico zoneless su Netlify, script dopo il primo frame, chunk lazy per GSAP e Three.js e Lighthouse CI che tiene la performance mobile a 95+.
 date: 2026-11-12
+updated: 2026-12-11
 ---
 Per un portfolio personale quasi tutti scelgono Astro o HTML statico; Angular viene dato per scontato come troppo pesante fuori dalle dashboard enterprise.
 
@@ -88,6 +89,6 @@ Mantenere elevati standard prestazionali e di accessibilità richiede verifiche 
 - `npx ng test --no-watch`: suite di unit test con Vitest per i servizi core e le logiche di stato.
 - `npm run lhci`: tre esecuzioni di Lighthouse CI su profili mobile per garantire un punteggio prestazionale minimo di 0.95.
 - `npm run e2e`: test end-to-end con Playwright che includono verifiche automatiche axe per la conformità WCAG 2.2 AA sia in tema chiaro che in tema scuro.
-- `npm run e2e:webkit`: esecuzione dei test per motori WebKit all’interno di un container Linux isolato.
+- `npm run e2e:webkit`: i test WebKit e iPhone, che in CI girano in modo nativo, in locale girano nell’immagine Docker Linux di Playwright, perché sulle mie macchine WebKit nativo non è affidabile.
 
 Il prerendering statico e la reattività zoneless di Angular 22 reggono bene anche su un sito di contenuti, a patto di tenere la motion fuori dal bundle iniziale e far rispettare in CI le soglie di performance e accessibilità.

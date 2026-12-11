@@ -2,10 +2,11 @@
 title: Signals in a real app: the ApexFlow auth module
 description: How the authentication state of my thesis project moved to Angular Signals, what that removed from the code, and where RxJS still belongs.
 date: 2026-01-28
+updated: 2026-12-11
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7422344320042594307/
 project: apexflow
 ---
-When I designed the architecture for ApexFlow, building it around Angular 19 and Signals was a calculated technical bet. Signals were stable and still new to most codebases, and most tutorials still defaulted to `BehaviorSubject` for everything, and I was setting out to build an enterprise CRM dashboard with varied data flows and role-based permissions. Looking back, it was the soundest architectural choice in the entire project.
+When I designed the architecture for ApexFlow, building it around Angular 19 and Signals was a calculated technical bet. Signals were stable but still new to most codebases, the tutorials I was reading still reached for `BehaviorSubject` for everything, and I was setting out to build an enterprise CRM dashboard with varied data flows and role-based permissions. Looking back, it was the soundest architectural choice in the entire project.
 
 The clearest test was the authentication module, which every route guard, navigation bar and view depends on.
 
@@ -36,7 +37,7 @@ export class AuthService {
 }
 ```
 
-From there, consuming state becomes a direct synchronous read. In templates, `auth.currentUser()?.name` registers a dependency for that component’s view, so only components that read the signal are refreshed. In route guards, authorization checks become a synchronous read, with no observable to await or unsubscribe from:
+From there, consuming state becomes a direct synchronous read. In templates, `auth.currentUser()?.name` is a plain read: the view shows the new value at the next change detection, with no `async` pipe and no subscription. In route guards, authorization checks become a synchronous read, with no observable to await or unsubscribe from:
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -50,7 +51,7 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Logging in and out update the two signals with `.set()` (after the HTTP call and the storage writes). Only the components that read those signals update, without manual notification dispatches.
+Logging in and out update the two signals with `.set()` (after the HTTP call and the storage writes). Every view that reads them shows the new values at the next change detection, without manual notification dispatches.
 
 ## What disappears from the codebase
 

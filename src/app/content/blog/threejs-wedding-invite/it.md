@@ -1,12 +1,13 @@
 ---
 title: Una busta di nozze 3D che smette di usare la GPU
-description: Una busta di pizzo procedurale in Three.js che renderizza su richiesta, libera WebGL all’apertura e genera HTML, PWA e test WCAG AA da un solo file TypeScript.
+description: Una busta di pizzo procedurale in Three.js che renderizza su richiesta, libera il renderer della busta all’apertura e genera HTML, PWA e test WCAG AA da un solo file TypeScript.
 date: 2026-11-26
+updated: 2026-12-11
 project: wedding-3d-invite
 ---
 Due amici volevano portare il loro invito di nozze di carta (raso avorio, pizzo, perle e sigillo di ceralacca bordeaux) sul telefono che gli ospiti hanno già in mano. Quando un link si apre da WhatsApp sotto rete mobile non c’è pazienza per modelli pesanti, e un loop a 60 fps acceso dietro undici slide di contenuto scalderebbe il telefono per niente.
 
-Per tenerlo leggero ho generato tutta la geometria da codice senza file 3D esterni e ho liberato tutte le risorse GPU appena la busta finisce di aprirsi.
+Per tenerlo leggero ho generato tutta la geometria da codice senza file 3D esterni e ho liberato le risorse GPU della busta appena finisce di aprirsi.
 
 ## Pizzo e ceralacca procedurali, zero file 3D
 
@@ -20,7 +21,7 @@ Le perle lungo gli smerli e sul raso usano una sola `THREE.InstancedMesh` per le
 
 La maggior parte degli esempi Three.js avvia un `requestAnimationFrame` al mount e non lo ferma mai. Qui, finché la busta resta chiusa, non gira nessun loop. `initRenderer()` disegna un solo fotogramma; il canvas ridisegna solo al resize, all’arrivo del font del sigillo o quando termina lo snapshot differito della cornice interna.
 
-`EnvelopeCanvas` carica `EnvelopeScene` con un `import()` dinamico. Chi torna sull’invito, o lo apre con `?opened=true`, non scarica nemmeno il chunk di Three.js. Se la rete cade durante il download del chunk, l’overlay si chiude da solo e mostra subito l’invito invece di bloccarsi sul caricamento.
+`EnvelopeCanvas` carica `EnvelopeScene` con un `import()` dinamico. Chi riapre l’invito nella stessa scheda, o lo apre con `?opened=true`, non scarica la scena della busta; Three.js arriva comunque in un chunk lazy con la cornice di pizzo dietro la copertina. Se la rete cade durante il download del chunk, l’overlay si chiude da solo e mostra subito l’invito invece di bloccarsi sul caricamento.
 
 Il tocco avvia `open()`: una sequenza di 1.800 ms ribalta prima il lembo superiore (che porta con sé il sigillo), poi l’inferiore e infine i due laterali. Quando `progress` arriva a `1`, il loop si ferma, il canvas si smonta e libera ogni risorsa GPU:
 
@@ -45,13 +46,13 @@ La pulizia azzera anche i flag WebGL `UNPACK_FLIP_Y_WEBGL` e `UNPACK_PREMULTIPLY
 Altri due accorgimenti tengono ferma la GPU:
 
 - Con `prefers-reduced-motion: reduce`, il tocco salta i 1.800 ms di animazione e apre subito l’invito.
-- Anche la cornice in pizzo 3D dietro la copertina (`LaceFrameScene`) è statica: nessun loop, renderizza solo alla creazione e al resize. Per l’interno della busta, `LaceFrameScene.snapshot()` disegna un fotogramma su un canvas 2D e chiama subito `forceContextLoss()`, così non resta aperto un secondo contesto WebGL.
+- Anche la cornice in pizzo 3D dietro la copertina (`LaceFrameScene`) è statica: nessun loop, renderizza solo alla creazione e al resize. Per l’interno della busta, `LaceFrameScene.snapshot()` disegna un fotogramma su un canvas 2D e chiama subito `forceContextLoss()`, così il suo contesto WebGL temporaneo non resta aperto accanto a quelli della busta e della copertina.
 
 ## Una configurazione tipizzata per HTML, PWA e audio offline
 
 L’invito vero dei miei amici resta privato; la demo pubblica usa nomi di esempio. Entrambi escono dallo stesso repository impostando `VITE_COUPLE`, che punta l’alias `@couple` a `couples/<slug>/config.ts`.
 
-In `vite.config.ts`, `runnerImport` legge direttamente quel file TypeScript e lo passa al plugin `couplePlugin`. Da lì la build genera `<title>`, tag Open Graph, JSON-LD `Event`, variabili CSS su `:root`, loader SVG inline, `manifest.json` e service worker:
+In `vite.config.ts`, `runnerImport` legge direttamente quel file TypeScript e lo passa al plugin `couplePlugin`. Da lì la build genera `<title>`, tag Open Graph, JSON-LD `Event`, variabili CSS su `:root`, `manifest.json` e service worker:
 
 ```ts
 const hash = createHash('sha1')
@@ -74,7 +75,7 @@ Sull’audio offline è saltato fuori un comportamento particolare di Safari iOS
 
 ## Una sola palette, con il contrasto WCAG AA testato in Vitest
 
-Avorio, crema, bordeaux e seppia stanno definiti una volta sola in `src/config/theme.ts`. `createColors(overrides)` ricava da ogni esadecimale tre formati: la stringa HEX per meta tag e manifest, il numero (`0x581829`) per Three.js e i canali RGB separati da spazio (`88 24 41`) per le opacità di Tailwind.
+Avorio, crema, bordeaux e seppia stanno definiti una volta sola in `src/config/theme.ts`. `createColors(overrides)` ricava da ogni esadecimale tre formati: la stringa HEX per meta tag e manifest, il numero (`0x581829`) per Three.js e una stringa `rgb()` che `cssVariables()` scrive come canali separati da spazio (`88 24 41`) per le opacità di Tailwind.
 
 Poiché ogni coppia può personalizzare i colori nella propria configurazione, `src/config/theme.test.ts` carica tutti i `couples/*/config.ts` con `import.meta.glob` e verifica tutte le otto coppie testo/sfondo rispetto al contrasto WCAG AA (`4.5:1`):
 
@@ -107,7 +108,7 @@ Un invito per un fine settimana non giustifica un backend da mantenere. `submitR
 
 Due cose che farei diversamente:
 
-- **Spostare il calcolo delle texture su un Web Worker.** Disegnare le quattro mappe di altezza del pizzo e ricavarne le normali gira sul main thread mentre il loader SVG copre lo schermo, costando qualche centinaio di millisecondi sui telefoni più vecchi. Spostare `bakeSurface()` su un Web Worker con `OffscreenCanvas`, dove supportato, lascerebbe libero il thread UI all’avvio.
+- **Spostare il calcolo delle texture su un Web Worker.** Disegnare le quattro mappe di altezza del pizzo e ricavarne le normali gira sul main thread mentre il loader SVG copre lo schermo. Spostare `bakeSurface()` su un Web Worker con `OffscreenCanvas`, dove supportato, lascerebbe libero il thread UI all’avvio.
 - **Sostituire Apps Script su eventi con molto traffico.** Costo zero e nessuna manutenzione vanno benissimo per un matrimonio, ma gli avvii a freddo possono far aspettare qualche secondo al primo RSVP. Con centinaia di risposte simultanee, una piccola funzione serverless su un database risponderebbe con tempi più stabili.
 
 La demo pubblica con nomi di esempio è online su [wedding-3d-invite-demo-five.vercel.app](https://wedding-3d-invite-demo-five.vercel.app/).

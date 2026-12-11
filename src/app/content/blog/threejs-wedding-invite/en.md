@@ -1,12 +1,13 @@
 ---
 title: A 3D wedding envelope that stops using the GPU
-description: A procedural lace envelope in Three.js that renders on demand, frees WebGL once open, and drives HTML, PWA and WCAG AA tests from one TypeScript config.
+description: A procedural lace envelope in Three.js that renders on demand, releases the envelope’s renderer once open, and drives HTML, PWA and WCAG AA tests from one TypeScript config.
 date: 2026-11-26
+updated: 2026-12-11
 project: wedding-3d-invite
 ---
 Two friends wanted their paper wedding invitation—ivory satin, lace, pearls, a burgundy wax seal—rebuilt for the phone their guests already hold. Opening a link in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps render loop running behind eleven content slides would warm up the phone for nothing.
 
-To keep it light, I generated the geometry in code with no 3D asset files and freed every GPU resource as soon as the envelope finishes opening.
+To keep it light, I generated the geometry in code with no 3D asset files and released the envelope’s GPU resources as soon as it finishes opening.
 
 ## Procedural lace and wax, zero 3D assets
 
@@ -20,7 +21,7 @@ Pearls are placed along the scallops and scattered over the satin with one `THRE
 
 Most Three.js demos start a `requestAnimationFrame` loop on mount and leave it running forever. While the envelope sits closed, this scene runs no loop at all. `initRenderer()` draws one frame; the canvas only re-renders on resize, when the script font loads, or when a deferred 2D snapshot of the inner lace frame arrives.
 
-`EnvelopeCanvas` loads `EnvelopeScene` with a dynamic `import()`. Guests returning to the invitation—or opening `?opened=true`—never download the Three.js chunk. If the chunk fails on a poor connection, the overlay dismisses itself and shows the invitation directly instead of stalling on a spinner.
+`EnvelopeCanvas` loads `EnvelopeScene` with a dynamic `import()`. A guest who reopens the invitation in the same tab, or opens it with `?opened=true`, never downloads the envelope scene; Three.js itself still arrives in a lazy chunk with the lace frame behind the hero. If the chunk fails on a poor connection, the overlay dismisses itself and shows the invitation directly instead of stalling on a spinner.
 
 A tap starts `open()`: a 1,800 ms sequence folds the top flap (carrying the wax seal), then the bottom, then the two sides. Once `progress` hits `1`, the loop stops, the canvas unmounts and every GPU resource is freed:
 
@@ -45,13 +46,13 @@ Disposal also resets WebGL’s `UNPACK_FLIP_Y_WEBGL` and `UNPACK_PREMULTIPLY_ALP
 Two more details keep the GPU quiet:
 
 - With `prefers-reduced-motion: reduce`, a tap skips the 1,800 ms sequence and opens the invitation at once.
-- The 3D lace frame behind the hero (`LaceFrameScene`) is static too—no animation loop, rendered only on creation and resize. For the inside of the envelope, `LaceFrameScene.snapshot()` paints one frame to a 2D canvas and immediately calls `forceContextLoss()` so no second WebGL context stays alive.
+- The 3D lace frame behind the hero (`LaceFrameScene`) is static too—no animation loop, rendered only on creation and resize. For the inside of the envelope, `LaceFrameScene.snapshot()` paints one frame to a 2D canvas and immediately calls `forceContextLoss()`, so its temporary WebGL context does not stay alive next to the envelope’s and the hero’s.
 
 ## One typed config for HTML, PWA and offline audio
 
 My friends’ real invitation stays private; the public demo runs on sample names. Both build from the same repository by setting `VITE_COUPLE`, which aliases `@couple` to `couples/<slug>/config.ts`.
 
-Inside `vite.config.ts`, `runnerImport` reads that TypeScript config directly and hands it to a custom Vite plugin (`couplePlugin`). From that one file, the build generates `<title>`, Open Graph tags, `Event` JSON-LD, `:root` CSS custom properties, the inline SVG loader, `manifest.json` and the service worker:
+Inside `vite.config.ts`, `runnerImport` reads that TypeScript config directly and hands it to a custom Vite plugin (`couplePlugin`). From that one file, the build generates `<title>`, Open Graph tags, `Event` JSON-LD, `:root` CSS custom properties, `manifest.json` and the service worker:
 
 ```ts
 const hash = createHash('sha1')
@@ -74,7 +75,7 @@ Offline audio hit one iOS Safari quirk: Safari requests `.m4a` and `.mp3` files 
 
 ## One palette, tested for WCAG AA in Vitest
 
-Ivory, cream, burgundy and muted sepia are defined once in `src/config/theme.ts`. `createColors(overrides)` turns each hex value into three formats: the hex string for meta tags and manifests, the numeric colour (`0x581829`) for Three.js, and space-separated RGB channels (`88 24 41`) for Tailwind’s opacity utilities.
+Ivory, cream, burgundy and muted sepia are defined once in `src/config/theme.ts`. `createColors(overrides)` turns each hex value into three formats: the hex string for meta tags and manifests, the numeric colour (`0x581829`) for Three.js, and an `rgb()` string that `cssVariables()` writes as space-separated channels (`88 24 41`) for Tailwind’s opacity utilities.
 
 Because any couple can override colours in its config, `src/config/theme.test.ts` loads every `couples/*/config.ts` with `import.meta.glob` and checks all eight text/background pairs against WCAG AA (`4.5:1`):
 
@@ -107,7 +108,7 @@ An invitation for one weekend does not justify paying for a backend. `submitRSVP
 
 Two things I would change if I built it again:
 
-- **Offload texture baking to a worker.** Drawing the four lace height maps and computing their normals runs on the main thread while the inline SVG loader covers the screen, costing a few hundred milliseconds on older phones. Moving `bakeSurface()` to a Web Worker with `OffscreenCanvas` where supported would keep the UI thread idle during startup.
+- **Offload texture baking to a worker.** Drawing the four lace height maps and computing their normals runs on the main thread while the inline SVG loader covers the screen. Moving `bakeSurface()` to a Web Worker with `OffscreenCanvas` where supported would keep the UI thread idle during startup.
 - **Swap Apps Script for a small function on high-volume events.** Zero hosting cost fits a wedding, though cold starts can pause the first RSVP for a couple of seconds. For an event with hundreds of concurrent replies, a lightweight endpoint over a database would respond more predictably.
 
 You can open the public demo with sample names at [wedding-3d-invite-demo-five.vercel.app](https://wedding-3d-invite-demo-five.vercel.app/).

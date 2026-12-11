@@ -45,7 +45,7 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 
 - Case studies: ApexFlow (lead, the first and widest card on the home), PokèVerba, Wedding 3D Invite; side quests Telegram bots, the Risacca mod and 3D-printed CAD objects. Images in `public/images/work/`.
 - Experience, education and certifications as on LinkedIn (aligned 2026-10-06), in the content files.
-- Blog posts in `src/app/content/blog/` are drafts written from LinkedIn posts, not yet reviewed by Emanuele.
+- Blog posts in `src/app/content/blog/` started as drafts written from LinkedIn posts; every technical claim has been checked against the code it describes and the official docs (issues #760, #821). Sentences that cannot be verified (a one-off measurement, an opinion) are left for Emanuele to confirm.
 - Absent, never to be fabricated: CV (not published, never mentioned), metrics, testimonials, clients, press.
 
 ## Product Principles

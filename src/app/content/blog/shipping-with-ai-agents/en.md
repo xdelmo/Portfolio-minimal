@@ -41,3 +41,5 @@ Each rule is small. Together they mean the same mistake rarely reaches CI twice.
 Some decisions are mine. `devel` collects the work, and only I say when it goes live: one large pull request from `devel` to `master`, merged after an explicit yes. Design direction, copy that speaks for me and anything touching privacy stay with me too.
 
 The agents are fast at the parts with a clear right answer. The repository is the reason I can let them work on their own.
+
+The skills I wrote for these chores are now a public Claude Code plugin: [busywork](/en/blog/busywork-agent-skills) explains what each one does.

@@ -41,3 +41,5 @@ Ogni regola è piccola. Insieme fanno sì che lo stesso errore arrivi di rado in
 Alcune decisioni restano mie. `devel` raccoglie il lavoro, e solo io dico quando va online: una grande pull request da `devel` a `master`, mergiata dopo un sì esplicito. La direzione del design, i testi che parlano per me e tutto ciò che tocca la privacy restano a me.
 
 Gli agenti sono veloci nelle parti che hanno una risposta giusta chiara. È il repository il motivo per cui posso lasciarli lavorare da soli.
+
+Le skill che ho scritto per queste faccende ora sono un plugin pubblico per Claude Code: [busywork](/it/blog/busywork-agent-skills) racconta cosa fa ciascuna.

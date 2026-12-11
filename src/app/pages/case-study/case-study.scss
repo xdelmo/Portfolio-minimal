@@ -75,6 +75,19 @@
     section > p {
       max-width: var(--measure);
     }
+    .points {
+      display: grid;
+      gap: var(--space-1);
+      max-width: var(--measure);
+      margin: 0;
+      dt {
+        margin-top: var(--space-1);
+        font-weight: 600;
+      }
+      dd {
+        margin: 0;
+      }
+    }
     .bullets {
       display: grid;
       gap: var(--space-2);

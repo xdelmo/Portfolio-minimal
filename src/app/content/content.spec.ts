@@ -46,7 +46,9 @@ describe('content', () => {
       });
       expect(it.caseStudy.outcome).not.toBe(en.caseStudy.outcome);
       const texts = [
-        it.caseStudy.context,
+        ...(typeof it.caseStudy.context === 'string'
+          ? [it.caseStudy.context]
+          : it.caseStudy.context.flatMap((c) => [c.label, c.text])),
         it.caseStudy.outcome,
         ...it.caseStudy.architecture,
         ...it.caseStudy.decisions.flatMap((d) => [d.title, d.body]),
@@ -74,14 +76,20 @@ describe('content', () => {
         expect(studied.has(a.title) || studied.has(a.sprite) || tools.has(a.title)).toBe(false);
       }
     }
-    expect(CONTENT_IT.game.achievements.map((a) => a.sprite)).toEqual(CONTENT_EN.game.achievements.map((a) => a.sprite));
+    expect(CONTENT_IT.game.achievements.map((a) => a.sprite)).toEqual(
+      CONTENT_EN.game.achievements.map((a) => a.sprite),
+    );
   });
 
   it('has the same number of experience, side quest, stack and glance entries', () => {
     expect(CONTENT_IT.experience.length).toBe(CONTENT_EN.experience.length);
-    expect(CONTENT_IT.experience.map((e) => [e.highlights.length, e.tags, e.caseStudy?.slug])).toEqual(CONTENT_EN.experience.map((e) => [e.highlights.length, e.tags, e.caseStudy?.slug]));
+    expect(
+      CONTENT_IT.experience.map((e) => [e.highlights.length, e.tags, e.caseStudy?.slug]),
+    ).toEqual(CONTENT_EN.experience.map((e) => [e.highlights.length, e.tags, e.caseStudy?.slug]));
     expect(CONTENT_IT.studies.length).toBe(CONTENT_EN.studies.length);
-    expect(CONTENT_IT.privacy.sections.map((x) => x.paragraphs.length)).toEqual(CONTENT_EN.privacy.sections.map((x) => x.paragraphs.length));
+    expect(CONTENT_IT.privacy.sections.map((x) => x.paragraphs.length)).toEqual(
+      CONTENT_EN.privacy.sections.map((x) => x.paragraphs.length),
+    );
     expect(CONTENT_IT.sideQuests.length).toBe(CONTENT_EN.sideQuests.length);
     expect(CONTENT_IT.stack.map((g) => g.items)).toEqual(CONTENT_EN.stack.map((g) => g.items));
     expect(CONTENT_IT.glance.length).toBe(CONTENT_EN.glance.length);

@@ -63,6 +63,11 @@
     display: block;
   }
 }
+.role {
+  color: var(--fg-muted);
+  font-weight: 600;
+  text-wrap: balance;
+}
 // body size on phones, where the 44px headline would otherwise have a subtitle half its size beside it
 // centred, it keeps a readable measure under the wide headline (issue #270)
 .lede {

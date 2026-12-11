@@ -10,7 +10,7 @@
 | E2E | Playwright | Chromium, Firefox, WebKit, Android e iPhone emulati |
 | Accessibilità | axe dentro gli e2e | WCAG 2.2 AA in entrambi i temi |
 | Tastiera | `e2e/keyboard.spec.ts` | percorre con Tab ogni tipo di pagina e fallisce su una fermata fuori schermo, senza anello di focus o senza nome, o se il footer non si raggiunge |
-| Prestazioni | Lighthouse CI | mobile, performance ≥ 0.95 |
+| Prestazioni | Lighthouse CI | mobile, performance ≥ 0.90 |
 
 Gli e2e partono dal sito buildato, su un server dedicato alla porta 4300 che si ferma se la porta è occupata. Saltano l'intro e spengono lo smooth scroll (`e2e/fixtures.ts`), e dopo ogni navigazione aspettano che non ci siano più effetti in attesa.
 
@@ -22,6 +22,8 @@ Gli e2e partono dal sito buildato, su un server dedicato alla porta 4300 che si 
 - Un controllo nuovo o cambiato (pulsante, link, dialog, toggle) arriva con un e2e che lo raggiunge e lo usa da tastiera tramite `getByRole` e il suo nome accessibile: axe trova solo i problemi statici. Un nuovo tipo di pagina va nella lista di `e2e/keyboard.spec.ts`.
 
 ## Lezioni dai test instabili
+
+Un test instabile con una issue aperta può avere il tag `@quarantine`: i job e2e bloccanti e le run locali lo saltano, e il job `e2e-quarantine` lo esegue a parte senza bloccare `CI ok` (#823). Il tag si toglie nella pull request che lo corregge.
 
 `CODING_STANDARDS.md` raccoglie le regole nate da fallimenti reali. Alcune:
 

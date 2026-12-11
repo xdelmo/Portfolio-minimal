@@ -541,7 +541,7 @@ test.describe('voice', () => {
   });
   const hopped = (page: Page) => expect.poll(() => page.evaluate(() => (window as unknown as { hopped: boolean }).hopped)).toBe(true);
 
-  test('says nothing until asked; a click makes it hop and say a word, hidden from screen readers, for 3 s', async ({ page }) => {
+  test('says nothing until asked; a click makes it hop and say a word, hidden from screen readers, for 3 s', { tag: '@quarantine' }, async ({ page }) => {
     await expect(line(page)).toHaveCount(0);
     const host = page.locator('app-moai-scene');
     await watchHop(page);

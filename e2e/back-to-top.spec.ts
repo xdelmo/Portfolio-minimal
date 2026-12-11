@@ -120,7 +120,7 @@ const animatesOut = async (page: Page): Promise<boolean> => {
   );
 };
 
-test('on phones the button rises in, and sinks out before it goes', async ({ page, isMobile }) => {
+test('on phones the button rises in, and sinks out before it goes', { tag: '@quarantine' }, async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phones');
   await page.goto('/en/');
   expect(await animatesIn(page)).toBe(true);

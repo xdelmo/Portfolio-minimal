@@ -2,6 +2,7 @@
 title: Perché Spring Boot se conoscevo già TypeScript?
 description: Un amico senior backend mi ha chiesto perché la mia tesi abbinasse Angular a Java invece che a NestJS. Ecco cosa ha guidato la scelta e quanto è costata.
 date: 2026-03-19
+updated: 2026-12-11
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7440413562331860992/
 project: apexflow
 ---
@@ -28,21 +29,23 @@ La seconda motivazione riguarda la **definizione esplicita dei confini architett
 
 Quando frontend e backend condividono lo stesso linguaggio e lo stesso archivio di tipi, il rischio di accoppiamento occulto è costante: entità di persistenza o dettagli di database rischiano di trapelare direttamente nei componenti grafici. Con due linguaggi distinti il contratto HTTP deve essere esplicito.
 
-Da un lato abbiamo i controller, i repository e le entità JPA in Spring (in forma semplificata):
+Da un lato abbiamo i controller, i service, i repository e le entità JPA in Spring (in forma semplificata):
 
 ```java
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
-  private final CustomerRepository customers;
+  private final CustomerService customerService;
 
-  public CustomerController(CustomerRepository customers) {
-    this.customers = customers;
+  public CustomerController(CustomerService customerService) {
+    this.customerService = customerService;
   }
 
   @GetMapping("/{id}")
-  public Customer getCustomer(@PathVariable String id) {
-    return customers.findById(id).orElseThrow();
+  public ResponseEntity<Customer> getCustomerById(@PathVariable String id) {
+    return customerService.getCustomerById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
   }
 }
 ```

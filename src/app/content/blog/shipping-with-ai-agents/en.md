@@ -2,6 +2,7 @@
 title: Shipping a portfolio with AI agents and a CI gate
 description: Most commits on this site are written by AI agents and merged without human review, kept safe by issues first, branch guards and a blocking CI gate.
 date: 2026-11-21
+updated: 2026-12-11
 ---
 Most commits on this site are written by AI coding agents. I describe a problem, an agent opens an issue, writes the change, and the pull request merges on its own when CI passes. I do not review every pull request.
 
@@ -31,7 +32,7 @@ An agent forgets everything between sessions. Whatever it learned has to end up 
 
 When something breaks in CI and no automatic guard can prevent it, the fix comes with a rule in `CODING_STANDARDS.md` or `CLAUDE.md`. Agents read these files before writing tests or motion code.
 
-The clearest example is WebKit. Most red CI runs used to be Safari and iPhone failures nobody had seen locally, because WebKit does not run natively on my Mac. Now `npm run e2e:webkit` runs the same tests in CI’s Linux Playwright image through a container, and it is part of the local `verify`. Another rule came from a fanless laptop sleeping halfway through the suite: wrap long runs in `caffeinate`.
+The clearest example is WebKit. Most red CI runs used to be Safari and iPhone failures nobody had seen locally, because WebKit does not run natively on my Mac. Now `npm run e2e:webkit` runs the same tests in Playwright’s Linux Docker image, at the same Playwright version as CI, and it is part of the local `verify`. Another rule came from a fanless laptop sleeping halfway through the suite: wrap long runs in `caffeinate`.
 
 Each rule is small. Together they mean the same mistake rarely reaches CI twice.
 

@@ -2,6 +2,7 @@
 title: Ten records is easy, ten thousand is engineering
 description: Server-side pagination, sorting and filters for PrimeNG tables, with one TablePaginationState class and the bridge between Signals and RxJS.
 date: 2026-03-02
+updated: 2026-12-11
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7434229982136168448/
 project: apexflow
 ---
@@ -44,7 +45,7 @@ PrimeNG emits user interaction events through a consolidated `TableLazyLoadEvent
 
 ## From state to network: the Signals-RxJS bridge
 
-The component converts the computed `params` into an observable stream, delegates asynchronous request handling to RxJS, and pipes the final response back into a signal for the template:
+The component converts the computed `params` into an observable stream, delegates asynchronous request handling to RxJS, and pipes the final response back into a signal for the template (simplified here too):
 
 ```ts
 export class CustomerListComponent {
@@ -68,7 +69,7 @@ export class CustomerListComponent {
 
 This architecture solves three critical concerns cleanly:
 1. **Zero race conditions:** `switchMap` automatically cancels any in-flight HTTP request if the user navigates to another page or updates a filter. A delayed response from page 2 can never overwrite page 3.
-2. **Clean subscription lifecycle:** `toSignal` handles subscription management automatically and tears it down when the component unmounts, removing manual `subscribe()` and `unsubscribe()` boilerplate.
+2. **Clean subscription lifecycle:** `toSignal` subscribes on its own and unsubscribes when its injector is destroyed: the component’s, or the application’s for a facade provided in root. The lists that use it need no manual `subscribe()` or `unsubscribe()`.
 3. **Backend decoupling:** The HTTP parameters represent the only contract between client and server. During initial development, the frontend worked against a mock JSON Server with custom middleware; switching to the Spring Boot API only meant changing the Angular environment configuration (`npm run start:springboot`), leaving the tables untouched.
 
 ## The result

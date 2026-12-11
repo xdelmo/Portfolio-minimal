@@ -2,6 +2,7 @@
 title: Why Spring Boot when I already knew TypeScript?
 description: A senior backend friend asked why my thesis paired Angular with Java instead of NestJS. Here is what drove the choice and what it cost.
 date: 2026-03-19
+updated: 2026-12-11
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7440413562331860992/
 project: apexflow
 ---
@@ -28,21 +29,23 @@ The second reason concerns **explicit architectural boundaries**.
 
 When frontend and backend share a language and type repository, the risk of accidental coupling is high: persistence concerns and internal database structures easily bleed into client-facing UI components. With two distinct languages, the HTTP boundary has to be explicit.
 
-On one side stand Spring Data JPA entities, repositories, and controllers (simplified):
+On one side stand Spring Data JPA entities and repositories, services, and controllers (simplified):
 
 ```java
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
-  private final CustomerRepository customers;
+  private final CustomerService customerService;
 
-  public CustomerController(CustomerRepository customers) {
-    this.customers = customers;
+  public CustomerController(CustomerService customerService) {
+    this.customerService = customerService;
   }
 
   @GetMapping("/{id}")
-  public Customer getCustomer(@PathVariable String id) {
-    return customers.findById(id).orElseThrow();
+  public ResponseEntity<Customer> getCustomerById(@PathVariable String id) {
+    return customerService.getCustomerById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
   }
 }
 ```

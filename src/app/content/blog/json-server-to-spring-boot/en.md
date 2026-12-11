@@ -2,6 +2,7 @@
 title: A Spring Boot API that speaks json-server
 description: How I built the ApexFlow backend in Spring Boot and Java 21 so the Angular dashboard could switch from a mock server to a real API without changing a line.
 date: 2026-11-22
+updated: 2026-12-11
 project: apexflow
 ---
 The ApexFlow dashboard was born against json-server: a `db.json` file and a fake REST API in one command. It let me build the tables, the filters and the forms before a real backend existed. The price is a contract: the frontend learns json-server’s (0.17) dialect: `_page`, `_limit`, `_sort`, `name_like`, the total in an `X-Total-Count` header.
@@ -26,7 +27,7 @@ public ResponseEntity<List<Customer>> getCustomers(@RequestParam Map<String, Str
 }
 ```
 
-The body is a plain array, as json-server returns it, and the total travels in the header the PrimeNG paginator already reads. The rules of the dialect live in one place:
+The body is a plain array, as json-server returns it, and the total travels in the header the dashboard’s services already read and hand to the PrimeNG paginator. The rules of the dialect live in one place:
 
 - `_page` is 1-based, as the frontend sends it, and becomes Spring’s 0-based page.
 - A key ending in `_like` becomes a case-insensitive `LIKE '%value%'` on that field.

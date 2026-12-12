@@ -208,7 +208,6 @@ export const SPRITES = {
       '................',
     ],
   },
-  // Telegram bots, in the work list: a little robot with its antenna lit
   robot: {
     palette: { ...INK, w: '--surface', a: '--accent', l: '--px-4' },
     rows: [

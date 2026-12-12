@@ -288,9 +288,10 @@ export const CONTENT_IT: SiteContent = {
   },
   sideQuests: [
     {
-      title: 'Bot Telegram',
-      summary: "Tre bot che uso ogni giorno, ognuno risponde solo a me: scadenze dell’auto, il mio raccoglitore di carte Pokémon e i fogli presenze.",
-      tags: ['TypeScript', 'Python', 'grammY', 'SQLite'],
+      title: 'busywork',
+      summary: 'Skill per Claude Code per le faccende che facevo a mano in ogni repository, come taggare una release o rimettere in pari un README rimasto indietro rispetto al codice. Ognuna segue le regole del repository e si ferma a chiedere quando non può saperlo.',
+      tags: ['Claude Code', 'Agent skills', 'Python'],
+      repo: 'https://github.com/xdelmo/busywork',
       sprite: 'robot',
     },
     {

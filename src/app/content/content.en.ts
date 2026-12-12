@@ -295,18 +295,18 @@ export const CONTENT_EN: SiteContent = {
   },
   sideQuests: [
     {
-      title: 'busywork',
-      summary: 'Claude Code skills for the chores I used to do by hand in every repo, like tagging a release or fixing a README that drifted from the code. Each one follows the repo’s own rules and stops to ask when it cannot know.',
-      tags: ['Claude Code', 'Agent skills', 'Python'],
-      repo: 'https://github.com/xdelmo/busywork',
-      sprite: 'robot',
-    },
-    {
       title: 'Risacca mod',
       summary: 'A mod for The Binding of Isaac: Repentance dedicated to the YouTuber Risacca, with sixteen new items, a transformation and his catchphrases on screen.',
       tags: ['Lua', 'Modding'],
       repo: 'https://github.com/xdelmo/risacca-mod',
       sprite: 'turkey',
+    },
+    {
+      title: 'busywork',
+      summary: 'Claude Code skills for the chores I used to do by hand in every repo, like tagging a release or fixing a README that drifted from the code. Each one follows the repo’s own rules and stops to ask when it cannot know.',
+      tags: ['Claude Code', 'Agent skills', 'Python'],
+      repo: 'https://github.com/xdelmo/busywork',
+      sprite: 'robot',
     },
     {
       title: 'Volkswagen Up storage tray',

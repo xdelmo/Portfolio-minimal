@@ -288,18 +288,18 @@ export const CONTENT_IT: SiteContent = {
   },
   sideQuests: [
     {
-      title: 'busywork',
-      summary: 'Skill per Claude Code per le faccende che facevo a mano in ogni repository, come taggare una release o rimettere in pari un README rimasto indietro rispetto al codice. Ognuna segue le regole del repository e si ferma a chiedere quando non può saperlo.',
-      tags: ['Claude Code', 'Agent skills', 'Python'],
-      repo: 'https://github.com/xdelmo/busywork',
-      sprite: 'robot',
-    },
-    {
       title: 'Mod di Risacca',
       summary: 'Una mod per The Binding of Isaac: Repentance dedicata allo youtuber Risacca, con sedici oggetti nuovi, una trasformazione e i suoi tormentoni a schermo.',
       tags: ['Lua', 'Modding'],
       repo: 'https://github.com/xdelmo/risacca-mod',
       sprite: 'turkey',
+    },
+    {
+      title: 'busywork',
+      summary: 'Skill per Claude Code per le faccende che facevo a mano in ogni repository, come taggare una release o rimettere in pari un README rimasto indietro rispetto al codice. Ognuna segue le regole del repository e si ferma a chiedere quando non può saperlo.',
+      tags: ['Claude Code', 'Agent skills', 'Python'],
+      repo: 'https://github.com/xdelmo/busywork',
+      sprite: 'robot',
     },
     {
       title: 'Vano portaoggetti per la Volkswagen Up',

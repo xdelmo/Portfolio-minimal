@@ -265,7 +265,7 @@ test('phone blog index and article keep height and fold budgets with covers visi
     scrollHeight: document.documentElement.scrollHeight,
   }));
   expect(indexMetrics.scrollWidth).toBeLessThanOrEqual(indexMetrics.innerWidth);
-  expect(indexMetrics.scrollHeight).toBeLessThanOrEqual(5611);
+  expect(indexMetrics.scrollHeight).toBeLessThanOrEqual(561.1 * POST_COUNT);
 
   await page.goto('/it/blog/signals-in-production');
   const articleMetrics = await page.evaluate(() => {

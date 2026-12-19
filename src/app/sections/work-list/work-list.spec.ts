@@ -18,29 +18,32 @@ describe('WorkList', () => {
     expect(links).toEqual(['/work/apexflow', '/work/pokeverba', '/work/wedding-3d-invite']);
   });
 
-  it('shows an image with alt text only for projects that have one', async () => {
+  it('shows an image with alt text and mobile picture source for each project', async () => {
     const el = await render();
     const imgs = [...el.querySelectorAll('img.shot')];
     expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(CONTENT_EN.projects.flatMap((p) => (p.image ? [p.image.alt] : [])));
+    expect(imgs.every((i) => i.getAttribute('fetchpriority') !== 'high')).toBe(true);
+    const sources = [...el.querySelectorAll('picture > source')];
+    expect(sources).toHaveLength(CONTENT_EN.projects.length);
+    for (const source of sources) {
+      expect(source.getAttribute('media')).toBe('(max-width: 767px)');
+    }
   });
 
-  it('lists the stack of each project', async () => {
-    const el = await render();
-    expect(el.querySelectorAll('li.project')[0].textContent).toContain('Spring Boot');
-  });
-
-  // issue #231: whose project it is, and the demo, already in the list
-  it('says whose project each one is and links its live demo when there is one', async () => {
+  it('shows result and role without repeating summary or stack on home cards', async () => {
     const el = await render();
     const items = [...el.querySelectorAll('li.project')];
     CONTENT_EN.projects.forEach((project, i) => {
+      expect(items[i].querySelector('.result')?.textContent).toBe(project.result);
       expect(items[i].querySelector('.role')?.textContent).toBe(project.role);
+      expect(items[i].querySelector('.stack')).toBeNull();
       const demo = items[i].querySelector<HTMLAnchorElement>('a[target="_blank"]:not([href*="github.com"])');
       expect(demo?.getAttribute('href') ?? undefined).toBe(project.demoUrl);
     });
+    expect(el.querySelectorAll('.button--primary')).toHaveLength(1);
+    expect(items[0].querySelector('.button--primary')).not.toBeNull();
   });
 
-  // issue #340: media container links to case study and holds magnetic arrow
   it('renders a media link to the case study with aria-hidden and tabindex -1', async () => {
     const el = await render();
     const mediaLinks = [...el.querySelectorAll('a.media')];

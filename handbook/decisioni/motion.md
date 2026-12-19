@@ -30,6 +30,7 @@ ScrollSmoother (`motion/smoother.ts`) è attivo solo su desktop con mouse e mai 
 - Gli effetti che muovono elementi già trasformati da GSAP passano dalle variabili CSS di `translate`.
 - `PixelDissolve` (`pixel-dissolve/`) disegna le cuciture tra le bande; `effects/dissolve.ts` fa lo scrub della sua `--p` (le cuciture si formano entrando e si sbriciolano salendo verso l'header), tranne quella dell'hero, che appartiene a `effects/hero.ts` insieme al fade di `.copy` e all'uscita del campo di pixel (evento `FIELD_EXIT` su `app-pixel-field`, issue #593).
 - `effects/thread.ts` muove il filo di pixel della home.
+- `effects/work-hover.ts` (issue #843): sostituisce l’inclinazione `rotationX` con una crescita legata allo scroll (`scale`, `gsap.set` + `.to()`, `ease: 'none'`, nessun pin): su telefono su tutte le schede sotto la piega (`0.92 → 1`), su desktop sul progetto principale (`0.9 → 1`) mantenendo il `pointerDrift` via `--px`/`--py`. Con movimento ridotto o senza JS ogni immagine parte a `scale: 1`.
 
 ## Test e2e
 

@@ -1,135 +1,178 @@
-    @use 'styles/breakpoints' as bp;
+@use 'styles/breakpoints' as bp;
 
-    .projects {
-      display: grid;
-      gap: var(--space-8);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .project {
-      display: grid;
-      gap: var(--space-3);
-      align-items: start;
-    }
-    .text {
-      display: grid;
-      gap: var(--space-2);
-    }
-    h3 a {
-      color: var(--fg);
-    }
-    .result {
-      font-weight: 600;
-    }
-    .role {
-      color: var(--fg-muted);
-    }
-    .stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-1) var(--space-3);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      color: var(--fg-muted);
-      font-size: var(--step--1);
-    }
-    // the case study first, the code after it, smaller
-    // the project's actions: stacked on phones, one row from md (issue #94)
-    .actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-2);
-      margin-top: var(--space-1);
-      @include bp.up(md) {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-      }
-    }
-    // the demo and the code at the button's height and size, so the row reads as one set of actions (issue #533)
-    .actions .repo-link {
-      min-height: 48px;
-      padding-inline: var(--space-3);
-      font-size: inherit;
-    }
-    .repos {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-1);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .media {
-      order: -1;
-      background: var(--surface);
-      color: inherit;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    @include bp.up(md) {
-      .media {
-        order: 0;
-      }
-    }
-    // keep in step with the 280px in the image's sizes
-    .project--tall .shot {
-      width: auto;
-      max-width: 280px;
-      height: calc(100% - 2 * var(--space-3));
-      object-fit: contain;
-    }
-    @media (hover: hover) {
-      .media:hover .media-arrow {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: var(--on-accent);
-      }
-    }
-    @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .project--tall .media:hover .shot {
-        scale: 1;
-      }
-    }
-    // desktop: the title steps aside on hover, like every other hover (issue #521)
-    @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .project h3 {
-        transition: translate 160ms steps(2);
-      }
-      .project:hover h3 {
-        translate: var(--space-1) 0;
-      }
-    }
-    .media:active .media-arrow {
-      transform: translate(2px, 2px);
-    }
-    @include bp.up(md) {
-      // the text sits level with the middle of its picture, so a short description leaves no hole below it
-      .project {
-        grid-template-columns: 1fr 1fr;
-        gap: var(--space-6);
-        align-items: center;
-      }
-    }
-    // the lead project (the first, ApexFlow) takes the whole row; the others pair up under it, each picture on top of
-    // its text (issue #231: the three looked like equals)
-    @include bp.up(lg) {
-      .projects {
-        grid-template-columns: 1fr 1fr;
-        column-gap: var(--space-6);
-      }
-      .project:first-child {
-        grid-column: 1 / -1;
-      }
-      .project:not(:first-child) {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-3);
-        align-items: start;
-      }
-      .project:not(:first-child) .media {
-        order: -1;
-      }
-    }
+.projects {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+h3 {
+  font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+  line-height: 1.05;
+}
+
+.project:first-child h3 {
+  font-size: clamp(2.35rem, 1.8rem + 2.8vw, 4.5rem);
+  line-height: 1.02;
+}
+
+h3 a {
+  color: var(--fg);
+}
+
+.result {
+  font-weight: 600;
+  font-size: var(--step-0);
+  max-width: var(--measure);
+}
+
+@include bp.up(md) {
+  .project:first-child .result {
+    font-size: var(--step-1);
+  }
+}
+
+.role {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  max-width: var(--measure);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.actions .repo-link {
+  min-height: 48px;
+  padding-inline: var(--space-3);
+  font-size: inherit;
+}
+
+.repos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media {
+  position: relative;
+  margin-inline: calc(-1 * var(--gutter));
+  width: calc(100% + 2 * var(--gutter));
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shot-picture {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.project--tall .shot {
+  width: auto;
+  max-width: 280px;
+  height: calc(100% - 2 * var(--space-3));
+  object-fit: contain;
+}
+
+@media (hover: hover) {
+  .media:hover .media-arrow {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project--tall .media:hover .shot {
+    scale: 1;
+  }
+
+  .project h3 {
+    transition: translate 160ms steps(2);
+  }
+
+  .project:hover h3 {
+    translate: var(--space-1) 0;
+  }
+}
+
+.media:active .media-arrow {
+  transform: translate(2px, 2px);
+}
+
+@include bp.up(md) {
+  .actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .media {
+    margin-inline: 0;
+    width: auto;
+  }
+}
+
+@include bp.up(lg) {
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    row-gap: var(--space-8);
+  }
+
+  .project:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .project:first-child .text {
+    order: 0;
+  }
+
+  .project:first-child .media {
+    order: 1;
+    width: 100%;
+  }
+
+  .project:not(:first-child) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .project:not(:first-child) .media {
+    order: -1;
+  }
+}
+
+@media (forced-colors: active) {
+  .media {
+    border-color: CanvasText;
+  }
+}

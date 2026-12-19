@@ -1,11 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { testProviders } from '../../../testing/test-providers';
 import { ArticlePage } from './article/article';
+import { coverScale } from './blog-cover';
 import { BlogIndex } from './blog-index/blog-index';
 import { CodeBlock } from './code-block/code-block';
 
+describe('coverScale', () => {
+  it('computes integer scales inside the target box and never drops below 1', () => {
+    expect(coverScale(31, 27, 64)).toBe(2);
+    expect(coverScale(21, 13, 64)).toBe(3);
+    expect(coverScale(31, 27, 128)).toBe(4);
+    expect(coverScale(200, 100, 64)).toBe(1);
+  });
+});
+
 describe('BlogIndex', () => {
-  it('renders all blog articles with dates, reading time and read-link', async () => {
+  it('renders all blog articles with dates, reading time, read-link and pixel art covers', async () => {
     TestBed.configureTestingModule({
       providers: testProviders(),
     });
@@ -18,10 +28,13 @@ describe('BlogIndex', () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items[0].querySelector('time')).not.toBeNull();
     expect(items[0].querySelector('.read-link')).not.toBeNull();
-    const linked = [...items].find((item) => item.querySelector('.project-tag'));
-    const unlinked = [...items].find((item) => !item.querySelector('.project-tag'));
-    expect(linked?.querySelector('.post-preview')).not.toBeNull();
-    expect(unlinked?.querySelector('.post-preview')).toBeNull();
+    for (const item of items) {
+      const img = item.querySelector<HTMLImageElement>('.post-cover img');
+      expect(img).not.toBeNull();
+      expect(img?.getAttribute('alt')).toBe('');
+      expect(img?.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+    }
+    expect(el.querySelector('.post-preview')).toBeNull();
   });
 });
 
@@ -36,9 +49,13 @@ describe('ArticlePage', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('renders a known article with title, date, reading progress and adjacent navigation', async () => {
+  it('renders a known article with title, date, cover, reading progress and adjacent navigation', async () => {
     const { el } = await render('server-side-tables');
     expect(el.querySelector('h1')?.textContent).toContain('Ten records is easy');
+    const coverImg = el.querySelector<HTMLImageElement>('.article-cover img');
+    expect(coverImg).not.toBeNull();
+    expect(coverImg?.getAttribute('alt')).toBe('');
+    expect(coverImg?.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
     expect(el.querySelector('.reading-progress')).not.toBeNull();
     expect(el.querySelector('.back-link')).not.toBeNull();
     expect(el.querySelector('.adjacent')).not.toBeNull();

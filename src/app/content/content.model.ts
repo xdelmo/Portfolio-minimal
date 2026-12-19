@@ -160,22 +160,23 @@ export interface PrivacyContent {
   sections: readonly { heading: string; paragraphs: readonly string[] }[];
 }
 
-/** A blog post (issue #1), built from src/app/content/blog/<slug>/<locale>.md by scripts/blog.mjs. */
+export interface ArticleCover {
+  src: string;
+  width: number;
+  height: number;
+}
+
 export interface Article {
   slug: string;
   title: string;
   description: string;
-  /** YYYY-MM-DD, first published on this site */
   date: string;
-  /** the date in words, in the article's language */
   dateLabel: string;
   updated?: string;
-  /** the slug of the case study it is about */
   project?: string;
-  /** the LinkedIn post it grew from */
   linkedin?: string;
   minutes: number;
-  /** runs of HTML written at build time, and code blocks drawn with their copy button (issue #191) */
+  cover: ArticleCover;
   parts: readonly ArticlePart[];
 }
 

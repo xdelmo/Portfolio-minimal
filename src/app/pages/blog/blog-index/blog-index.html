@@ -1,4 +1,4 @@
-    <div class="container blog" [appMotion]="effects">
+    <div class="container blog">
       <header class="intro">
         <!-- the blog's item from the side quests' family: notes written at a terminal (issue #533) -->
         <app-quest-sprite class="item" name="terminal" />
@@ -25,22 +25,7 @@
             <div class="post-action">
               <a class="read-link touch-line" [routerLink]="['/blog', post.slug]"><span i18n="@@blog.readMore">Read post</span><span class="visually-hidden">: {{ post.title }}</span></a>
             </div>
-            @if (projectFor(post.project); as p) {
-              <div class="post-preview" aria-hidden="true">
-                @if (p.image; as image) {
-                  <img
-                    class="preview-shot"
-                    [ngSrc]="image.src"
-                    [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'"
-                    [loaderParams]="{ full: image.width }"
-                    [width]="image.width"
-                    [height]="image.height"
-                    sizes="240px"
-                    alt=""
-                  />
-                }
-              </div>
-            }
+            <app-blog-cover class="post-cover" [cover]="post.cover" [smallBox]="64" [largeBox]="128" />
           </li>
         }
       </ol>

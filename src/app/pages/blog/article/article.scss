@@ -18,24 +18,34 @@
       gap: var(--space-3);
     }
     app-article .article-cover {
-      width: 100%;
+      width: 112px;
       height: 112px;
-      max-width: var(--measure);
     }
     @include bp.up(lg) {
       app-article .intro {
         grid-template-columns: minmax(0, var(--measure)) 192px;
-        justify-content: space-between;
+        grid-template-rows: auto auto auto 1fr;
+        justify-content: start;
         align-items: start;
         column-gap: var(--space-6);
       }
       app-article .breadcrumb-bar {
         grid-column: 1 / -1;
+        grid-row: 1;
       }
-      app-article h1,
-      app-article .byline,
+      app-article h1 {
+        grid-column: 1;
+        grid-row: 2;
+        max-width: var(--measure);
+      }
+      app-article .byline {
+        grid-column: 1;
+        grid-row: 3;
+        max-width: var(--measure);
+      }
       app-article .meta-row {
         grid-column: 1;
+        grid-row: 4;
         max-width: var(--measure);
       }
       app-article .article-cover {
@@ -43,7 +53,7 @@
         grid-row: 2 / span 3;
         width: 192px;
         height: 192px;
-        align-self: center;
+        align-self: start;
       }
     }
     app-article .breadcrumb-bar {

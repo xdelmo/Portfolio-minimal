@@ -1,4 +1,4 @@
-    <div class="case-shell" [appMotion]="effects">
+    <div class="case-shell" [attr.data-project]="project()?.slug ?? null" [appMotion]="effects">
       @if (project()) {
         <div class="reading-progress" data-sticky aria-hidden="true">
           <div class="reading-progress-fill" [style.scale]="progress() / 100 + ' 1'"></div>
@@ -30,7 +30,12 @@
         </header>
 
         @if (p.image; as image) {
-          <img appDepixelate class="shot" [class.shot--tall]="image.height > image.width" [ngSrc]="image.src" [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'" [loaderParams]="{ full: image.width }" [sizes]="image.height > image.width ? '(min-width: 400px) 360px, 100vw' : '(min-width: 1024px) 960px, 100vw'" [width]="image.width" [height]="image.height" [alt]="image.alt" priority />
+          <picture class="shot-picture">
+            @if (image.mobileSrc && image.mobileWidth && image.mobileHeight) {
+              <source media="(max-width: 767px)" [attr.srcset]="srcset(image.mobileSrc, image.mobileWidth)" sizes="100vw" [attr.width]="image.mobileWidth" [attr.height]="image.mobileHeight" />
+            }
+            <img appDepixelate class="shot" [class.shot--tall]="image.height > image.width" [ngSrc]="image.src" [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'" [loaderParams]="{ full: image.width }" [sizes]="image.height > image.width ? '(min-width: 400px) 360px, 100vw' : '(min-width: 1024px) 960px, 100vw'" [width]="image.width" [height]="image.height" [alt]="image.alt" priority />
+          </picture>
         }
 
         <!-- desktop: the sections beside the text, the one being read lit like a node of the home's thread (issue #96, #643) -->
@@ -55,6 +60,9 @@
               }
             </dl>
           }
+          @for (shot of shotsAt('context'); track shot.caption) {
+            <app-case-shot [shot]="shot" />
+          }
         </section>
 
         <section id="architecture" aria-labelledby="architecture-title">
@@ -67,19 +75,28 @@
           @if (diagram(); as d) {
             <app-case-diagram [diagram]="d" />
           }
+          @for (shot of shotsAt('architecture'); track shot.caption) {
+            <app-case-shot [shot]="shot" />
+          }
         </section>
 
         <section id="decisions" aria-labelledby="decisions-title">
           <h2 id="decisions-title" i18n="@@case.decisions">Key decisions</h2>
-          @for (decision of p.caseStudy.decisions; track decision.title) {
+          @for (decision of p.caseStudy.decisions; track decision.title; let i = $index) {
             <h3>{{ decision.title }}</h3>
             <p>{{ decision.body }}</p>
+            @for (shot of shotsAt(decisionPlacement(i)); track shot.caption) {
+              <app-case-shot [shot]="shot" />
+            }
           }
         </section>
 
         <section id="outcome" aria-labelledby="outcome-title">
           <h2 id="outcome-title" i18n="@@case.outcome">Outcome</h2>
           <p>{{ p.caseStudy.outcome }}</p>
+          @for (shot of shotsAt('outcome'); track shot.caption) {
+            <app-case-shot [shot]="shot" />
+          }
         </section>
 
         <!-- the blog posts about this project (issue #1) -->

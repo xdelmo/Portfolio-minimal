@@ -28,6 +28,15 @@
     .case-shell {
       display: block;
     }
+    .case-shell[data-project='apexflow'] {
+      --case-tint: var(--tint-apexflow);
+    }
+    .case-shell[data-project='pokeverba'] {
+      --case-tint: var(--tint-pokeverba);
+    }
+    .case-shell[data-project='wedding-3d-invite'] {
+      --case-tint: var(--tint-wedding);
+    }
     .case-study {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -39,6 +48,17 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
+    }
+    .intro {
+      padding: var(--space-4);
+      background: var(--case-tint, var(--surface));
+      border: 1px solid var(--rule);
+    }
+    @media (forced-colors: active) {
+      .intro {
+        background: Canvas;
+        border-color: CanvasText;
+      }
     }
     .summary {
       font-size: var(--step-1);
@@ -189,7 +209,7 @@
         grid-template-columns: 13rem minmax(0, 1fr);
       }
       .intro,
-      .shot {
+      .shot-picture {
         grid-column: 1 / -1;
       }
       section,
@@ -294,7 +314,12 @@
         transform: scale(1.5);
       }
     }
+    .shot-picture {
+      display: block;
+      position: relative;
+    }
     .shot {
+      display: block;
       width: 100%;
       height: auto;
       border: 1px solid var(--rule);

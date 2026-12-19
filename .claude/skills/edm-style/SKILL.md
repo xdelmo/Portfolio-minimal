@@ -21,6 +21,7 @@ Concrete grey page, ink text, one Signal Blue; pastel pixels (blue tints, lavend
 | Page | `--bg` | `#dedede` concrete | `#121212` night |
 | Surface | `--surface` | `#f2f2f2` paper | `#202020` slate |
 | Pixel art cover frame | `--cover-bg` | `#1d1d1c` ink | `#202020` slate |
+| Project tints (case studies) | `--tint-apexflow`, `--tint-pokeverba`, `--tint-wedding` | `#dce8f7`, `#e7e0f7`, `#f5e2d6` | `#141d2b`, `#1d182b`, `#261b16` |
 | Text | `--fg` | `#1d1d1c` ink | `#dedede` |
 | Secondary text | `--fg-muted` | `#555` | `#aaa` |
 | Accent (button fill) | `--accent` | `#0058b8` | `#0066d4` |
@@ -85,6 +86,11 @@ Choosing a project's screenshot (issue #688): show the screen a visitor would re
 - It still reads at the half-width copy (768px): charts, cards and large numbers survive the shrink, a dense table of small text does not.
 - It shows a feature in use rather than its idle controls: an open filter, a sorted column, a selected item, real-looking sample data, never an empty state, a login form or a loading spinner.
 - It is captured from the live demo, logged in with the demo account, at 1536×1024 with `deviceScaleFactor: 1`, in the product's light theme, and the alt names what is actually on screen in both content files.
+
+Case-study product screenshots (issue #841): every case study pairs its technical choices with 3–5 real screenshots (`app-case-shot`, lazy by default; only the lead `.shot` stays `priority`).
+- Dense desktop captures carry a readable mobile crop (`mobileSrc`, `mobileWidth`, `mobileHeight`) served via `<picture><source media="(max-width: 767px)" ...></picture>`.
+- Vertical phone captures live in a `.shot-strip` (`role="region"` with `aria-label`, `tabindex="0"` only while overflowing via `ResizeObserver`, `scroll-snap-type: x mandatory`, `touch-action: manipulation`): peeking horizontally on phones, arranged side by side from `md`.
+- Each project sets a soft `--case-tint` (`--tint-apexflow`, `--tint-pokeverba`, `--tint-wedding`) behind its header intro band and screenshot frames (`Canvas` under `forced-colors: active`), never green and never `--px-*` behind text. Figures step aside by `96px` on desktop fine-pointer screens to clear the corner moai.
 
 Blog OG covers (`cover.png` in every post folder: a new post ships with its own): native-grid pixel art in the OG palette only (`scripts/og-palette.mjs`), generated with agy’s image model and cleaned to native size with `node scripts/og-art.mjs <input.png> <slug> [cell]` (the cell size in px when detection picks a few px on a generated image) before `npm run og:images`, never a fake screenshot or photo. The set reads as one family: one iconic object linked by one-cell lines to two or three small square nodes, blues dominant with lavender and peach accents, about 20–30 cells on its longer side (a cover twice as fine, or a flat mostly white composition, stands out; issue #783). On the card every cover gets the same 288px box, centred on the title and byline.
 

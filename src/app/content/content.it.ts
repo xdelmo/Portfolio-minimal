@@ -60,6 +60,9 @@ export const CONTENT_IT: SiteContent = {
         alt: 'La home della dashboard di ApexFlow: quattro schede KPI per fatturato, ordini in attesa, clienti attivi e totali, il grafico del fatturato mensile 2026 e gli elenchi degli ultimi ordini, dei clienti con più fatturato e degli abbonamenti in scadenza, accanto alla barra di navigazione',
         width: 1536,
         height: 1024,
+        mobileSrc: 'images/work/apexflow-mobile.webp',
+        mobileWidth: 780,
+        mobileHeight: 520,
       },
       caseStudy: {
         context: [
@@ -99,6 +102,47 @@ export const CONTENT_IT: SiteContent = {
         ],
         outcome:
           'Mi sono laureato ad aprile 2026 con ApexFlow come tesi. La demo online ha account di prova con un clic, per un admin e per un utente normale.',
+        shots: [
+          {
+            placement: 'context',
+            caption: 'La paginazione della tabella Ordini mostra solo i primi 10 di 57 elementi: il browser non scarica mai l’intero elenco.',
+            images: [
+              {
+                src: 'images/work/apexflow-pagination.webp',
+                alt: 'Barra di paginazione PrimeNG con scritto “Mostrando da 1 a 10 di 57 elementi”, pulsanti pagina da 1 a 6 e selettore righe per pagina impostato a 10',
+                width: 1242,
+                height: 90,
+              },
+            ],
+          },
+          {
+            placement: 'architecture',
+            caption: 'La stessa tabella Ordini a larghezza telefono, con lo scorrimento orizzontale chiuso dentro la tabella.',
+            images: [
+              {
+                src: 'images/work/apexflow-table-phone.webp',
+                alt: 'Tabella Ordini di ApexFlow su uno schermo telefono da 390px con comandi di testata, ricerca e prime righe visibili',
+                width: 390,
+                height: 844,
+              },
+            ],
+          },
+          {
+            placement: 'decision:1',
+            caption: 'L’ordinamento su Totale e il filtro aperto su Cliente (“Chiara”) passano entrambi da TablePaginationState con una sola chiamata API.',
+            images: [
+              {
+                src: 'images/work/apexflow-orders.webp',
+                alt: 'Tabella Ordini di ApexFlow ordinata per la colonna Totale con il filtro sulla colonna Cliente aperto e “Chiara” scritto nel campo di ricerca',
+                width: 1536,
+                height: 1024,
+                mobileSrc: 'images/work/apexflow-orders-mobile.webp',
+                mobileWidth: 760,
+                mobileHeight: 506,
+              },
+            ],
+          },
+        ],
       },
     },
     {
@@ -112,6 +156,9 @@ export const CONTENT_IT: SiteContent = {
         alt: 'Il cruciverba Pokémon del giorno di PokèVerba con due parole inserite: la griglia, le definizioni orizzontali e verticali, le schede delle regioni e i contatori di serie, catture e gettoni',
         width: 1536,
         height: 1024,
+        mobileSrc: 'images/work/pokeverba-mobile.webp',
+        mobileWidth: 780,
+        mobileHeight: 520,
       },
       caseStudy: {
         context:
@@ -137,6 +184,44 @@ export const CONTENT_IT: SiteContent = {
           },
         ],
         outcome: 'Online su sbustiamobro.it e alla versione 1.18 a ottobre 2026, con un cruciverba regionale, gettoni e traguardi.',
+        shots: [
+          {
+            placement: 'architecture',
+            caption: 'Il cruciverba React integrato dentro il sito WordPress su uno schermo telefono.',
+            images: [
+              {
+                src: 'images/work/pokeverba-phone.webp',
+                alt: 'Cruciverba quotidiano di PokèVerba su uno schermo telefono con griglia, schede delle regioni e contatori in colonna',
+                width: 412,
+                height: 824,
+              },
+            ],
+          },
+          {
+            placement: 'decision:0',
+            caption: 'La griglia conosce solo la lunghezza di ogni parola finché l’API non verifica la parola intera, come “CARKOL”.',
+            images: [
+              {
+                src: 'images/work/pokeverba-check.webp',
+                alt: 'Dettaglio della griglia del cruciverba PokèVerba con la parola CARKOL inserita e le celle numerate vicine',
+                width: 840,
+                height: 560,
+              },
+            ],
+          },
+          {
+            placement: 'decision:1',
+            caption: 'Ogni definizione orizzontale e verticale nasce da fatti come tipo, generazione, altezza e peso, senza testi ufficiali.',
+            images: [
+              {
+                src: 'images/work/pokeverba-clues.webp',
+                alt: 'Dettaglio dell’elenco di definizioni orizzontali e verticali di PokèVerba con indizi basati su generazione, tipo, peso e altezza',
+                width: 840,
+                height: 560,
+              },
+            ],
+          },
+        ],
       },
     },
     {
@@ -152,6 +237,9 @@ export const CONTENT_IT: SiteContent = {
         alt: "L’invito chiuso da vicino: una busta di pizzo cosparsa di perle, chiusa da un sigillo di ceralacca bordeaux con le iniziali G&L",
         width: 1536,
         height: 1024,
+        mobileSrc: 'images/work/wedding-invite-mobile.webp',
+        mobileWidth: 780,
+        mobileHeight: 520,
       },
       caseStudy: {
         context:
@@ -178,6 +266,52 @@ export const CONTENT_IT: SiteContent = {
         ],
         outcome:
           "L’invito vero è dei miei amici e resta privato; la demo pubblica su Vercel mostra lo stesso invito con nomi di esempio.",
+        shots: [
+          {
+            placement: 'architecture',
+            layout: 'strip',
+            caption: 'Tre delle undici slide verticali con scroll snap su telefono: Il Programma, Location e RSVP.',
+            images: [
+              {
+                src: 'images/work/wedding-slide-1.webp',
+                alt: 'Slide su telefono di Invito di nozze 3D con la scaletta di Il Programma su sfondo avorio e dettagli bordeaux',
+                width: 390,
+                height: 844,
+              },
+              {
+                src: 'images/work/wedding-slide-2.webp',
+                alt: 'Slide su telefono di Invito di nozze 3D con i dettagli della Location e le indicazioni',
+                width: 390,
+                height: 844,
+              },
+              {
+                src: 'images/work/wedding-slide-3.webp',
+                alt: 'Slide su telefono di Invito di nozze 3D con il modulo di conferma RSVP',
+                width: 390,
+                height: 844,
+              },
+            ],
+          },
+          {
+            placement: 'decision:1',
+            layout: 'strip',
+            caption: 'Dalla busta di pizzo 3D chiusa alla carta aperta, dove il ciclo di rendering Three.js si ferma.',
+            images: [
+              {
+                src: 'images/work/wedding-seq-1.webp',
+                alt: 'Invito di nozze 3D su telefono con la busta di pizzo chiusa, perle e sigillo di ceralacca bordeaux',
+                width: 390,
+                height: 844,
+              },
+              {
+                src: 'images/work/wedding-seq-2.webp',
+                alt: 'Invito di nozze 3D su telefono con la carta aperta al termine dell’animazione della busta 3D',
+                width: 390,
+                height: 844,
+              },
+            ],
+          },
+        ],
       },
     },
   ],

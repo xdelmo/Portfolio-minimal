@@ -18,6 +18,9 @@ import { caseNextEffect } from '../../motion/effects/case-next';
 import { stickyEffect } from '../../motion/effects/sticky';
 import { CaseDiagram } from './case-diagram/case-diagram';
 import { caseDiagramFor } from './case-diagram/diagrams';
+import { CaseShotFigure } from './case-shot/case-shot';
+import type { CaseShot, CaseShotPlacement } from '../../content/content.model';
+import { srcsetFor } from '../../content/image-loader';
 import { smoother } from '../../motion/smoother';
 
 /**
@@ -51,7 +54,7 @@ const UNLOCK_NOTICE_MS = 4000;
 @Component({
   selector: 'app-case-study',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NgOptimizedImage, ContactPrompt, GithubMark, PixelArrow, QuestSprite, Depixelate, MotionHost, CaseDiagram],
+  imports: [RouterLink, NgOptimizedImage, ContactPrompt, GithubMark, PixelArrow, QuestSprite, Depixelate, MotionHost, CaseDiagram, CaseShotFigure],
   templateUrl: './case-study.html',
   styleUrl: './case-study.scss',
 })
@@ -82,6 +85,13 @@ export class CaseStudy {
   protected readonly unlocked = signal(false);
   /** Smooth scroll pins the index instead of sticky (issue #159), and reveals the next-project card (#644). */
   protected readonly effects: readonly Effect[] = [stickyEffect, caseNextEffect];
+  protected readonly srcset = srcsetFor;
+  protected decisionPlacement(index: number): CaseShotPlacement {
+    return `decision:${String(index)}` as CaseShotPlacement;
+  }
+  protected shotsAt(placement: CaseShotPlacement): readonly CaseShot[] {
+    return (this.project()?.caseStudy.shots ?? []).filter((s) => s.placement === placement);
+  }
   protected current(id: string): 'location' | null {
     return this.reading() === id ? 'location' : null;
   }

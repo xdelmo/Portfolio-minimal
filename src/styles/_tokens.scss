@@ -54,6 +54,9 @@
   --band-ink-fg: #f2f2f2;
   --band-ink-muted: #b8b8b2;
   --band-ink-link: #9ccaff;
+  --tint-apexflow: #dce8f7;
+  --tint-pokeverba: #e7e0f7;
+  --tint-wedding: #f5e2d6;
 }
 
 @mixin dark-tokens {
@@ -102,6 +105,9 @@
   --band-ink-fg: #eef4fc;
   --band-ink-muted: #a9bdd6;
   --band-ink-link: #9ccaff;
+  --tint-apexflow: #141d2b;
+  --tint-pokeverba: #1d182b;
+  --tint-wedding: #261b16;
 }
 
 :root[data-theme='dark'] {

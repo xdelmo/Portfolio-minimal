@@ -49,6 +49,22 @@ test('project markdown has the case-study sections in the page language', () => 
   }
 });
 
+test('project markdown includes case-study shot captions under their matching sections', () => {
+  const withShots = {
+    ...project,
+    caseStudy: {
+      ...project.caseStudy,
+      shots: [
+        { placement: 'context', caption: 'Paginator showing 10 of 57.', images: [] },
+        { placement: 'decision:0', caption: 'Filter popover open.', images: [] },
+      ],
+    },
+  };
+  const md = projectMarkdown(withShots, content, 'en');
+  assert.ok(md.includes('## Context\n\nWhy.\n\nPaginator showing 10 of 57.'));
+  assert.ok(md.includes('### Pick A\n\nBecause.\n\nFilter popover open.'));
+});
+
 test('llms.txt links every markdown page of both languages', () => {
   const txt = llmsTxt({ en: content, it: content });
   assert.match(txt, /^# Ada\n\n> Ada builds Angular front ends\.\n/);

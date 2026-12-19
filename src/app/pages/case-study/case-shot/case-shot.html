@@ -1,0 +1,53 @@
+<figure class="case-shot" [class.case-shot--strip]="shot().layout === 'strip'">
+  @if (shot().layout === 'strip') {
+    <div
+      #strip
+      class="shot-strip"
+      role="region"
+      [attr.aria-label]="shot().caption"
+      [attr.tabindex]="overflows() ? 0 : null"
+    >
+      @for (img of shot().images; track img.src) {
+        <div class="shot-frame shot-frame--tall">
+          <img
+            appDepixelate
+            class="shot-img"
+            [ngSrc]="img.src"
+            [ngSrcset]="img.width / 2 + 'w, ' + img.width + 'w'"
+            [loaderParams]="{ full: img.width }"
+            sizes="(min-width: 768px) 220px, 72vw"
+            [width]="img.width"
+            [height]="img.height"
+            [alt]="img.alt"
+          />
+        </div>
+      }
+    </div>
+  } @else if (shot().images[0]; as img) {
+    <div class="shot-frame" [class.shot-frame--tall]="img.height > img.width">
+      <picture class="shot-picture">
+        @if (img.mobileSrc && img.mobileWidth && img.mobileHeight) {
+          <source
+            media="(max-width: 767px)"
+            [attr.srcset]="srcset(img.mobileSrc, img.mobileWidth)"
+            sizes="100vw"
+            [attr.width]="img.mobileWidth"
+            [attr.height]="img.mobileHeight"
+          />
+        }
+        <img
+          appDepixelate
+          class="shot-img"
+          [ngSrc]="img.src"
+          [ngSrcset]="img.width / 2 + 'w, ' + img.width + 'w'"
+          [loaderParams]="{ full: img.width }"
+          [sizes]="img.height > img.width ? '(min-width: 400px) 300px, 78vw' : '(min-width: 1024px) 780px, 100vw'"
+          [width]="img.width"
+          [height]="img.height"
+          [alt]="img.alt"
+        />
+      </picture>
+    </div>
+  }
+  <figcaption class="shot-caption">{{ shot().caption }}</figcaption>
+</figure>

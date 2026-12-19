@@ -1,53 +1,58 @@
-    <ul class="projects">
-      @for (project of projects(); track project.slug) {
-        <li class="project" [class.project--tall]="project.image && project.image.height > project.image.width">
-          <div class="text">
-            <h3><a class="touch-line" [routerLink]="['/work', project.slug]">{{ project.title }}</a></h3>
-            <p class="result">{{ project.result }}</p>
-            <p>{{ project.summary }}</p>
-            <p class="role">{{ project.role }}</p>
-            <ul class="stack" i18n-aria-label="@@work.stack" aria-label="Technologies">
-              @for (tech of project.stack; track tech) {
-                <li>{{ tech }}</li>
-              }
-            </ul>
-            <div class="actions">
-              <a class="button read" [class.button--primary]="$first" [routerLink]="['/work', project.slug]"
-                ><span i18n="@@work.caseStudy">Read the case study</span><span class="visually-hidden">: {{ project.title }}</span></a
-              >
-              @if (project.repos.length) {
-                <ul class="repos" i18n-aria-label="@@work.repos" aria-label="Code">
-                  @for (repo of project.repos; track repo.url) {
-                    <li><a class="repo-link" [href]="repo.url" target="_blank" aria-describedby="new-tab" rel="noopener"><app-github-mark />{{ repo.label }}</a></li>
-                  }
-                </ul>
-              }
-              @if (project.demoUrl) {
-                <a class="repo-link" [href]="project.demoUrl" target="_blank" aria-describedby="new-tab" rel="noopener"
-                  ><span i18n="@@work.demo">Live demo</span><span class="visually-hidden">: {{ project.title }}</span></a
-                >
-              }
-            </div>
-          </div>
-          <a class="media media-frame media-hover" data-snap-zone [routerLink]="['/work', project.slug]" tabindex="-1" aria-hidden="true">
-            @if (project.image; as image) {
-              <img
-                appDepixelate="dither"
-                class="shot media-shot"
-                [ngSrc]="image.src"
-                [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'"
-                [loaderParams]="{ full: image.width }"
-                [width]="image.width"
-                [height]="image.height"
-                [alt]="image.alt"
-                [sizes]="image.height > image.width ? '280px' : '(min-width: 768px) 50vw, 100vw'"
+<ul class="projects">
+  @for (project of projects(); track project.slug) {
+    <li class="project" [class.project--tall]="project.image && project.image.height > project.image.width">
+      <a class="media media-frame media-hover" data-snap-zone [routerLink]="['/work', project.slug]" tabindex="-1" aria-hidden="true">
+        @if (project.image; as image) {
+          <picture class="shot-picture">
+            @if (image.mobileSrc && image.mobileWidth && image.mobileHeight) {
+              <source
+                media="(max-width: 767px)"
+                [attr.srcset]="srcset(image.mobileSrc, image.mobileWidth)"
+                sizes="100vw"
+                [attr.width]="image.mobileWidth"
+                [attr.height]="image.mobileHeight"
               />
             }
-            <span class="media-arrow media-badge" data-snap aria-hidden="true">
-              <span class="media-arrow-label media-badge-label" i18n="@@work.view">View</span>
-              <app-pixel-arrow />
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
+            <img
+              appDepixelate="dither"
+              class="shot media-shot"
+              [ngSrc]="image.src"
+              [ngSrcset]="image.width / 2 + 'w, ' + image.width + 'w'"
+              [loaderParams]="{ full: image.width }"
+              [width]="image.width"
+              [height]="image.height"
+              [alt]="image.alt"
+              [sizes]="image.height > image.width ? '280px' : ($first ? '(min-width: 1024px) 1200px, 100vw' : '(min-width: 1024px) 580px, 100vw')"
+            />
+          </picture>
+        }
+        <span class="media-arrow media-badge" data-snap aria-hidden="true">
+          <span class="media-arrow-label media-badge-label" i18n="@@work.view">View</span>
+          <app-pixel-arrow />
+        </span>
+      </a>
+      <div class="text">
+        <h3><a class="touch-line" [routerLink]="['/work', project.slug]">{{ project.title }}</a></h3>
+        <p class="result">{{ project.result }}</p>
+        <p class="role">{{ project.role }}</p>
+        <div class="actions">
+          <a class="button read" [class.button--primary]="$first" [routerLink]="['/work', project.slug]"
+            ><span i18n="@@work.caseStudy">Read the case study</span><span class="visually-hidden">: {{ project.title }}</span></a
+          >
+          @if (project.repos.length) {
+            <ul class="repos" i18n-aria-label="@@work.repos" aria-label="Code">
+              @for (repo of project.repos; track repo.url) {
+                <li><a class="repo-link" [href]="repo.url" target="_blank" aria-describedby="new-tab" rel="noopener"><app-github-mark />{{ repo.label }}</a></li>
+              }
+            </ul>
+          }
+          @if (project.demoUrl) {
+            <a class="repo-link" [href]="project.demoUrl" target="_blank" aria-describedby="new-tab" rel="noopener"
+              ><span i18n="@@work.demo">Live demo</span><span class="visually-hidden">: {{ project.title }}</span></a
+            >
+          }
+        </div>
+      </div>
+    </li>
+  }
+</ul>

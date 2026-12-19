@@ -51,7 +51,7 @@ export const CONTENT_IT: SiteContent = {
       role: 'La mia tesi in Ingegneria Informatica, costruita durante il tirocinio in IPS S.p.A. nel 2026.',
       result: 'Una sola chiamata API per ogni cambio di filtro, su ogni tabella.',
       summary:
-        'Una dashboard CRM e di analisi con tabelle che ordinano, filtrano e paginano sul server, con una sola chiamata API a ogni cambio.',
+        'Una dashboard CRM e di analisi per ordini in abbonamento, clienti e fatturato mensile, con tabelle gestite sul server.',
       repos: [
         { label: 'Codice del frontend', url: 'https://github.com/xdelmo/dashboard-tesi' },
       ],

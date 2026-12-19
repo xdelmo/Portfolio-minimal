@@ -147,6 +147,7 @@ Rules:
 - The Sentence Case Rule. Sentence case everywhere.
 - The Remembered Screen Rule. A project's screenshot is the screen a visitor would remember the product by (home or richest view, current version, filling 3:2, readable at 768px), not the one that illustrates a technical decision (edm-style, issue #688).
 - The Case Study Rhythm Rule. Each case study adds 3–5 lazy product screenshots beside its choices (`app-case-shot`), with mobile crops via `<picture>`, horizontal scroll-snap strips for vertical phone captures, and a per-project tint (`--tint-apexflow`, `--tint-pokeverba`, `--tint-wedding`, dark `#141d2b`/`#1d182b`/`#261b16`) behind `.intro` and screenshot frames (edm-style, issue #841).
+- The Lead Work Rule. On home, project titles are set larger than the muted `#work > h2` section label on every viewport; ApexFlow spans the container with its screenshot below the text and the only filled primary button, while phones show full-bleed `mobileSrc` crops and grow images via scroll-linked `scale` without pinning (issue #843).
 - The OG Cover Rule. Blog OG covers (`cover.png`, one in every post) are native-grid pixel art in the OG palette only, generated with agy’s image model and cleaned by `og-art.mjs` — never a fake screenshot or photo (edm-style).
 - The Width Not Weight Rule. Hierarchy comes from size and the `wdth` axis at weight 600; don't add weights for emphasis.
 - (+3 more)

@@ -2,8 +2,6 @@ import { expect, test, type Locator, type Page } from './fixtures';
 
 const ready = (page: Page) => expect(page.locator('app-home [data-motion]')).toHaveAttribute('data-motion', 'ready');
 const scale = (el: Locator) => el.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
-// a project image keeps its perspective: what changes is the tip (rotation about x) and the title's slide
-const tip = (el: Locator) => el.evaluate((node) => Math.abs(new DOMMatrix(getComputedStyle(node).transform).m23));
 const slide = (el: Locator) => el.evaluate((node) => Math.abs(new DOMMatrix(getComputedStyle(node).transform).e));
 const scrollTo = (page: Page, el: Locator, at: number) =>
   el.evaluate((node, at) => {
@@ -24,14 +22,14 @@ test.describe('phones', () => {
     await expect.poll(() => scale(cards.first())).toBeLessThan(0.99);
   });
 
-  test('a project leans up and its title slides in as it scrolls into view', async ({ page }) => {
+  test('a project grows into place and its title slides in as it scrolls into view', async ({ page }) => {
     await page.goto('/en/');
     await ready(page);
     const project = page.locator('#work .project').nth(1);
-    expect(await tip(project.locator('.media'))).toBeGreaterThan(0.1);
+    expect(await scale(project.locator('.media'))).toBeLessThan(0.98);
     expect(await slide(project.locator('h3'))).toBeGreaterThan(10);
     await scrollTo(page, project, 0.1);
-    await expect.poll(() => tip(project.locator('.media'))).toBeLessThan(0.01);
+    await expect.poll(() => scale(project.locator('.media'))).toBeCloseTo(1, 2);
     await expect.poll(() => slide(project.locator('h3'))).toBeLessThan(0.5);
   });
 });
@@ -55,7 +53,7 @@ test.describe('with reduced motion', () => {
     test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'phone motion');
     await page.goto('/en/');
     await page.waitForTimeout(500);
-    expect(await tip(page.locator('#work .project').nth(1).locator('.media'))).toBeLessThan(0.01);
+    expect(await scale(page.locator('#work .project').nth(1).locator('.media'))).toBe(1);
     expect(await scale(page.locator('#experience .timeline > li').first())).toBe(1);
   });
 });

@@ -51,7 +51,7 @@ export const CONTENT_EN: SiteContent = {
       role: 'My Computer Engineering thesis, built during my internship at IPS S.p.A. in 2026.',
       result: 'One API call per filter change, on every table.',
       summary:
-        'A CRM and analytics dashboard whose tables sort, filter and page on the server, with one API call per change.',
+        'A CRM and analytics dashboard for subscription orders, customers, and monthly revenue, with server-side tables.',
       stack: ['Angular', 'Signals', 'RxJS', 'PrimeNG', 'Tailwind CSS', 'Spring Boot', 'PostgreSQL'],
       repos: [
         { label: 'Frontend code', url: 'https://github.com/xdelmo/dashboard-tesi' },

@@ -278,12 +278,46 @@ test('phone blog index and article keep height and fold budgets with covers visi
       h1Bottom: h1.getBoundingClientRect().bottom,
       timeBottom: time.getBoundingClientRect().bottom,
       coverBottom: coverRect.bottom,
+      coverWidth: coverRect.width,
       coverHeight: coverRect.height,
     };
   });
   expect(articleMetrics).not.toBeNull();
   expect(articleMetrics?.coverHeight ?? 0).toBeGreaterThan(0);
+  expect(Math.round(articleMetrics?.coverWidth ?? 0)).toBe(Math.round(articleMetrics?.coverHeight ?? -1));
   expect(articleMetrics?.coverBottom ?? Infinity).toBeLessThanOrEqual(844);
+});
+
+test('desktop blog index keeps meta and title together with the cover beside them (issue #847)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop layout only');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/en/blog/');
+  const metrics = await page.evaluate(() => {
+    const item = document.querySelector('.post-item');
+    const meta = item?.querySelector('.post-meta-row');
+    const h2 = item?.querySelector('h2');
+    const cover = item?.querySelector('.post-cover');
+    const moai = document.querySelector('app-moai-guest .body');
+    if (!meta || !h2 || !cover) return null;
+    const metaBox = meta.getBoundingClientRect();
+    const h2Box = h2.getBoundingClientRect();
+    const coverBox = cover.getBoundingClientRect();
+    const moaiBox = moai?.getBoundingClientRect() ?? null;
+    return {
+      gap: h2Box.top - metaBox.bottom,
+      h2Right: h2Box.right,
+      coverLeft: coverBox.left,
+      coverRight: coverBox.right,
+      moaiLeft: moaiBox?.left ?? null,
+    };
+  });
+  expect(metrics).not.toBeNull();
+  expect(metrics?.gap ?? Infinity).toBeGreaterThanOrEqual(0);
+  expect(metrics?.gap ?? Infinity).toBeLessThan(32);
+  expect(metrics?.coverLeft ?? 0).toBeGreaterThanOrEqual(metrics?.h2Right ?? Infinity);
+  if (metrics?.moaiLeft !== null && metrics?.moaiLeft !== undefined) {
+    expect(metrics.coverRight).toBeLessThanOrEqual(metrics.moaiLeft);
+  }
 });
 
 test('desktop article header places the pixel art cover to the right of the title (issue #842)', async ({ page, isMobile }) => {

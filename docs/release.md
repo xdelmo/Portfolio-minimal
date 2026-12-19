@@ -6,6 +6,13 @@ The global `pr-release` skill drives a release; this page holds what is specific
 
 - Work PRs go into `devel`; a release is the PR `devel → master`, merged without `--delete-branch` (`devel` is never deleted from origin).
 - Before that merge, update the repo description and topics, `README.md` and the handbook (`handbook/**`, `mkdocs.yml`, page added to `nav`, `site_description` still true) through a `docs/<topic>` branch into `devel`. Run `node scripts/handbook-check.mjs` and `.venv/bin/mkdocs build --strict` first.
+- Merge the release PR only after its own `pull_request` CI run is green, and never with `--auto`: the head of `devel` already has a green `CI ok` from the `push` run, which skips E2E and Lighthouse, so auto-merge fires at once (PR #838 went live that way). `gh pr checks` mixes the two runs; take the run by event and check that `headSha` is the head of the PR:
+
+  ```bash
+  gh run list --workflow ci.yml --branch devel --event pull_request --limit 1 --json databaseId,headSha
+  gh run watch <databaseId> --exit-status && gh pr merge <n> --merge
+  ```
+
 - `.github/workflows/release.yml` runs on every PR merged into `master` (and on `workflow_dispatch` with optional `pr_number` and `bump`). It runs `scripts/release.mjs`, pushing over the `RELEASE_DEPLOY_KEY` deploy key.
 
 ## `scripts/release.mjs`

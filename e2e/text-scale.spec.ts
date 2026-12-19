@@ -5,7 +5,7 @@ test.use({
   launchOptions: { firefoxUserPrefs: { 'font.size.variable.x-western': 32 } },
 });
 
-const pages = ['/en/', '/it/', '/en/blog/inside-angular-portfolio', '/en/work/apexflow'];
+const pages = ['/en/', '/it/', '/en/blog/', '/en/blog/inside-angular-portfolio', '/en/work/apexflow'];
 
 for (const width of [360, 1280]) {
   test(`text at 200% stays inside a ${String(width)}px viewport`, async ({ page, browserName }) => {

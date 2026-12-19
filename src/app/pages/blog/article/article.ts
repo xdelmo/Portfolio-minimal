@@ -20,18 +20,15 @@ import { SeoService } from '../../../core/seo/seo.service';
 import { ContactPrompt } from '../../../layout/contact-prompt';
 import { type Effect, MotionHost } from '../../../motion/motion-host';
 import { stickyEffect } from '../../../motion/effects/sticky';
+import { BlogCover } from '../blog-cover';
 import { CodeBlock } from '../code-block/code-block';
 import { CopyButton } from '../copy-button';
 
-/**
- * A blog post (issue #1, issue #315). Its HTML is written at build time by scripts/blog.mjs from the repository's Markdown;
- * its code blocks come apart from it and are drawn by CodeBlock with a language tag and copy button (issue #191).
- */
 @Component({
   selector: 'app-article',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [RouterLink, CodeBlock, CopyButton, ContactPrompt, MotionHost],
+  imports: [RouterLink, BlogCover, CodeBlock, CopyButton, ContactPrompt, MotionHost],
   templateUrl: './article.html',
   styleUrl: './article.scss',
 })

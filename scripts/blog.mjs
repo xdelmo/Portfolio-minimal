@@ -1,9 +1,24 @@
 // The blog (issue #1): src/app/content/blog/<slug>/{en,it}.md, turned into src/app/content/blog.generated.ts (git-ignored)
 // before every build, so a visitor downloads HTML and no Markdown parser. Stops the build on an article that is not
 // complete in both languages.
+import { Buffer } from 'node:buffer';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Marked } from 'marked';
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function readPngDimensions(buf, where) {
+  if (!Buffer.isBuffer(buf) || buf.length < 24 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new Error(`${where}: not a valid PNG`);
+  }
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  if (width === 0 || height === 0) {
+    throw new Error(`${where}: not a valid PNG`);
+  }
+  return { width, height };
+}
 
 const DIR = 'src/app/content/blog';
 export const OUT = {
@@ -69,7 +84,6 @@ export function articleParts(body) {
 
 export const minutes = (body) => Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / WORDS_PER_MINUTE));
 
-/** `sources`: { slug: { en: text, it: text } }. Returns { en: Article[], it: Article[] }, newest first. */
 export function buildBlog(sources, projectSlugs) {
   const blog = Object.fromEntries(LOCALES.map((l) => [l, []]));
   for (const [slug, files] of Object.entries(sources)) {
@@ -78,6 +92,13 @@ export function buildBlog(sources, projectSlugs) {
       if (!files[locale]) throw new Error(`blog/${slug}: ${locale}.md is missing (every article is in both languages)`);
       parsed[locale] = parseArticle(files[locale], `blog/${slug}/${locale}.md`);
     }
+    if (!files.cover) throw new Error(`blog/${slug}: cover.png is missing`);
+    const { width, height } = readPngDimensions(files.cover, `blog/${slug}/cover.png`);
+    const cover = {
+      src: `data:image/png;base64,${files.cover.toString('base64')}`,
+      width,
+      height,
+    };
     for (const key of SHARED) {
       if (parsed.en.meta[key] !== parsed.it.meta[key]) throw new Error(`blog/${slug}: "${key}" differs between en.md and it.md`);
     }
@@ -96,6 +117,7 @@ export function buildBlog(sources, projectSlugs) {
         ...(project ? { project } : {}),
         ...(meta.linkedin ? { linkedin: meta.linkedin } : {}),
         minutes: minutes(body),
+        cover,
         parts: articleParts(body),
         markdown: body,
       });
@@ -120,6 +142,8 @@ export async function readSources(dir = DIR) {
       const text = await readFile(join(dir, entry.name, `${locale}.md`), 'utf8').catch(() => undefined);
       if (text !== undefined) sources[entry.name][locale] = text;
     }
+    const cover = await readFile(join(dir, entry.name, 'cover.png')).catch(() => undefined);
+    if (cover !== undefined) sources[entry.name].cover = cover;
   }
   return sources;
 }

@@ -20,6 +20,7 @@ Concrete grey page, ink text, one Signal Blue; pastel pixels (blue tints, lavend
 |---|---|---|---|
 | Page | `--bg` | `#dedede` concrete | `#121212` night |
 | Surface | `--surface` | `#f2f2f2` paper | `#202020` slate |
+| Pixel art cover frame | `--cover-bg` | `#1d1d1c` ink | `#202020` slate |
 | Text | `--fg` | `#1d1d1c` ink | `#dedede` |
 | Secondary text | `--fg-muted` | `#555` | `#aaa` |
 | Accent (button fill) | `--accent` | `#0058b8` | `#0066d4` |
@@ -54,7 +55,7 @@ Concrete grey page, ink text, one Signal Blue; pastel pixels (blue tints, lavend
 - One filled primary button per view (issue #770): in the work list only the lead project's "Read the case study" is `button--primary`, the others are outlined. The phone menu opens over a `--scrim` that lets taps through (a tap outside closes it). The header's section links carry `aria-current="location"` for the home section on screen, and the icon-only toggles a native `title` with their name.
 - Menu links scramble on mouse hover only, never on keyboard focus: a Tab stop shows its real word at once (issue #770).
 - Article `h2`/`h3` get their space above from a rule on `.prose > .run > h2`: a plainer selector loses to `.run > * { margin: 0 }`.
-- No rounded cards, no soft drop shadows, no gradients as decoration. Hard edges; the only shadow is the hard 4px offset on the primary button hover and stepped preview/next cards (`.next:hover`, `.post-preview`).
+- No rounded cards, no soft drop shadows, no gradients as decoration. Hard edges; the only shadow is the hard 4px offset on the primary button hover and stepped next cards (`.next:hover`).
 - **Stepped shapes instead of smooth ones**: icons are 8×8 SVGs (brand marks 16×16: `github-mark.ts`; the site's own logo is the moai, `moai-mark.ts`, one colour through `currentColor`, the same drawing as the favicon from `scripts/favicon.mjs`, never below 16 px or in a second colour; only its brow reaches the drawing's right edge, so on phones the header pulls it 2px towards the rule to balance the 8px either side, issue #667) with `shape-rendering="crispEdges"` and `fill="currentColor"`; round things are pixel circles (see the contact photo mask, 16 cells across); transitions use `steps()` where they suit (buttons, the language curtain).
 - Soft round things are allowed only as **light** (radial gradients, no `filter: blur`).
 
@@ -87,7 +88,7 @@ Choosing a project's screenshot (issue #688): show the screen a visitor would re
 
 Blog OG covers (`cover.png` in every post folder: a new post ships with its own): native-grid pixel art in the OG palette only (`scripts/og-palette.mjs`), generated with agy’s image model and cleaned to native size with `node scripts/og-art.mjs <input.png> <slug> [cell]` (the cell size in px when detection picks a few px on a generated image) before `npm run og:images`, never a fake screenshot or photo. The set reads as one family: one iconic object linked by one-cell lines to two or three small square nodes, blues dominant with lavender and peach accents, about 20–30 cells on its longer side (a cover twice as fine, or a flat mostly white composition, stands out; issue #783). On the card every cover gets the same 288px box, centred on the title and byline.
 
-A new section gets **one** idea in this family, not a new visual language. Every page carries at least one (the blog index has its terminal sprite and, on desktop, a stepped project preview card on hover for rows linked to a project via `effects/blog-preview.ts`; case studies carry the stepped architecture diagram `app-case-diagram`, issue #645): a page with none reads as a template.
+A new section gets **one** idea in this family, not a new visual language. Every page carries at least one (the blog index has its terminal sprite and always-visible pixel art covers for every post, integer-scaled with `image-rendering: pixelated` on `--cover-bg`, reused in the article header; case studies carry the stepped architecture diagram `app-case-diagram`, issue #645): a page with none reads as a template.
 
 ## Motion rules
 

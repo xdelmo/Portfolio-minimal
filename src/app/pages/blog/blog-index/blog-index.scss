@@ -1,3 +1,5 @@
+    @use 'styles/breakpoints' as bp;
+
     .blog {
       display: grid;
       gap: var(--space-8);
@@ -26,64 +28,100 @@
     .post-item {
       position: relative;
       display: grid;
-      gap: var(--space-2);
+      grid-template-columns: 72px minmax(0, 1fr);
+      column-gap: var(--space-2);
+      row-gap: var(--space-1);
       padding-top: var(--space-4);
       border-top: 1px solid var(--rule);
     }
     .post-item:hover {
       border-top-color: var(--fg);
     }
-    .post-item > :not(.post-preview) {
+    .post-item > :not(.post-cover) {
       max-width: var(--measure);
       margin: 0;
+      min-width: 0;
     }
-    .post-preview {
-      display: none;
-    }
-    @media (min-width: 1024px) and (hover: hover) {
-      .post-preview {
-        position: absolute;
-        top: var(--space-4);
-        right: 0;
-        display: grid;
-        place-items: center;
-        width: 240px;
-        aspect-ratio: 3 / 2;
-        overflow: hidden;
-        border: 2px solid var(--fg);
-        background: var(--surface);
-        box-shadow: 4px 4px 0 var(--fg);
-        pointer-events: none;
-        opacity: 0;
-        translate: calc(var(--px, 0) * 1px) calc(var(--py, 0) * 1px);
-      }
-      .post-item:hover .post-preview,
-      .post-item:focus-within .post-preview {
-        opacity: 1;
-      }
-      .preview-shot {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-    }
-    @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .post-preview {
-        transition: opacity 160ms steps(3);
-      }
-    }
-    @media (forced-colors: active) {
-      .post-preview {
-        border-color: CanvasText;
-        box-shadow: none;
-      }
+    .post-cover {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      width: 72px;
+      height: 72px;
+      align-self: start;
     }
     .post-meta-row {
+      grid-column: 2;
+      grid-row: 1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-2);
+    }
+    h2 {
+      grid-column: 2;
+      grid-row: 2;
+      font-size: var(--step-2);
+      margin: 0;
+      line-height: 1.2;
+      display: grid;
+      justify-items: start;
+    }
+    .desc {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      color: var(--fg-muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .post-action {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: var(--space-1);
+    }
+    @media (max-width: 18em) {
+      .post-item {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .post-cover,
+      .post-meta-row,
+      h2,
+      .desc,
+      .post-action {
+        grid-column: 1;
+        grid-row: auto;
+      }
+    }
+    @include bp.up(lg) {
+      .post-item {
+        grid-template-columns: minmax(0, var(--measure)) 160px;
+        justify-content: space-between;
+        column-gap: var(--space-6);
+        row-gap: var(--space-2);
+      }
+      .post-meta-row {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      h2 {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .desc {
+        grid-column: 1;
+        grid-row: 3;
+      }
+      .post-action {
+        grid-column: 1;
+        grid-row: 4;
+      }
+      .post-cover {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        width: 160px;
+        height: 160px;
+        align-self: center;
+      }
     }
     .meta {
       display: inline-flex;
@@ -125,14 +163,6 @@
       border-color: var(--fg);
       color: var(--fg);
     }
-    h2 {
-      font-size: var(--step-2);
-      margin: 0;
-      line-height: 1.2;
-      /* the title link is a grid item, so its .touch-line reaches 44px whatever the font (issue #602) */
-      display: grid;
-      justify-items: start;
-    }
     .title-link {
       color: var(--fg);
       text-decoration: none;
@@ -141,14 +171,6 @@
       text-decoration: underline;
       text-decoration-thickness: 2px;
       text-underline-offset: 4px;
-    }
-    .desc {
-      color: var(--fg-muted);
-      line-height: 1.55;
-      margin: 0;
-    }
-    .post-action {
-      margin-top: var(--space-1);
     }
     .read-link {
       display: inline-flex;

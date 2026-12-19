@@ -16,7 +16,7 @@ describe('app routes', () => {
         provideRouter(routes, withComponentInputBinding()),
         { provide: IMAGE_LOADER, useValue: workImageLoader },
         { provide: CONTENT, useValue: CONTENT_EN },
-        { provide: BLOG, useValue: [{ slug: 'server-side-tables', title: 'Ten records is easy, ten thousand is engineering', description: 'Notes on tables.', date: '2026-03-02', dateLabel: '2 March 2026', minutes: 4, parts: [{ html: '<p>Body.</p>' }] }] },
+        { provide: BLOG, useValue: [{ slug: 'server-side-tables', title: 'Ten records is easy, ten thousand is engineering', description: 'Notes on tables.', date: '2026-03-02', dateLabel: '2 March 2026', minutes: 4, cover: { src: 'data:image/png;base64,iVBORw0KGgo=', width: 20, height: 20 }, parts: [{ html: '<p>Body.</p>' }] }] },
       ],
     });
     const harness = await RouterTestingHarness.create(url);

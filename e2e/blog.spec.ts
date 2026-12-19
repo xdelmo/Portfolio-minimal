@@ -188,8 +188,6 @@ test('the blog keeps still with reduced motion and follows the design system', a
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/blog/');
   await expect(page.locator('.post-item').first()).toHaveCSS('transition-duration', '0s');
-  const preview = page.locator('.post-item .post-preview').first();
-  if (await preview.count()) await expect(preview).toHaveCSS('transition-duration', '0s');
   const tag = page.locator('.project-tag').first();
   await expect(tag).toHaveCSS('transition-duration', '0s');
   expect((await tag.boundingBox())?.height).toBeGreaterThanOrEqual(32);
@@ -220,18 +218,86 @@ test('the blog keeps still with reduced motion and follows the design system', a
   }
 });
 
-test('hovering a linked blog row reveals the project preview on desktop only (issue #641)', async ({ page, isMobile }) => {
-  await page.goto('/en/blog/');
-  const item = page.locator('.post-item', { has: page.locator('.post-preview') }).first();
-  const preview = item.locator('.post-preview');
-  await expect(preview).toBeAttached();
-  if (isMobile) {
-    await expect(preview).toBeHidden();
-    return;
+test('every blog post shows its pixel art cover with integer scaling and no extra focus stops (issue #842)', async ({ page }) => {
+  for (const url of ['/en/blog/', '/it/blog/']) {
+    await page.goto(url);
+    const items = page.locator('.post-item');
+    await expect(items).toHaveCount(POST_COUNT);
+    const checks = await items.evaluateAll((rows) =>
+      rows.map((row) => {
+        const host = row.querySelector('app-blog-cover');
+        const img = host?.querySelector('img');
+        if (!host || !img) return { ok: false, reason: 'missing' };
+        const rect = img.getBoundingClientRect();
+        const style = getComputedStyle(img);
+        const wRatio = rect.width / img.naturalWidth;
+        const hRatio = rect.height / img.naturalHeight;
+        const focusable = host.querySelectorAll('a, button, [tabindex]').length;
+        return {
+          ok:
+            img.complete &&
+            img.naturalWidth > 0 &&
+            img.getAttribute('alt') === '' &&
+            host.getAttribute('aria-hidden') === 'true' &&
+            focusable === 0 &&
+            style.imageRendering === 'pixelated' &&
+            Math.abs(wRatio - Math.round(wRatio)) < 0.01 &&
+            Math.abs(hRatio - Math.round(hRatio)) < 0.01 &&
+            Math.round(wRatio) === Math.round(hRatio) &&
+            rect.width > 0,
+          wRatio,
+          hRatio,
+          imageRendering: style.imageRendering,
+          focusable,
+        };
+      }),
+    );
+    expect(checks.every((c) => c.ok), JSON.stringify(checks)).toBe(true);
   }
+});
+
+test('phone blog index and article keep height and fold budgets with covers visible (issue #842)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/it/blog/');
+  const indexMetrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    scrollHeight: document.documentElement.scrollHeight,
+  }));
+  expect(indexMetrics.scrollWidth).toBeLessThanOrEqual(indexMetrics.innerWidth);
+  expect(indexMetrics.scrollHeight).toBeLessThanOrEqual(5611);
+
+  await page.goto('/it/blog/signals-in-production');
+  const articleMetrics = await page.evaluate(() => {
+    const h1 = document.querySelector('h1');
+    const time = document.querySelector('.meta time');
+    const cover = document.querySelector('.article-cover');
+    if (!h1 || !time || !cover) return null;
+    const coverRect = cover.getBoundingClientRect();
+    return {
+      h1Bottom: h1.getBoundingClientRect().bottom,
+      timeBottom: time.getBoundingClientRect().bottom,
+      coverBottom: coverRect.bottom,
+      coverHeight: coverRect.height,
+    };
+  });
+  expect(articleMetrics).not.toBeNull();
+  expect(articleMetrics?.coverHeight ?? 0).toBeGreaterThan(0);
+  expect(articleMetrics?.coverBottom ?? Infinity).toBeLessThanOrEqual(844);
+});
+
+test('desktop article header places the pixel art cover to the right of the title (issue #842)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop layout only');
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(page.locator('.blog[data-motion]')).toHaveAttribute('data-motion', 'ready');
-  await expect(preview).toHaveCSS('opacity', '0');
-  await item.hover();
-  await expect(preview).toHaveCSS('opacity', '1');
+  await page.goto('/en/blog/signals-in-production');
+  const boxes = await page.evaluate(() => {
+    const h1 = document.querySelector('h1');
+    const cover = document.querySelector('.article-cover');
+    if (!h1 || !cover) return null;
+    const h1Box = h1.getBoundingClientRect();
+    const coverBox = cover.getBoundingClientRect();
+    return { h1Right: h1Box.right, coverLeft: coverBox.left };
+  });
+  expect(boxes).not.toBeNull();
+  expect(boxes?.coverLeft ?? 0).toBeGreaterThanOrEqual(boxes?.h1Right ?? Infinity);
 });

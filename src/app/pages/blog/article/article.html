@@ -22,6 +22,7 @@
             </p>
             <app-copy-button [value]="currentHref" buttonClass="action-btn" i18n-label="@@blog.copyLink" label="Copy link" i18n-status="@@blog.linkCopiedStatus" status="Post link copied to clipboard" />
           </div>
+          <app-blog-cover class="article-cover" [cover]="a.cover" [smallBox]="96" [largeBox]="160" />
         </header>
         <div class="prose">
           @for (part of a.parts; track $index) {

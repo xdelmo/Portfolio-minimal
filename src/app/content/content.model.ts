@@ -23,6 +23,18 @@ export interface ProjectImage {
   alt: string;
   width: number;
   height: number;
+  mobileSrc?: string;
+  mobileWidth?: number;
+  mobileHeight?: number;
+}
+
+export type CaseShotPlacement = 'context' | 'architecture' | 'outcome' | `decision:${number}`;
+
+export interface CaseShot {
+  placement: CaseShotPlacement;
+  caption: string;
+  images: readonly ProjectImage[];
+  layout?: 'single' | 'strip';
 }
 
 export interface Decision {
@@ -40,6 +52,7 @@ export interface CaseStudyBody {
   architecture: readonly string[];
   decisions: readonly Decision[];
   outcome: string;
+  shots?: readonly CaseShot[];
 }
 
 export interface Project {

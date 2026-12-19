@@ -29,6 +29,17 @@ describe('CaseStudy', () => {
     expect(el.querySelector('#architecture app-case-diagram')).not.toBeNull();
   });
 
+  it('sets the project tint attribute, renders mobile picture sources, and keeps only the lead image high priority', async () => {
+    const el = await render('apexflow');
+    expect(el.querySelector('.case-shell')?.getAttribute('data-project')).toBe('apexflow');
+    const leadSource = el.querySelector('picture > source');
+    expect(leadSource?.getAttribute('media')).toBe('(max-width: 767px)');
+    expect(leadSource?.getAttribute('srcset')).toContain('apexflow-mobile-390.webp 390w');
+    expect(el.querySelectorAll('app-case-shot')).toHaveLength(3);
+    expect(el.querySelectorAll('app-case-shot img[fetchpriority="high"]')).toHaveLength(0);
+    expect(el.querySelector('img.shot')?.getAttribute('fetchpriority')).toBe('high');
+  });
+
   it('says whose project it is before the details, and ends with a way to get in touch (#229)', async () => {
     const el = await render('apexflow');
     expect(el.querySelector('.intro .role')?.textContent).toBe(CONTENT_EN.projects[0].role);

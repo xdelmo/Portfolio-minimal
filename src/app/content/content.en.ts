@@ -62,6 +62,9 @@ export const CONTENT_EN: SiteContent = {
         alt: 'The ApexFlow dashboard home: four KPI cards for revenue, pending orders, active and total customers, a monthly revenue chart for 2026, and lists of the latest orders, top customers by revenue and expiring subscriptions, beside the navigation sidebar',
         width: 1536,
         height: 1024,
+        mobileSrc: 'images/work/apexflow-mobile.webp',
+        mobileWidth: 780,
+        mobileHeight: 520,
       },
       caseStudy: {
         context: [
@@ -101,6 +104,47 @@ export const CONTENT_EN: SiteContent = {
         ],
         outcome:
           'I graduated in April 2026 with ApexFlow as my thesis. The live demo has one-click demo accounts for an admin and a regular user.',
+        shots: [
+          {
+            placement: 'context',
+            caption: 'The Orders table paginator shows only the first 10 of 57 items: the browser never downloads the full list.',
+            images: [
+              {
+                src: 'images/work/apexflow-pagination.webp',
+                alt: 'PrimeNG paginator bar reading “Mostrando da 1 a 10 di 57 elementi” with page buttons 1 to 6 and a rows-per-page selector set to 10',
+                width: 1242,
+                height: 90,
+              },
+            ],
+          },
+          {
+            placement: 'architecture',
+            caption: 'The same Orders table at phone width, with horizontal scroll kept inside the table container.',
+            images: [
+              {
+                src: 'images/work/apexflow-table-phone.webp',
+                alt: 'ApexFlow Orders table on a 390px phone screen with header controls, search field, and the first order rows visible',
+                width: 390,
+                height: 844,
+              },
+            ],
+          },
+          {
+            placement: 'decision:1',
+            caption: 'Sorting by Total and opening the Customer filter (“Chiara”) both run through TablePaginationState with one API call.',
+            images: [
+              {
+                src: 'images/work/apexflow-orders.webp',
+                alt: 'ApexFlow Orders table sorted by the Totale column with the Cliente column filter popover open and “Chiara” typed into the input',
+                width: 1536,
+                height: 1024,
+                mobileSrc: 'images/work/apexflow-orders-mobile.webp',
+                mobileWidth: 760,
+                mobileHeight: 506,
+              },
+            ],
+          },
+        ],
       },
     },
     {
@@ -117,6 +161,9 @@ export const CONTENT_EN: SiteContent = {
         alt: "PokèVerba’s daily Pokémon crossword with two words filled in: the grid, the across and down clues, the region tabs and the catch streak, caught and token counters",
         width: 1536,
         height: 1024,
+        mobileSrc: 'images/work/pokeverba-mobile.webp',
+        mobileWidth: 780,
+        mobileHeight: 520,
       },
       caseStudy: {
         context:
@@ -142,6 +189,44 @@ export const CONTENT_EN: SiteContent = {
           },
         ],
         outcome: 'Live at sbustiamobro.it and at version 1.18 in October 2026, with a regional crossword, coins and achievements.',
+        shots: [
+          {
+            placement: 'architecture',
+            caption: 'The React crossword embedded inside the WordPress site on a phone screen.',
+            images: [
+              {
+                src: 'images/work/pokeverba-phone.webp',
+                alt: 'PokèVerba daily crossword on a phone screen showing the grid, region tabs, and score counters stacked vertically',
+                width: 412,
+                height: 824,
+              },
+            ],
+          },
+          {
+            placement: 'decision:0',
+            caption: 'The grid only knows word lengths until the API checks a whole word such as “CARKOL”.',
+            images: [
+              {
+                src: 'images/work/pokeverba-check.webp',
+                alt: 'Close-up of the PokèVerba crossword grid with the word CARKOL filled in and numbered clue cells around it',
+                width: 840,
+                height: 560,
+              },
+            ],
+          },
+          {
+            placement: 'decision:1',
+            caption: 'Every across and down clue is generated from facts like type, generation, height, and weight, with no official text.',
+            images: [
+              {
+                src: 'images/work/pokeverba-clues.webp',
+                alt: 'Close-up of the PokèVerba across and down clue lists describing Pokémon using generation, type, weight, and height facts',
+                width: 840,
+                height: 560,
+              },
+            ],
+          },
+        ],
       },
     },
     {
@@ -159,6 +244,9 @@ export const CONTENT_EN: SiteContent = {
         alt: 'The closed invitation up close: a lace envelope scattered with pearls, sealed with a burgundy wax seal engraved G&L',
         width: 1536,
         height: 1024,
+        mobileSrc: 'images/work/wedding-invite-mobile.webp',
+        mobileWidth: 780,
+        mobileHeight: 520,
       },
       caseStudy: {
         context:
@@ -185,6 +273,52 @@ export const CONTENT_EN: SiteContent = {
         ],
         outcome:
           'The real invitation belongs to my friends and stays private; the public demo on Vercel shows the same invitation with sample names.',
+        shots: [
+          {
+            placement: 'architecture',
+            layout: 'strip',
+            caption: 'Three of the eleven vertical scroll-snap slides on a phone: Programme, Location, and RSVP.',
+            images: [
+              {
+                src: 'images/work/wedding-slide-1.webp',
+                alt: 'Wedding 3D Invite phone slide showing the day’s Programme timeline on an ivory background with burgundy accents',
+                width: 390,
+                height: 844,
+              },
+              {
+                src: 'images/work/wedding-slide-2.webp',
+                alt: 'Wedding 3D Invite phone slide showing the Location details and venue directions',
+                width: 390,
+                height: 844,
+              },
+              {
+                src: 'images/work/wedding-slide-3.webp',
+                alt: 'Wedding 3D Invite phone slide showing the RSVP confirmation form',
+                width: 390,
+                height: 844,
+              },
+            ],
+          },
+          {
+            placement: 'decision:1',
+            layout: 'strip',
+            caption: 'From the closed 3D lace envelope to the opened invitation card, where the Three.js render loop stops.',
+            images: [
+              {
+                src: 'images/work/wedding-seq-1.webp',
+                alt: 'Wedding 3D Invite on a phone showing the closed lace envelope with pearls and burgundy wax seal',
+                width: 390,
+                height: 844,
+              },
+              {
+                src: 'images/work/wedding-seq-2.webp',
+                alt: 'Wedding 3D Invite on a phone showing the opened invitation card after the 3D envelope animation finishes',
+                width: 390,
+                height: 844,
+              },
+            ],
+          },
+        ],
       },
     },
   ],

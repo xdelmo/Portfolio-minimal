@@ -35,6 +35,12 @@ export function homeMarkdown(c, locale) {
 
 export function projectMarkdown(p, c, locale) {
   const l = LABELS[locale];
+  const captionsAt = (placement) =>
+    (p.caseStudy.shots ?? []).filter((s) => s.placement === placement).map((s) => s.caption);
+  const contextBody =
+    typeof p.caseStudy.context === 'string'
+      ? p.caseStudy.context
+      : p.caseStudy.context.map((item) => `**${item.label}:** ${item.text}`).join('\n\n');
   return `${[
     `# ${p.title}`,
     p.result,
@@ -43,13 +49,18 @@ export function projectMarkdown(p, c, locale) {
     `## ${l.links}`,
     [...(p.demoUrl ? [`- Demo: ${p.demoUrl}`] : []), ...p.repos.map((r) => `- [${r.label}](${r.url})`)].join('\n'),
     `## ${l.context}`,
-    typeof p.caseStudy.context === 'string' ? p.caseStudy.context : p.caseStudy.context.map((c) => `**${c.label}:** ${c.text}`).join('\n\n'),
+    contextBody,
+    ...captionsAt('context'),
     `## ${l.architecture}`,
     list(p.caseStudy.architecture, (a) => `- ${a}`),
+    ...captionsAt('architecture'),
     `## ${l.decisions}`,
-    p.caseStudy.decisions.map((d) => `### ${d.title}\n\n${d.body}`).join('\n\n'),
+    p.caseStudy.decisions
+      .map((d, i) => [`### ${d.title}`, d.body, ...captionsAt(`decision:${i}`)].join('\n\n'))
+      .join('\n\n'),
     `## ${l.outcome}`,
     p.caseStudy.outcome,
+    ...captionsAt('outcome'),
     `${c.person.name}, ${c.person.role}: ${url(locale)}`,
   ].join('\n\n')}\n`;
 }

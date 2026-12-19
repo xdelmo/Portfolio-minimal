@@ -20,6 +20,7 @@
 }
 
 .shot-frame {
+  position: relative;
   padding: var(--space-2);
   border: 1px solid var(--rule);
   background: var(--case-tint, var(--surface));

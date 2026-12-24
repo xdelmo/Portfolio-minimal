@@ -17,6 +17,7 @@ Gli e2e partono dal sito buildato, su un server dedicato alla porta 4300 che si 
 ## Mentre si lavora
 
 - Esegui solo il test toccato (un file, `--project=chromium`); `npm run verify` resta il controllo finale.
+- `npm run look -- <pagina> [selettore]` fotografa quel punto del sito buildato a 390 e 1280px nei due temi, in un solo foglio (`test-results/look.jpg`).
 - Giudica ogni controllo dal suo exit code, non dall'output: in `a && b` un `a` che fallisce salta `b` senza dire nulla.
 - Prima di cambiare un template, cerca negli e2e gli attributi e i testi che cambi.
 - Un controllo nuovo o cambiato (pulsante, link, dialog, toggle) arriva con un e2e che lo raggiunge e lo usa da tastiera tramite `getByRole` e il suo nome accessibile: axe trova solo i problemi statici. Un nuovo tipo di pagina va nella lista di `e2e/keyboard.spec.ts`.

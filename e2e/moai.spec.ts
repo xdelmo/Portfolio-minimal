@@ -955,7 +955,7 @@ test.describe('the gags', () => {
       localStorage.setItem('explored', JSON.stringify(read));
     }, SLUGS.slice(1));
     await ready(page, study);
-    await expect(page.getByRole('status')).toHaveText('Achievement unlocked: Explorer');
+    await expect(page.locator('.unlock[role="status"]')).toHaveText('Achievement unlocked: Explorer');
     await expect(line(page)).toHaveText('You read them all. Respect.');
   });
 });

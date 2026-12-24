@@ -21,6 +21,7 @@ jobs:
   changes:
     name: Detect Changes
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -70,6 +71,7 @@ jobs:
     name: Lint & Unit Tests
     needs: changes
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - if: needs.changes.outputs.full_check == 'true'
@@ -98,13 +100,14 @@ jobs:
       - if: needs.changes.outputs.full_check != 'true'
         run: node scripts/handbook-check.mjs
       - if: needs.changes.outputs.full_check != 'true'
-        run: node --test scripts/agent-rules.test.mjs scripts/branch-name.test.mjs scripts/ci-changes.test.mjs scripts/handbook-check.test.mjs scripts/inline-size.test.mjs scripts/workflow-inputs.test.mjs
+        run: node --test scripts/agent-rules.test.mjs scripts/branch-name.test.mjs scripts/ci-changes.test.mjs scripts/handbook-check.test.mjs scripts/inline-size.test.mjs scripts/workflow-inputs.test.mjs scripts/workflow-timeouts.test.mjs
 
   build:
     name: Build
     needs: changes
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       pw_version: ${{ steps.pw.outputs.version }}
     steps:
@@ -128,6 +131,7 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.lhci == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -160,6 +164,7 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -270,6 +275,7 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.e2e_changed == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -337,6 +343,7 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -387,6 +394,7 @@ jobs:
     if: always()
     needs: [changes, check, build, lhci, e2e, e2e-changed]
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1

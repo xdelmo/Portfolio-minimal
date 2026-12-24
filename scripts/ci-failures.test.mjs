@@ -14,3 +14,8 @@ test('without a Playwright failure it shows what came before the first error', (
   const log = ['start', 'domutils  <=4.0.2', '##[error]Process completed with exit code 1.', 'Post job cleanup.'].map(at).join('\n');
   assert.deepEqual(failureLines(log), ['start', 'domutils  <=4.0.2', '##[error]Process completed with exit code 1.']);
 });
+
+test('shows every error line of a step, not only the first', () => {
+  const log = ['look.mjs', '##[error]  26:5 no-undef', '##[error]  27:5 no-undef', 'Post job cleanup.'].map(at).join('\n');
+  assert.deepEqual(failureLines(log), ['look.mjs', '##[error]  26:5 no-undef', '##[error]  27:5 no-undef']);
+});

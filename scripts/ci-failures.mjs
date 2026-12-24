@@ -12,7 +12,8 @@ export function failureLines(log) {
   if (first !== -1) return [...new Set(lines.slice(first).filter((line) => USEFUL.test(line)))].map((line) => line.slice(0, 240));
   const error = lines.findIndex((line) => line.startsWith('##[error]'));
   if (error === -1) return lines.slice(-25);
-  return lines.slice(Math.max(0, error - 25), error + 1).map((line) => line.slice(0, 240));
+  const last = lines.findLastIndex((line) => line.startsWith('##[error]'));
+  return lines.slice(Math.max(0, error - 25), Math.min(last + 1, error + 40)).map((line) => line.slice(0, 240));
 }
 
 function gh(...args) {

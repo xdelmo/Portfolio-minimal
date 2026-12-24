@@ -23,13 +23,13 @@ const browser = await chromium.launch();
 async function shoot(view) {
   const context = await browser.newContext(view);
   await context.addInitScript(() => {
-    sessionStorage.setItem('intro', '1');
-    sessionStorage.setItem('smooth-scroll', 'off');
-    localStorage.setItem('moai-waved', '1');
+    globalThis.sessionStorage.setItem('intro', '1');
+    globalThis.sessionStorage.setItem('smooth-scroll', 'off');
+    globalThis.localStorage.setItem('moai-waved', '1');
   });
   const page = await context.newPage();
   await page.goto(`http://localhost:${PORT}${path}`);
-  await page.waitForFunction(() => !document.querySelector('[data-motion="pending"]'));
+  await page.waitForFunction(() => !globalThis.document.querySelector('[data-motion="pending"]'));
   if (selector) await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForTimeout(2500);
   const image = await page.screenshot({ type: 'jpeg', quality: 85 });
@@ -38,15 +38,15 @@ async function shoot(view) {
 }
 
 try {
-  for (let tries = 0; !(await fetch(`http://localhost:${PORT}/en/`).catch(() => null))?.ok; tries++) {
+  for (let tries = 0; !(await globalThis.fetch(`http://localhost:${PORT}/en/`).catch(() => null))?.ok; tries++) {
     if (tries === 50 || server.exitCode !== null) throw new Error(`the server did not start on port ${PORT}`);
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 200));
   }
   const images = await Promise.all(VIEWS.map(shoot));
   const sheet = await browser.newPage({ viewport: { width: 1426, height: 400 } });
   const [phoneLight, phoneDark, ...desktop] = images;
   await sheet.setContent(`<style>body{margin:8px;display:flex;gap:8px;background:#888}body>img{height:808px}div{display:grid;gap:8px}div img{width:640px;display:block}</style>${phoneLight}${phoneDark}<div>${desktop.join('')}</div>`);
-  await sheet.waitForFunction(() => [...document.images].every((img) => img.complete));
+  await sheet.waitForFunction(() => [...globalThis.document.images].every((img) => img.complete));
   mkdirSync(join(root, 'test-results'), { recursive: true });
   await sheet.screenshot({ path: out, type: 'jpeg', quality: 85, fullPage: true });
   console.log('look: test-results/look.jpg (phone light, phone dark, desktop light, desktop dark)');

@@ -111,9 +111,12 @@ export const CONTENT_EN: SiteContent = {
             images: [
               {
                 src: 'images/work/apexflow-pagination.webp',
-                alt: 'PrimeNG paginator bar reading “Mostrando da 1 a 10 di 57 elementi” with page buttons 1 to 6 and a rows-per-page selector set to 10',
+                alt: 'PrimeNG paginator bar reading “Mostrando da 1 a 10 di 57 elementi” with page buttons 1 to 5 and a rows-per-page selector set to 10',
                 width: 1242,
                 height: 90,
+                mobileSrc: 'images/work/apexflow-pagination-mobile.webp',
+                mobileWidth: 712,
+                mobileHeight: 312,
               },
             ],
           },

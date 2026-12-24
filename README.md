@@ -38,6 +38,7 @@ The technical handbook (in Italian: architecture, technical decisions, developer
 
 ## On the blog
 
+- [The flaky test was right](https://www.emanueledelmonte.it/en/blog/flaky-test-real-bug)
 - [Architecting this portfolio with Angular 22](https://www.emanueledelmonte.it/en/blog/inside-angular-portfolio)
 - [Shipping a portfolio with AI agents and a CI gate](https://www.emanueledelmonte.it/en/blog/shipping-with-ai-agents)
 - [Fact-checking my own blog against the code](https://www.emanueledelmonte.it/en/blog/fact-checking-my-blog)
@@ -58,15 +59,16 @@ The design spec keeps a dated list of changes: [docs/superpowers/specs/2026-10-0
 - **Background music**: a speaker toggle in the header (and the phone menu) plays a generative 8-bit ambient, off by default: slow pads and random pentatonic bells in a long echo, synthesised live with Web Audio, no audio files. The synth is a lazy chunk fetched on the first press; it hushes in background tabs and with the motion pause.
 - **The About in numbers**: a row of big figures, only true facts, that count up as they scroll in.
 - **A pixel thread**: on the home page an accent line grows down the left margin with the scroll and lights a node at each section; the coloured bands grow a crumbling seam of pixels above their edge, which crumbles away again as it scrolls out under the header (one `PixelDissolve` component, a few SVG paths each). On phones the pixel field opens the page, experience entries pile up as sticky cards, the tool levels step in as rows and a sideways swipe turns the moai. The About opens with one statement that lights up word by word.
-- **Press start**: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A), five quick taps on the logo or the "Press start" key in the footer opens a player card: class, level, experience points to the next role and three achievements drawn as 16 × 16 pixel items. A native modal in a lazy chunk (`src/app/game/`).
+- **Press start**: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A), five quick taps on the logo or the "Press start" key in the footer opens a player card: class, level, experience points to the next role and four achievements drawn as 16 × 16 pixel items (Explorer is earned by reading every case study; the Konami code unlocks a fifth). The Pause card also hides a pixel cloud to shape with two sliders and save as a PNG, drawn in the browser. A native modal in a lazy chunk (`src/app/game/`).
 - **Voxel moai**: a Three.js `InstancedMesh` loaded only when it scrolls into view; on desktop it also stands in the bottom-right corner of every other page (phones and tablets meet it only on the home). A prerendered still image takes its place with reduced motion, a data saver (`prefers-reduced-data`), missing WebGL or a failed download.
-- **Case studies**: an index whose pixel thread tracks reading progress (a reading bar on phones), interactive stepped architecture diagrams, and a stepped card that previews the next project as the page ends.
+- **Case studies**: an index whose pixel thread tracks reading progress (a reading bar on phones), interactive stepped architecture diagrams (ApexFlow's counts the rows sent to the browser), real product screenshots beside the choices they explain, with their own crops for phones, and a stepped card that previews the next project as the page ends.
+- **How this site is built**: a section on the home page with three checks CI really enforces, on speed, accessibility and browsers.
 - **Nutella on the 404**: a voxel chihuahua drawn like the moai. Her still render is there from the first paint, Three.js loads once she is in view, hovering a move shifts her mood and a click or tap on her makes her bark.
 - **Forced colours**: in Windows High Contrast the rules, markers and pixel seams keep visible system colours.
 - **Search and AI agents**: JSON-LD graph per page, sitemap with hreflang, `llms.txt` and a Markdown copy of every page generated from the same content files, Open Graph image per page and language.
 - **Netlify**: language redirect on `/` (with the `nf_lang` cookie from the language switch), per-locale 404s, legacy Gatsby URLs, and a generated `_redirects` that serves case studies at their canonical URL without a trailing-slash 301. Pull request preview: `https://deploy-preview-<n>--emanueledelmonte.netlify.app`.
 - **Privacy**: no analytics, no third-party scripts; `/privacy` (linked from the footer, `noindex`) lists exactly what the browser keeps (the `nf_lang` cookie, three local storage entries, and four session storage entries). Update it before adding any analytics.
-- **Quality gates**: strict ESLint, Vitest, Playwright with axe (WCAG 2.2 AA, both themes) on Chromium, Firefox, WebKit and mobile emulation, Lighthouse CI, `npm audit` on production dependencies, CodeQL, weekly Dependabot updates and a Claude review on every pull request.
+- **Quality gates**: strict ESLint, Vitest, Playwright with axe (WCAG 2.2 AA, both themes) on Chromium, Firefox, WebKit and mobile emulation, Lighthouse CI, `npm audit` on production dependencies, CodeQL and a Claude review on every pull request.
 
 ## License
 

@@ -33,6 +33,6 @@ Sul 404 c'è Nutella, una chihuahua a voxel disegnata come il moai. La sua immag
 
 ## Press start
 
-Il codice Konami, cinque tocchi sul logo o il tasto «Press start» nel footer aprono un player card: classe, livello, punti esperienza e tre achievement disegnati come oggetti 16 × 16. È un modale nativo in un chunk lazy (`src/app/game/`), una ricompensa nascosta che non sta mai in mezzo.
+Il codice Konami, cinque tocchi sul logo o il tasto «Press start» nel footer aprono un player card: classe, livello, punti esperienza e quattro achievement disegnati come oggetti 16 × 16 (Explorer si guadagna leggendo tutti i case study; il codice Konami ne sblocca un quinto). È un modale nativo in un chunk lazy (`src/app/game/`), una ricompensa nascosta che non sta mai in mezzo.
 
 Dentro la scheda «Pausa» si può creare una nuvola di pixel: due cursori, vento e grandezza dei pixel, e un pulsante che la salva come PNG. La disegna lo stesso codice della nuvola dell'hero (`src/app/pixel-field/`) e l'immagine nasce nel browser: non viene inviato niente.

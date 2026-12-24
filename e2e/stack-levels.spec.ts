@@ -2,7 +2,7 @@ import { expect, test, type Page } from './fixtures';
 
 const ready = (page: Page) => expect(page.locator('app-home [data-motion]')).toHaveAttribute('data-motion', 'ready');
 const toMiddle = (page: Page) =>
-  page.locator('#stack .levels').evaluate((el) => {
+  page.locator('#stack .levels').evaluate((el: HTMLElement) => {
     window.scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2);
   });
 const shifts = (page: Page) => page.locator('#stack .level ul').evaluateAll((els) => els.map((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).m41)));

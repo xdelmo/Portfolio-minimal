@@ -19,7 +19,7 @@ npm start   # entrambi i dev server: http://localhost:4200
 | `npm run build` | prerender di entrambe le lingue in `dist/portfolio/browser/{en,it}` più sitemap e robots |
 | `npm run verify:quick` | lint, test unitari e test degli script, circa un minuto |
 | `npm run verify` | l'intero gate della CI: lint, unit, script, build, e2e |
-| `npm run lint` | ESLint strict, zero warning |
+| `npm run lint` | ESLint strict, zero warning, e controllo dei tipi degli e2e |
 | `npx ng test --no-watch` | test unitari (Vitest) |
 | `npm run e2e` | Playwright sul sito già buildato |
 | `npm run e2e:webkit` | WebKit e iPhone nell'immagine Playwright della CI, via Docker |

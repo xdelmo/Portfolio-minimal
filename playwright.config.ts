@@ -10,6 +10,7 @@ const webkitAvailable =
 const CHROMIUM_ONLY = [/\/(links|repos|manifest|privacy|fixtures)\.spec\.ts$/];
 const MOBILE_ONLY = [/\/touch\.spec\.ts$/];
 const DESKTOP_ONLY = [/\/idle\.spec\.ts$/];
+const CHROMIUM_GPU = process.platform === 'darwin' && !process.env['CI'] ? { launchOptions: { args: ['--use-angle=metal'] } } : {};
 const QUARANTINE = process.env['QUARANTINE'] === '1';
 
 export default defineConfig({
@@ -31,9 +32,9 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: MOBILE_ONLY },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...CHROMIUM_GPU }, testIgnore: MOBILE_ONLY },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: [...CHROMIUM_ONLY, ...MOBILE_ONLY] },
-    { name: 'android', use: { ...devices['Pixel 7'] }, testIgnore: [...CHROMIUM_ONLY, ...DESKTOP_ONLY] },
+    { name: 'android', use: { ...devices['Pixel 7'], ...CHROMIUM_GPU }, testIgnore: [...CHROMIUM_ONLY, ...DESKTOP_ONLY] },
     ...(webkitAvailable
       ? [
           {

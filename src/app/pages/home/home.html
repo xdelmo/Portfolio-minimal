@@ -60,6 +60,10 @@
       <h2 id="stack-title" i18n="@@home.stack.title">Tools I use</h2>
       <p class="muted" i18n="@@home.stack.lede">Grouped by where I use them: my daily work, my thesis and the web agency, my side projects.</p>
       <app-stack-list [groups]="content.stack" />
+    </section>
+
+    <section id="proof" class="section container band band--pastel" aria-labelledby="proof-title">
+      <app-pixel-dissolve class="seam" data-scrub [cols]="120" [rows]="3" [colors]="aboutSeam" grow="up" />
       <app-site-proof [proof]="content.proof" />
     </section>
 

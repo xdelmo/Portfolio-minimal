@@ -43,3 +43,15 @@ test.describe('without JavaScript', () => {
     });
   }
 });
+
+for (const [path, name, title] of [['/en/', 'Read how I built it', 'How this site is built'], ['/it/', 'Leggi come l’ho costruito', 'Come è fatto questo sito']] as const) {
+  test(`${path} says how the site is built and links the article`, async ({ page }) => {
+    await page.goto(path);
+    const block = page.locator('app-site-proof');
+    await expect(block.getByRole('heading', { name: title })).toBeVisible();
+    await expect(block.getByRole('definition')).toHaveCount(3);
+    await block.getByRole('link', { name }).press('Enter');
+    await expect(page).toHaveURL(/\/blog\/inside-angular-portfolio$/);
+    await expect(page.locator('h1')).toBeVisible();
+  });
+}

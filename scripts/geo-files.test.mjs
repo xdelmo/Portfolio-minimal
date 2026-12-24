@@ -26,6 +26,7 @@ const content = {
   studies: [{ period: '2026', title: 'BSc', org: 'Uni', summary: 'Graduated.' }],
   sideQuests: [{ title: 'Quest', summary: 'Fun.', tags: ['WP'], repo: 'https://github.com/x/quest' }],
   stack: [{ name: 'Front end', items: ['Angular'] }],
+  proof: { title: 'How this site is built', lede: 'Static pages.', checks: [{ label: 'Speed', value: 'At least 90.' }], post: { slug: 'inside', label: 'Read it' } },
 };
 
 test('home markdown starts with the person and lists every section as plain text', () => {

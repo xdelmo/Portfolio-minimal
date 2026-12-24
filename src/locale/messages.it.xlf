@@ -544,6 +544,11 @@
       <trans-unit id="moai.line.found.1" datatype="html"><source>I knew you’d find it.</source><target>Lo sapevo che l’avresti trovato.</target></trans-unit>
       <trans-unit id="moai.line.explorer.1" datatype="html"><source>You read them all. Respect.</source><target>Li hai letti tutti. Rispetto.</target></trans-unit>
       <trans-unit id="moai.line.wake.1" datatype="html"><source>Five more minutes…</source><target>Altri cinque minuti…</target></trans-unit>
+      <trans-unit id="game.cloud.title" datatype="html"><source>Make your own pixel cloud</source><target>Crea la tua nuvola di pixel</target></trans-unit>
+      <trans-unit id="game.cloud.image" datatype="html"><source>Your pixel cloud</source><target>La tua nuvola di pixel</target></trans-unit>
+      <trans-unit id="game.cloud.wind" datatype="html"><source>Wind</source><target>Vento</target></trans-unit>
+      <trans-unit id="game.cloud.cell" datatype="html"><source>Pixel size</source><target>Grandezza dei pixel</target></trans-unit>
+      <trans-unit id="game.cloud.save" datatype="html"><source>Save as PNG</source><target>Salva come PNG</target></trans-unit>
     </body>
   </file>
 </xliff>

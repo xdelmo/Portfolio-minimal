@@ -1,0 +1,56 @@
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--accent-line);
+}
+details[open] summary::before {
+  background: var(--px-6);
+}
+@media (forced-colors: active) {
+  summary::before,
+  details[open] summary::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+summary:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.toy {
+  display: grid;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  margin-block: var(--space-1) var(--space-2);
+}
+label {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--accent-line);
+  cursor: pointer;
+}
+.button {
+  justify-content: center;
+  margin-top: var(--space-1);
+}

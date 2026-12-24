@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { CaseDiagram } from './case-diagram';
-import { caseDiagramFor } from './diagrams';
+import { caseDiagramFor, rowsSent } from './diagrams';
+
+class NoObserver {
+  observe = () => undefined;
+  disconnect = () => undefined;
+}
+vi.stubGlobal('IntersectionObserver', NoObserver);
 
 describe('CaseDiagram', () => {
   it('defaults to the built mode and switches modes on click', async () => {
@@ -13,7 +19,7 @@ describe('CaseDiagram', () => {
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
-    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.diagram-btn')];
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.diagram > .diagram-modes .diagram-btn')];
     expect(buttons).toHaveLength(2);
     expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
     expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
@@ -38,12 +44,20 @@ describe('CaseDiagram', () => {
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
-    el.querySelectorAll<HTMLButtonElement>('.diagram-btn')[0].click();
+    el.querySelectorAll<HTMLButtonElement>('.diagram > .diagram-modes .diagram-btn')[0].click();
     await fixture.whenStable();
-    expect(el.querySelectorAll<HTMLButtonElement>('.diagram-btn')[0].getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelectorAll<HTMLButtonElement>('.diagram > .diagram-modes .diagram-btn')[0].getAttribute('aria-pressed')).toBe('true');
 
     fixture.componentRef.setInput('diagram', second);
     await fixture.whenStable();
-    expect(el.querySelectorAll<HTMLButtonElement>('.diagram-btn')[1].getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelectorAll<HTMLButtonElement>('.diagram > .diagram-modes .diagram-btn')[1].getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('rowsSent', () => {
+  it('sends the whole table to the browser, or at most one page from the server', () => {
+    expect(rowsSent(10_000, 10, false)).toBe(10_000);
+    expect(rowsSent(10_000, 10, true)).toBe(10);
+    expect(rowsSent(4, 10, true)).toBe(4);
   });
 });

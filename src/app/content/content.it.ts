@@ -460,4 +460,14 @@ export const CONTENT_IT: SiteContent = {
     { name: 'In produzione', items: ['Spring Boot', 'Java', 'PostgreSQL', 'Docker', 'Node.js', 'Vitest', 'Playwright', 'ESLint', 'Git'] },
     { name: 'Nei progetti personali', items: ['Next.js', 'React', 'Supabase', 'Tailwind CSS', 'Flutter', 'Python', 'MCP'] },
   ],
+  proof: {
+    title: 'Come è fatto questo sito',
+    lede: 'È un’app Angular pubblicata come pagine statiche. Ogni modifica al codice deve prima superare questi controlli.',
+    checks: [
+      { label: 'Velocità', value: 'Lighthouse dà alla home almeno 90 su 100 per le prestazioni, su un telefono simulato.' },
+      { label: 'Accessibilità', value: 'axe non trova errori WCAG 2.2 AA, nel tema chiaro e in quello scuro.' },
+      { label: 'Browser', value: 'Gli stessi test girano in Chromium, Firefox e WebKit, a misura di desktop e di telefono.' },
+    ],
+    post: { slug: 'inside-angular-portfolio', label: 'Leggi come l’ho costruito' },
+  },
 };

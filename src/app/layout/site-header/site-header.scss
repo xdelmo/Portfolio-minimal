@@ -101,13 +101,22 @@
       display: none;
       align-items: center;
     }
-    // phones: the call to action lives in the menu panel (issue #468); shown in the bar from lg
     .cta {
       display: none;
       flex: none;
+      min-height: 44px;
+      padding-inline: 12px;
+      border-color: var(--fg);
+      background: transparent;
+      color: var(--fg);
+      font-size: var(--step--1);
       white-space: nowrap;
     }
-    // the menu button's bars line up with the right gutter; its 48px target runs on to the edge of the screen (issue #468)
+    @include bp.text-up(sm) {
+      .cta {
+        display: inline-flex;
+      }
+    }
     .menu {
       margin-right: calc(-1 * var(--space-2));
     }
@@ -142,9 +151,11 @@
         letter-spacing: 0.12em;
       }
       .cta {
-        display: inline-flex;
         min-height: 48px;
         padding-inline: var(--space-3);
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--on-accent);
         font-size: inherit;
       }
     }

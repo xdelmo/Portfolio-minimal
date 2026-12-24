@@ -61,7 +61,7 @@ test('while the experience deck is pinned the thread stands still with it, and i
   await page.goto('/en/');
   await expect(page.locator('#experience ol.is-stacked')).toHaveCount(1);
   const pinTop = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.getBoundingClientRect().top ?? 0) + scrollY);
-  const pinLength = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
+  const pinLength = await page.locator('#experience .deck').evaluate((el: HTMLElement) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
   // the experience node sits on its title, and the dashes keep their place on screen
   const sample = () =>
     page.evaluate(() => {
@@ -104,7 +104,7 @@ test.describe('with smooth scroll', () => {
     await page.goto('/en/');
     await expect(page.locator('#experience ol.is-stacked')).toHaveCount(1);
     const pinTop = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.getBoundingClientRect().top ?? 0) + scrollY);
-    const pinLength = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
+    const pinLength = await page.locator('#experience .deck').evaluate((el: HTMLElement) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
     // the largest gap between the node and its title over every frame of a glide
     const glide = (y: number) =>
       page.evaluate(

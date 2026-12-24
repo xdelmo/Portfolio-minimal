@@ -76,9 +76,9 @@ test.describe('parallax under smooth scroll (issue #160)', () => {
   // issue #489: a screenshot fills its frame exactly, unscaled and still, so nothing at its edges is cut
   test('a project screenshot stays still and whole in its frame', async ({ page }) => {
     await page.goto('/en/');
-    const shot = page.locator('#work .media > .shot').first();
+    const shot = page.locator('#work .media .shot').first();
     await shot.evaluate((m) => { window.scrollTo(0, m.getBoundingClientRect().top + window.scrollY - 40); });
-    await settledTop(page, '#work .media > .shot >> nth=0');
+    await settledTop(page, '#work .media .shot >> nth=0');
     const [frame, box] = await shot.evaluate((m) => [(m.closest('.media') ?? m).getBoundingClientRect(), m.getBoundingClientRect()]);
     expect(Math.abs(box.top - frame.top - 1)).toBeLessThan(1.5);
     expect(Math.abs(box.left - frame.left - 1)).toBeLessThan(1.5);

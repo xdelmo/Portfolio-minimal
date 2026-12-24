@@ -1,0 +1,95 @@
+@use 'styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.case-shot {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  min-width: 0;
+  max-width: 50rem;
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .case-shot {
+    margin-right: max(0px, calc(96px - var(--gutter) - (100vw - min(100vw, var(--container) + 2 * var(--gutter))) / 2));
+  }
+}
+
+.shot-frame {
+  position: relative;
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  background: var(--case-tint, var(--surface));
+}
+
+.shot-frame--tall {
+  max-width: 300px;
+}
+
+.shot-picture {
+  display: block;
+  position: relative;
+}
+
+.shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.shot-strip {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  touch-action: manipulation;
+  padding-bottom: var(--space-1);
+}
+
+.shot-strip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shot-strip .shot-frame--tall {
+  flex: 0 0 72%;
+  max-width: 260px;
+  scroll-snap-align: start;
+}
+
+@include bp.up(md) {
+  .shot-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 220px));
+    gap: var(--space-3);
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .shot-strip .shot-frame--tall {
+    flex: auto;
+    max-width: none;
+  }
+}
+
+.shot-caption {
+  max-width: var(--measure);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+@media (forced-colors: active) {
+  .shot-frame {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}

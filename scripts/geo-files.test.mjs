@@ -26,6 +26,7 @@ const content = {
   studies: [{ period: '2026', title: 'BSc', org: 'Uni', summary: 'Graduated.' }],
   sideQuests: [{ title: 'Quest', summary: 'Fun.', tags: ['WP'], repo: 'https://github.com/x/quest' }],
   stack: [{ name: 'Front end', items: ['Angular'] }],
+  proof: { title: 'How this site is built', lede: 'Static pages.', checks: [{ label: 'Speed', value: 'At least 90.' }], post: { slug: 'inside', label: 'Read it' } },
 };
 
 test('home markdown starts with the person and lists every section as plain text', () => {
@@ -47,6 +48,22 @@ test('project markdown has the case-study sections in the page language', () => 
   for (const part of ['## Contesto', '- One', '### Pick A', '## Risultato', '- [Code](https://github.com/x/demo)', 'Demo: https://demo.example']) {
     assert.ok(md.includes(part), part);
   }
+});
+
+test('project markdown includes case-study shot captions under their matching sections', () => {
+  const withShots = {
+    ...project,
+    caseStudy: {
+      ...project.caseStudy,
+      shots: [
+        { placement: 'context', caption: 'Paginator showing 10 of 57.', images: [] },
+        { placement: 'decision:0', caption: 'Filter popover open.', images: [] },
+      ],
+    },
+  };
+  const md = projectMarkdown(withShots, content, 'en');
+  assert.ok(md.includes('## Context\n\nWhy.\n\nPaginator showing 10 of 57.'));
+  assert.ok(md.includes('### Pick A\n\nBecause.\n\nFilter popover open.'));
 });
 
 test('llms.txt links every markdown page of both languages', () => {

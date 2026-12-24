@@ -180,14 +180,20 @@ test.describe('project cards', () => {
     await ready(page);
     const arrow = page.locator('#work .project .media-arrow').first();
     await expect(arrow).toHaveAttribute('data-snap', '');
-    await arrow.scrollIntoViewIfNeeded();
+    const mediaEl = page.locator('#work .project .media').first();
+    const header = await page.locator('app-site-header').boundingBox();
+    const headerBottom = header ? header.y + header.height : 0;
+    await mediaEl.evaluate((el, top) => { window.scrollBy(0, el.getBoundingClientRect().top - top); }, headerBottom + 60);
+    await expect.poll(() => mediaEl.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)).toBeGreaterThanOrEqual(0.99);
     const rest = await arrow.boundingBox();
     if (!rest) throw new Error('no arrow box');
-    // far from the button, low in the picture: the pointer is well below it
-    const media = await page.locator('#work .project .media').first().boundingBox();
+    const media = await mediaEl.boundingBox();
     if (!media) throw new Error('no media box');
-    await page.mouse.move(media.x + media.width / 2, media.y + media.height / 2);
-    await page.mouse.move(media.x + media.width / 3, media.y + media.height * 0.9, { steps: 4 });
+    const vh = page.viewportSize()?.height ?? 720;
+    const midY = Math.min(media.y + media.height / 2, vh - 80);
+    const lowY = Math.min(media.y + media.height * 0.9, vh - 24);
+    await page.mouse.move(media.x + media.width / 2, midY);
+    await page.mouse.move(media.x + media.width / 3, lowY, { steps: 4 });
     const dot = page.locator('.pixel-cursor');
     // the frame is centred on the button and 8px larger, with no transition trailing the pill's growth
     const fit = async () => {
@@ -246,15 +252,17 @@ test.describe('project cards', () => {
     await page.goto('/en/');
     await ready(page);
     const frame = page.locator('#work .project .media').first();
-    await frame.scrollIntoViewIfNeeded();
+    const header = await page.locator('app-site-header').boundingBox();
+    const headerBottom = header ? header.y + header.height : 0;
+    await frame.evaluate((el, top) => { window.scrollBy(0, el.getBoundingClientRect().top - top); }, headerBottom + 20);
     const box = await frame.boundingBox();
     if (!box) throw new Error('no media box');
     const drift = async () => {
       const [x = 0, y = 0] = (await frame.locator('.shot').evaluate((el) => getComputedStyle(el).translate)).split(' ').map(parseFloat);
       return { x, y };
     };
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    // right of and above the centre: the picture moves left and down
+    const vh = page.viewportSize()?.height ?? 720;
+    await page.mouse.move(box.x + box.width / 2, Math.min(box.y + box.height / 2, vh - 40));
     await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1, { steps: 4 });
     await expect.poll(async () => { const d = await drift(); return d.x < -4 && d.y > 4; }).toBe(true);
     await page.mouse.move(box.x - 40, box.y - 40);

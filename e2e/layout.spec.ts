@@ -149,7 +149,7 @@ test.describe('hero and work on phones', () => {
 test('small text never drops under 14px, and section titles stay well below the headline', async ({ page }) => {
   await page.goto('/en/');
   const size = (selector: string) => page.locator(selector).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  for (const selector of ['#work .stack li', '#side-quests .tags', 'app-site-footer p']) {
+  for (const selector of ['#work .role', '#side-quests .tags', 'app-site-footer p']) {
     expect(await size(selector), selector).toBeGreaterThanOrEqual(14);
   }
   expect(await size('#work h2')).toBeLessThanOrEqual((await size('h1')) * 0.75);
@@ -204,9 +204,8 @@ for (const width of [1280, 1024, 768, 390, 320]) {
   });
 }
 
-// issue #305, #468, #683: the primary button is in the bar from 1024px, and in the menu on phones and tablets, in both languages
 for (const [lang, label] of [['en', 'Contact me'], ['it', 'Scrivimi']] as const) {
-  for (const width of [1280, 1024]) {
+  for (const width of [1280, 1024, 820, 768, 412, 390, 360]) {
     test(`the header carries the call to action and still fits, /${lang}/ at ${String(width)}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 });
       await page.goto(`/${lang}/`);
@@ -218,10 +217,13 @@ for (const [lang, label] of [['en', 'Contact me'], ['it', 'Scrivimi']] as const)
       await expect(cta).toHaveAttribute('rel', 'me noopener');
       await expect(cta).toHaveAttribute('aria-describedby', 'new-tab');
       expect(await headerRight(page)).toBeLessThanOrEqual(width);
+      expect((await cta.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      const [name, button] = await Promise.all([page.locator('app-site-header .logo').boundingBox(), cta.boundingBox()]);
+      expect((name?.x ?? 0) + (name?.width ?? 0)).toBeLessThan(button?.x ?? 0);
     });
   }
-  for (const width of [820, 768, 390, 320]) {
-    test(`on phones and tablets the call to action is in the menu panel, /${lang}/ at ${String(width)}px`, async ({ page }) => {
+  for (const width of [320]) {
+    test(`where the bar has no room the call to action is in the menu panel, /${lang}/ at ${String(width)}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 });
       await page.goto(`/${lang}/`);
       await expect(page.locator('app-site-header .site-header > .cta')).toBeHidden();

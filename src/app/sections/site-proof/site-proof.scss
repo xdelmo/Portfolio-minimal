@@ -1,0 +1,39 @@
+@use 'styles/breakpoints' as bp;
+
+:host {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+}
+h3 {
+  font-size: var(--step-1);
+}
+dl {
+  width: 100%;
+  margin: var(--space-1) 0 0;
+}
+div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+dt {
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+dd {
+  max-width: var(--measure);
+  margin: 0;
+}
+@include bp.text-up(md) {
+  div {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

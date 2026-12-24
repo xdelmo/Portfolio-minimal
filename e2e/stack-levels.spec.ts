@@ -20,7 +20,7 @@ test.describe('tools by level', () => {
   ] as const) {
     test(`${lang}: the lede is true on every screen`, async ({ page }) => {
       await page.goto(`/${lang}/`);
-      await expect(page.locator('#stack p.muted')).toHaveText(lede);
+      await expect(page.locator('#stack > p.muted')).toHaveText(lede);
     });
   }
 

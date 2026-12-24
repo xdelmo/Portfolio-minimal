@@ -12,8 +12,17 @@ export interface DiagramMode {
   built?: boolean;
 }
 
+export interface DiagramRows {
+  label: string;
+  sizes: readonly number[];
+  page: number;
+  sent: string;
+  total: string;
+}
+
 export interface CaseDiagramData {
   label: string;
+  rows?: DiagramRows;
   modes: readonly [DiagramMode, DiagramMode];
 }
 
@@ -21,6 +30,7 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
   en: {
     apexflow: {
       label: 'Table architecture comparison',
+      rows: { label: 'Rows in the table', sizes: [10, 1000, 10000], page: 10, sent: 'rows sent to the browser', total: 'rows in the table' },
       modes: [
         {
           label: 'All rows in the browser',
@@ -95,6 +105,7 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
   it: {
     apexflow: {
       label: 'Confronto sull’architettura delle tabelle',
+      rows: { label: 'Righe nella tabella', sizes: [10, 1000, 10000], page: 10, sent: 'righe inviate al browser', total: 'righe nella tabella' },
       modes: [
         {
           label: 'Tutte le righe nel browser',
@@ -167,6 +178,10 @@ const DIAGRAMS: Record<Locale, Record<string, CaseDiagramData>> = {
     },
   },
 };
+
+export function rowsSent(total: number, page: number, built: boolean): number {
+  return built ? Math.min(total, page) : total;
+}
 
 /** Returns the interactive stepped diagram for a case study in `locale`, if one is defined. */
 export function caseDiagramFor(locale: Locale, slug: string): CaseDiagramData | undefined {

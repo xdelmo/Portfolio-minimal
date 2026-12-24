@@ -4,6 +4,12 @@ import { CONTENT_EN } from '../../content/content.en';
 import { BLOG } from '../../content/blog';
 import { CaseStudy, sectionBeingRead, tocProgress } from './case-study';
 
+class NoObserver {
+  observe = () => undefined;
+  disconnect = () => undefined;
+}
+vi.stubGlobal('IntersectionObserver', NoObserver);
+
 describe('CaseStudy', () => {
   async function render(slug: string) {
     // every link, whatever GitHub answers today: the page is under test, not which repositories are public
@@ -27,6 +33,17 @@ describe('CaseStudy', () => {
     expect(headings).toEqual(['Context', 'How it’s built', 'Key decisions', 'Outcome', 'I wrote about it']);
     expect(el.querySelectorAll('#decisions h3')).toHaveLength(3);
     expect(el.querySelector('#architecture app-case-diagram')).not.toBeNull();
+  });
+
+  it('sets the project tint attribute, renders mobile picture sources, and keeps only the lead image high priority', async () => {
+    const el = await render('apexflow');
+    expect(el.querySelector('.case-shell')?.getAttribute('data-project')).toBe('apexflow');
+    const leadSource = el.querySelector('picture > source');
+    expect(leadSource?.getAttribute('media')).toBe('(max-width: 767px)');
+    expect(leadSource?.getAttribute('srcset')).toContain('apexflow-mobile-390.webp 390w');
+    expect(el.querySelectorAll('app-case-shot')).toHaveLength(3);
+    expect(el.querySelectorAll('app-case-shot img[fetchpriority="high"]')).toHaveLength(0);
+    expect(el.querySelector('img.shot')?.getAttribute('fetchpriority')).toBe('high');
   });
 
   it('says whose project it is before the details, and ends with a way to get in touch (#229)', async () => {

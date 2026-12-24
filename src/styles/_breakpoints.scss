@@ -2,6 +2,7 @@
 @use 'sass:math';
 
 $breakpoints: (
+  sm: 352px,
   md: 768px,
   lg: 1024px,
 );

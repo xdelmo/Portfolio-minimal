@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T17:51:00Z",
+  "generatedAt": "2026-12-19T19:27:31Z",
   "title": "Design System: edm.",
   "extensions": {
     "colorMeta": {
@@ -30,6 +30,9 @@
       "band-lavender-muted": { "role": "secondary", "displayName": "Lavender Band Muted", "canonical": "#4a3d6b" },
       "band-ink-muted": { "role": "secondary", "displayName": "Ink Band Muted", "canonical": "#b8b8b2" },
       "band-ink-link": { "role": "secondary", "displayName": "Ink Band Link", "canonical": "#9ccaff" },
+      "tint-apexflow": { "role": "secondary", "displayName": "ApexFlow Tint", "canonical": "#dce8f7" },
+      "tint-pokeverba": { "role": "secondary", "displayName": "PokèVerba Tint", "canonical": "#e7e0f7" },
+      "tint-wedding": { "role": "secondary", "displayName": "Wedding Tint", "canonical": "#f5e2d6" },
       "scrim": { "role": "neutral", "displayName": "Scrim", "canonical": "rgb(0 0 0 / 0.6)" }
     },
     "typographyMeta": {
@@ -46,7 +49,7 @@
       "code": { "displayName": "Code", "purpose": "System monospace stack, used only inside code in blog posts." }
     },
     "shadows": [
-      { "name": "hard-lift", "value": "4px 4px 0 var(--fg)", "purpose": "Hard 4px offset in ink on primary button hover, the case study next-project card hover and the desktop blog index project preview card; the single shadow in the system." }
+      { "name": "hard-lift", "value": "4px 4px 0 var(--fg)", "purpose": "Hard 4px offset in ink on primary button hover and the case study next-project card hover; the single shadow in the system." }
     ],
     "motion": [
       { "name": "step-state", "value": "120ms steps(2)", "purpose": "Small feedback (hover, focus, press, notices) moves in steps(2-4) over 80-240ms." },
@@ -117,6 +120,9 @@
       { "name": "The Width Not Weight Rule", "body": "Hierarchy comes from size and the `wdth` axis at weight 600; don't add weights for emphasis. The one second face is the `voice` role: the sans is the method, the italic serif is the curiosity.", "section": "typography" },
       { "name": "The Eight Rule", "body": "Every space, icon, cell and image dimension is a multiple of 8px.", "section": "layout" },
       { "name": "The Remembered Screen Rule", "body": "A project's screenshot is the screen a visitor would remember the product by (home or richest view, current version, filling 3:2, readable at 768px), not the one that illustrates a technical decision (edm-style, issue #688).", "section": "layout" },
+      { "name": "The Case Study Rhythm Rule", "body": "Each case study adds 3–5 lazy product screenshots beside its choices (`app-case-shot`), with mobile crops via `<picture>`, horizontal scroll-snap strips for vertical phone captures, and a per-project tint (`--tint-apexflow`, `--tint-pokeverba`, `--tint-wedding`, dark `#141d2b`/`#1d182b`/`#261b16`) behind `.intro` and screenshot frames (edm-style, issue #841).", "section": "layout" },
+      { "name": "The Lead Work Rule", "body": "On home, project titles are set larger than the muted `#work > h2` section label on every viewport; ApexFlow spans the container with its screenshot below the text and the only filled primary button, while phones show full-bleed `mobileSrc` crops and grow images via scroll-linked `scale` without pinning (issue #843).", "section": "layout" },
+      { "name": "The OG Cover Rule", "body": "Blog OG covers (`cover.png`, one in every post) are native-grid pixel art in the OG palette only, generated with agy’s image model and cleaned by `og-art.mjs` — never a fake screenshot or photo (edm-style).", "section": "shapes" },
       { "name": "The Hard Shadow Rule", "body": "No soft drop shadows. A shadow, where one exists, is a solid offset with no blur.", "section": "elevation" },
       { "name": "The Stepped Edge Rule", "body": "If a shape would be smooth, draw it in pixels instead.", "section": "shapes" }
     ],

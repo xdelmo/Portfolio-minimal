@@ -140,7 +140,7 @@ test.describe('intro', () => {
     });
     await page.goto('/en/');
     await page.waitForFunction(() => !document.documentElement.classList.contains('intro-on'), null, { timeout: 15000 });
-    await page.unroute('**/*.js');
+    await page.unrouteAll({ behavior: 'wait' });
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem('intro'))).toBe('1');
     await page.goto('/en/work/apexflow');
     await expect(page.locator('.site-intro')).toBeHidden();
@@ -156,18 +156,20 @@ test.describe('intro', () => {
     });
     await page.goto('/en/');
     const copy = page.locator('.hero .copy');
-    // under the panel the copy waits lowered (never transparent: it is the LCP, issue #381), so its entrance is
-    // still to come when the panel has lifted
-    await page.waitForFunction(
+    const atLift = await page.waitForFunction(
       () => {
         const panel = document.querySelector('.site-intro');
-        return panel !== null && getComputedStyle(panel).visibility === 'hidden';
+        const hero = document.querySelector('.hero .copy');
+        if (!panel || !hero || getComputedStyle(panel).visibility !== 'hidden') return null;
+        const { opacity, translate } = getComputedStyle(hero);
+        return { opacity, translate };
       },
       null,
       { timeout: 8000 },
     );
-    expect(await copy.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-    expect(await copy.evaluate((el) => getComputedStyle(el).translate)).not.toBe('none');
+    const { opacity, translate } = (await atLift.jsonValue()) ?? {};
+    expect(opacity).toBe('1');
+    expect(translate).not.toBe('none');
     await expect(copy).toHaveCSS('translate', 'none');
   });
 

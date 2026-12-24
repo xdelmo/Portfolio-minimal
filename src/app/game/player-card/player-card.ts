@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, inp
 import { CONTENT } from '../../content/content';
 import { MOTION_LOADER } from '../../motion/motion-host';
 import { QuestSprite } from '../../sections/side-quests/quest-sprite';
+import { CloudToy } from '../cloud-toy/cloud-toy';
 import { readExplored } from '../explorer';
 
 /** The cheat card's level up: the level climbs to this, the experience bar fills, the new achievement steps in. */
@@ -15,7 +16,7 @@ export const MAX_LEVEL = 99;
 @Component({
   selector: 'app-player-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QuestSprite],
+  imports: [CloudToy, QuestSprite],
   templateUrl: './player-card.html',
   styleUrl: './player-card.scss',
 })

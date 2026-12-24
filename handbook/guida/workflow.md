@@ -22,11 +22,11 @@ gitGraph
 
 ## Dalla modifica al merge
 
-`npm run ship -- --title "…" --body-file <file>` fa push, apre la pull request verso `devel`, aspetta i controlli di GitHub Actions e fa il merge commit solo se passano. Una CI rossa si corregge sul branch, non si fa mai il merge. Su `devel` e `master` una regola del repository richiede il controllo `CI ok`, e l'auto-merge è attivo: `gh pr merge <n> --auto --merge` lascia che GitHub faccia il merge da solo quando la CI passa.
+`npm run ship -- --title "…" --body-file <file>` lancia `npm audit` e, se è cambiato un template o un testo, tutta la suite Chromium; poi fa push, apre la pull request verso `devel`, aspetta tutti i controlli di GitHub Actions e fa il merge commit solo se passano. Se qualcosa fallisce stampa test, errore e riga di ogni job rosso (`npm run ci:failures -- <pr>`). Se nel frattempo la pull request entra in conflitto con `devel`, si ferma subito e indica il comando per risolverlo. Una CI rossa si corregge sul branch, non si fa mai il merge. Su `devel` e `master` una regola del repository richiede il controllo `CI ok`, e l'auto-merge è attivo: `gh pr merge <n> --auto --merge` lascia che GitHub faccia il merge da solo quando la CI passa.
 
 ## La CI
 
-Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso branch o pull request (`concurrency`) e adatta i job in base all'evento e ai file toccati (`Detect Changes`, `scripts/ci-changes.mjs`). Le pull request di sola documentazione saltano `npm ci`, build, E2E e Lighthouse; i merge su `devel` o `master` eseguono solo controlli e build (la suite completa resta avviabile a mano via `workflow_dispatch`). I browser Playwright sono messi in cache per versione del pacchetto, non per l'intero `package-lock.json`.
+Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso branch o pull request (`concurrency`) e adatta i job in base all'evento e ai file toccati (`Detect Changes`, `scripts/ci-changes.mjs`). Le pull request di sola documentazione saltano `npm ci`, build, E2E e Lighthouse; i merge su `devel` o `master` eseguono solo controlli e build (la suite completa resta avviabile a mano via `workflow_dispatch`). I browser Playwright sono messi in cache per versione del pacchetto, non per l'intero `package-lock.json`. Ogni job ha un `timeout-minutes`, almeno il doppio della durata più lunga vista: un runner bloccato fallisce in minuti, non dopo le 6 ore predefinite di GitHub (`scripts/workflow-timeouts.test.mjs`).
 
 | Job | Cosa fa |
 |---|---|
@@ -41,6 +41,7 @@ Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso bra
 
 ## Sicurezza e manutenzione
 
+- **`npm audit`** gira ogni giorno sul lockfile di `devel` (`.github/workflows/deploy-check.yml`): un avviso nuovo si scopre lì, non in una pull request che non c'entra.
 - **Dependabot** (`.github/dependabot.yml`) apre ogni settimana una pull request verso `devel` per le dipendenze npm e una per le GitHub Actions, raggruppate. Fino a marzo 2027 gli aggiornamenti di versione sono in pausa (`open-pull-requests-limit: 0`, #824); quelli di sicurezza arrivano comunque. Il controllo del nome del branch salta i suoi; per il resto passa dalla stessa CI e va in merge quando `CI ok` è verde.
 - **CodeQL** gira con la configurazione di default di GitHub.
 - **Review di Claude** (`.github/workflows/claude-review.yml`): su ogni pull request, se esiste il secret `CLAUDE_CODE_OAUTH_TOKEN`, commenta solo ciò che la CI non vede (logica, sicurezza, accessibilità da tastiera, prestazioni, docs rimasti indietro), con `file:riga` per ogni rilievo. Senza il secret il job lo segnala e si chiude.

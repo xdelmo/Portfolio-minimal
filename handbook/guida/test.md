@@ -17,6 +17,7 @@ Gli e2e partono dal sito buildato, su un server dedicato alla porta 4300 che si 
 ## Mentre si lavora
 
 - Esegui solo il test toccato (un file, `--project=chromium`); `npm run verify` resta il controllo finale.
+- `npm run look -- <pagina> [selettore]` fotografa quel punto del sito buildato a 390 e 1280px nei due temi, in un solo foglio (`test-results/look.jpg`).
 - Giudica ogni controllo dal suo exit code, non dall'output: in `a && b` un `a` che fallisce salta `b` senza dire nulla.
 - Prima di cambiare un template, cerca negli e2e gli attributi e i testi che cambi.
 - Un controllo nuovo o cambiato (pulsante, link, dialog, toggle) arriva con un e2e che lo raggiunge e lo usa da tastiera tramite `getByRole` e il suo nome accessibile: axe trova solo i problemi statici. Un nuovo tipo di pagina va nella lista di `e2e/keyboard.spec.ts`.
@@ -31,6 +32,10 @@ Un test instabile con una issue aperta può avere il tag `@quarantine`: i job e2
 - Che un'animazione su canvas giri si verifica contando i disegni, non confrontando i pixel: WebKit in CI disegna la home a circa 4 frame al secondo.
 - Una scadenza garantita dal CSS va garantita anche quando subentra GSAP, perché il suo lag smoothing rallenta l'orologio quando il main thread è occupato.
 - Ogni fallimento arrivato in CI si chiude con la correzione della causa **e** una guardia automatica.
+
+## Misurare un test instabile
+
+`npm run e2e:repeat -- 20 e2e/menu.spec.ts --project=android` ripete un test e stampa, per ogni browser, esiti, durata minima, mediana e massima, e il primo errore. In locale i trace dei test falliti restano in `test-traces/` anche dopo i lanci successivi (gli ultimi 20) e si aprono con `npx playwright show-trace <file>`.
 
 ## Scansione settimanale
 

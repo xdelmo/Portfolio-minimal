@@ -301,3 +301,7 @@
 .trail:has(+ .band > .seam) > .section:last-child {
   padding-bottom: calc(var(--space-8) + var(--space-6));
 }
+#work > h2 {
+  font-size: var(--step-1);
+  color: var(--fg-muted);
+}

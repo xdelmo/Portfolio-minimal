@@ -1,12 +1,12 @@
 ---
 title: Architecting this portfolio with Angular 22
-description: Zoneless static prerendering on Netlify, after-paint script loading, lazy GSAP and Three.js chunks, and Lighthouse CI holding mobile performance at 95+.
+description: Zoneless static prerendering on Netlify, after-paint script loading, lazy GSAP and Three.js chunks, and Lighthouse CI holding mobile performance at 90+.
 date: 2026-11-12
-updated: 2026-12-11
+updated: 2026-12-24
 ---
 Most developer portfolios reach for Astro or plain HTML; Angular is usually written off as too heavy outside enterprise dashboards.
 
-I built this site with Angular 22 to test that assumption: static prerendering, no Zone.js, Lighthouse CI mobile performance at 95 or above, and WCAG 2.2 AA accessibility.
+I built this site with Angular 22 to test that assumption: static prerendering, no Zone.js, Lighthouse CI mobile performance at 90 or above, and WCAG 2.2 AA accessibility.
 
 ## Static prerendering and a zoneless architecture
 
@@ -87,7 +87,7 @@ Maintaining high performance and accessibility requires ongoing discipline. To p
 
 - `npm run lint`: strict ESLint validation with `typescript-eslint` in strictTypeChecked mode and `angular-eslint`, allowing zero warnings.
 - `npx ng test --no-watch`: Vitest unit tests covering core services and state logic.
-- `npm run lhci`: three mobile Lighthouse CI passes enforcing a performance threshold of 0.95 or higher.
+- `npm run lhci`: three mobile Lighthouse CI passes enforcing a performance threshold of 0.90 or higher.
 - `npm run e2e`: Playwright end-to-end tests including automated axe accessibility scans for WCAG 2.2 AA in both light and dark themes.
 - `npm run e2e:webkit`: the WebKit and iPhone tests, which CI runs natively, run locally in Playwright’s Linux Docker image, because WebKit cannot be trusted natively on my machines.
 

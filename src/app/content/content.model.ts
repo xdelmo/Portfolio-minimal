@@ -23,6 +23,18 @@ export interface ProjectImage {
   alt: string;
   width: number;
   height: number;
+  mobileSrc?: string;
+  mobileWidth?: number;
+  mobileHeight?: number;
+}
+
+export type CaseShotPlacement = 'context' | 'architecture' | 'outcome' | `decision:${number}`;
+
+export interface CaseShot {
+  placement: CaseShotPlacement;
+  caption: string;
+  images: readonly ProjectImage[];
+  layout?: 'single' | 'strip';
 }
 
 export interface Decision {
@@ -40,6 +52,7 @@ export interface CaseStudyBody {
   architecture: readonly string[];
   decisions: readonly Decision[];
   outcome: string;
+  shots?: readonly CaseShot[];
 }
 
 export interface Project {
@@ -151,6 +164,14 @@ export interface SiteContent {
   /** The player card of the Konami code easter egg (game/player-card/player-card.ts). */
   game: Game;
   stack: readonly StackGroup[];
+  proof: SiteProof;
+}
+
+export interface SiteProof {
+  title: string;
+  lede: string;
+  checks: readonly GlanceItem[];
+  post: { slug: string; label: string };
 }
 
 /** The privacy page: what the site really stores and who handles it. */
@@ -160,22 +181,23 @@ export interface PrivacyContent {
   sections: readonly { heading: string; paragraphs: readonly string[] }[];
 }
 
-/** A blog post (issue #1), built from src/app/content/blog/<slug>/<locale>.md by scripts/blog.mjs. */
+export interface ArticleCover {
+  src: string;
+  width: number;
+  height: number;
+}
+
 export interface Article {
   slug: string;
   title: string;
   description: string;
-  /** YYYY-MM-DD, first published on this site */
   date: string;
-  /** the date in words, in the article's language */
   dateLabel: string;
   updated?: string;
-  /** the slug of the case study it is about */
   project?: string;
-  /** the LinkedIn post it grew from */
   linkedin?: string;
   minutes: number;
-  /** runs of HTML written at build time, and code blocks drawn with their copy button (issue #191) */
+  cover: ArticleCover;
   parts: readonly ArticlePart[];
 }
 

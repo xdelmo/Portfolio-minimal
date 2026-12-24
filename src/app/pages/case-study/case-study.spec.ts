@@ -4,6 +4,12 @@ import { CONTENT_EN } from '../../content/content.en';
 import { BLOG } from '../../content/blog';
 import { CaseStudy, sectionBeingRead, tocProgress } from './case-study';
 
+class NoObserver {
+  observe = () => undefined;
+  disconnect = () => undefined;
+}
+vi.stubGlobal('IntersectionObserver', NoObserver);
+
 describe('CaseStudy', () => {
   async function render(slug: string) {
     // every link, whatever GitHub answers today: the page is under test, not which repositories are public

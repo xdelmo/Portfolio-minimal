@@ -15,8 +15,8 @@ test.describe('tools by level', () => {
   });
 
   for (const [lang, lede] of [
-    ['en', 'Grouped by how often I use them, from daily work to side projects.'],
-    ['it', 'Divisi per quanto li uso, dal lavoro di ogni giorno ai progetti personali.'],
+    ['en', 'Grouped by where I use them: my daily work, my thesis and the web agency, my side projects.'],
+    ['it', 'Divisi per dove li uso: il lavoro di ogni giorno, la tesi e l’agenzia web, i progetti personali.'],
   ] as const) {
     test(`${lang}: the lede is true on every screen`, async ({ page }) => {
       await page.goto(`/${lang}/`);

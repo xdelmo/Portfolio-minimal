@@ -403,8 +403,8 @@
         <target>Cerchi un Frontend Engineer?</target>
       </trans-unit>
       <trans-unit id="home.stack.lede" datatype="html">
-        <source>Grouped by how often I use them, from daily work to side projects.</source>
-        <target>Divisi per quanto li uso, dal lavoro di ogni giorno ai progetti personali.</target>
+        <source>Grouped by where I use them: my daily work, my thesis and the web agency, my side projects.</source>
+        <target>Divisi per dove li uso: il lavoro di ogni giorno, la tesi e l’agenzia web, i progetti personali.</target>
       </trans-unit>
       <trans-unit id="home.experience.chapters" datatype="html">
         <source>Career chapters</source>

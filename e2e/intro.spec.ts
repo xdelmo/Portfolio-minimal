@@ -140,7 +140,7 @@ test.describe('intro', () => {
     });
     await page.goto('/en/');
     await page.waitForFunction(() => !document.documentElement.classList.contains('intro-on'), null, { timeout: 15000 });
-    await page.unroute('**/*.js');
+    await page.unrouteAll({ behavior: 'wait' });
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem('intro'))).toBe('1');
     await page.goto('/en/work/apexflow');
     await expect(page.locator('.site-intro')).toBeHidden();

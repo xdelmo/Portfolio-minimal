@@ -8,9 +8,9 @@ const toMiddle = (page: Page) =>
 const shifts = (page: Page) => page.locator('#stack .level ul').evaluateAll((els) => els.map((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).m41)));
 
 test.describe('tools by level', () => {
-  test('three levels: every day, in production, in side projects', async ({ page }) => {
+  test('three levels: every day, in other work, in side projects', async ({ page }) => {
     await page.goto('/en/');
-    await expect(page.locator('#stack .level h3')).toHaveText(['Every day', 'In production', 'In side projects']);
+    await expect(page.locator('#stack .level h3')).toHaveText(['Every day', 'In other work', 'In side projects']);
     await expect(page.locator('#stack .level').first().getByText('Angular', { exact: true })).toBeVisible();
   });
 

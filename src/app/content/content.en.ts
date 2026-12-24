@@ -466,11 +466,10 @@ export const CONTENT_EN: SiteContent = {
     ],
     cheat: { title: 'Konami code', detail: '↑ ↑ ↓ ↓ ← → ← → B A', sprite: 'trophy' },
   },
-  // levels, from the middle out (piano 12): what I use every day, what runs in production, what I try on my own
   stack: [
-    { name: 'Every day', items: ['Angular', 'Signals', 'RxJS', 'NgRx', 'TypeScript', 'SCSS', 'Claude Code'] },
-    { name: 'In production', items: ['Spring Boot', 'Java', 'PostgreSQL', 'Docker', 'Node.js', 'Vitest', 'Playwright', 'ESLint', 'Git'] },
-    { name: 'In side projects', items: ['Next.js', 'React', 'Supabase', 'Tailwind CSS', 'Flutter', 'Python', 'MCP'] },
+    { name: 'Every day', items: ['Angular', 'TypeScript', 'Signals', 'RxJS', 'NgRx', 'SCSS', 'Kendo UI', 'Jest', 'ESLint', 'Git', 'Claude Code'] },
+    { name: 'In other work', items: ['Java', 'Spring Boot', 'PostgreSQL', 'PrimeNG', 'Next.js', 'WordPress', 'PHP'] },
+    { name: 'In side projects', items: ['Python', 'React', 'Three.js', 'Tailwind CSS', 'Vitest', 'Playwright', 'Docker'] },
   ],
   proof: {
     title: 'How this site is built',

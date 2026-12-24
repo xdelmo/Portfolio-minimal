@@ -31,20 +31,32 @@ gh pr view --json number >/dev/null 2>&1 || gh pr create --base devel "$@"
 pr=$(gh pr view --json number -q .number)
 sha=$(git rev-parse HEAD)
 
+stop_on_conflict() {
+  [ "$(gh pr view "$pr" --json mergeable -q .mergeable 2>/dev/null)" = CONFLICTING ] || return 0
+  echo "ship: PR #$pr conflicts with devel, so it could not merge even on green. Run" >&2
+  echo "      git fetch origin && git merge origin/devel, resolve, then ship again" >&2
+  exit 1
+}
+
 i=0
 until [ "$(gh api "repos/{owner}/{repo}/actions/runs?head_sha=$sha" -q '[.workflow_runs[] | select(.name == "CI")] | length' || echo 0)" -gt 0 ]; do
+  stop_on_conflict
   i=$((i + 1))
   [ "$i" -le 120 ] || { echo "ship: no CI run started for $sha on PR #$pr; push a new non-empty commit" >&2; exit 1; }
   sleep 5
 done
 
-until gh pr checks "$pr" 2>/dev/null | grep -Eq '^CI ok[[:space:]]+pass'; do
-  sleep 5
-  if ! gh pr checks "$pr" --watch --interval 15 >/dev/null; then
+tab=$(printf '\t')
+while :; do
+  checks=$(gh pr checks "$pr" 2>/dev/null || true)
+  if printf '%s\n' "$checks" | grep -q "^CI ok${tab}pass"; then break; fi
+  stop_on_conflict
+  if printf '%s\n' "$checks" | grep -Eq "^[^$tab]*$tab(fail|cancel)" && ! printf '%s\n' "$checks" | grep -q "^[^$tab]*${tab}pending"; then
     node scripts/ci-failures.mjs "$pr" >&2 || true
     echo "ship: PR #$pr has failing checks; fix them on the branch" >&2
     exit 1
   fi
+  sleep 15
 done
 n=0
 until gh pr merge "$pr" --merge; do

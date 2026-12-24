@@ -21,6 +21,7 @@ export default defineConfig({
   grepInvert: QUARANTINE ? undefined : /@quarantine/,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['json', { outputFile: 'e2e-results.json' }]] : 'list',
+  globalTeardown: process.env['CI'] ? undefined : './scripts/keep-traces.mjs',
   use: { baseURL: 'http://localhost:4300', trace: 'retain-on-failure' },
   webServer: {
     command: 'npx http-server dist/portfolio/browser -p 4300 -s -c-1',

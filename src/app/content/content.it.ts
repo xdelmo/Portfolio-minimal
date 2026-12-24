@@ -459,9 +459,9 @@ export const CONTENT_IT: SiteContent = {
     cheat: { title: 'Codice Konami', detail: '↑ ↑ ↓ ↓ ← → ← → B A', sprite: 'trophy' },
   },
   stack: [
-    { name: 'Ogni giorno', items: ['Angular', 'Signals', 'RxJS', 'NgRx', 'TypeScript', 'SCSS', 'Claude Code'] },
-    { name: 'In produzione', items: ['Spring Boot', 'Java', 'PostgreSQL', 'Docker', 'Node.js', 'Vitest', 'Playwright', 'ESLint', 'Git'] },
-    { name: 'Nei progetti personali', items: ['Next.js', 'React', 'Supabase', 'Tailwind CSS', 'Flutter', 'Python', 'MCP'] },
+    { name: 'Ogni giorno', items: ['Angular', 'TypeScript', 'Signals', 'RxJS', 'NgRx', 'SCSS', 'Kendo UI', 'Jest', 'ESLint', 'Git', 'Claude Code'] },
+    { name: 'In altri lavori', items: ['Java', 'Spring Boot', 'PostgreSQL', 'PrimeNG', 'Next.js', 'WordPress', 'PHP'] },
+    { name: 'Nei progetti personali', items: ['Python', 'React', 'Three.js', 'Tailwind CSS', 'Vitest', 'Playwright', 'Docker'] },
   ],
   proof: {
     title: 'Come è fatto questo sito',

@@ -1,6 +1,6 @@
 # Gli oggetti vivi
 
-Il sito ha una vita sua: piccoli oggetti che reagiscono a chi lo visita. Tutti condividono le stesse regole: pixel su una griglia di 8px, forme a gradini, nessuna ombra morbida, e una versione ferma con reduced motion.
+Il sito ha una vita sua: piccoli oggetti che reagiscono a chi lo visita. Tutti condividono le stesse regole: pixel su una griglia di 8px, forme a gradini, nessuna ombra morbida, e una versione ferma con reduced motion. Con il contrasto elevato di Windows (`forced-colors`) righe, indicatori e cuciture usano i colori di sistema e restano visibili.
 
 ## La nuvola di pixel
 

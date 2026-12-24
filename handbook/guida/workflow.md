@@ -26,7 +26,7 @@ gitGraph
 
 ## La CI
 
-Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso branch o pull request (`concurrency`) e adatta i job in base all'evento e ai file toccati (`Detect Changes`, `scripts/ci-changes.mjs`). Le pull request di sola documentazione saltano `npm ci`, build, E2E e Lighthouse; i merge su `devel` o `master` eseguono solo controlli e build (la suite completa resta avviabile a mano via `workflow_dispatch`). I browser Playwright sono messi in cache per versione del pacchetto, non per l'intero `package-lock.json`.
+Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso branch o pull request (`concurrency`) e adatta i job in base all'evento e ai file toccati (`Detect Changes`, `scripts/ci-changes.mjs`). Le pull request di sola documentazione saltano `npm ci`, build, E2E e Lighthouse; i merge su `devel` o `master` eseguono solo controlli e build (la suite completa resta avviabile a mano via `workflow_dispatch`). I browser Playwright sono messi in cache per versione del pacchetto, non per l'intero `package-lock.json`. Ogni job ha un `timeout-minutes`, almeno il doppio della durata più lunga vista: un runner bloccato fallisce in minuti, non dopo le 6 ore predefinite di GitHub (`scripts/workflow-timeouts.test.mjs`).
 
 | Job | Cosa fa |
 |---|---|

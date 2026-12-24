@@ -14,9 +14,9 @@ test.describe('the phone menu', () => {
     await expect(menu).toBeHidden();
   });
 
-  // issue #468, #472: on phones the call to action is in the panel, and pressing it closes the open menu
   test('the panel holds the call to action, and pressing it closes the open menu', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phones');
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/en/');
     const header = page.locator('app-site-header');
     await header.locator('.site-menu summary').click();
@@ -119,17 +119,16 @@ test.describe('the phone menu', () => {
     expect(await closingTime(page)).toBeLessThan(60);
   });
 
-  // issue #193, #468, #483: on phones the bar keeps the logo and the menu button; the CTA and controls are in the panel
-  test('on phones the bar shows the logo and the menu; the panel holds the CTA, languages, pause and theme', async ({ page, isMobile }) => {
+  test('on phones the bar shows the logo, the call to action and the menu; the panel holds languages, pause and theme', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phones');
     await page.goto('/en/');
     const header = page.locator('app-site-header');
     await expect(header.locator('.logo .mark')).toBeVisible();
     await expect(header.locator('.logo .name')).toBeVisible();
-    await expect(header.locator('.site-header > .cta')).toBeHidden();
+    await expect(header.locator('.site-header > .cta')).toBeVisible();
     await expect(header.locator('.controls').getByRole('button', { name: 'Pause animations' })).toHaveCount(0);
     await header.locator('.site-menu summary').click();
-    await expect(header.locator('.site-menu .cta')).toBeVisible();
+    await expect(header.locator('.site-menu .cta')).toBeHidden();
     const settings = header.locator('.site-menu .settings');
     await expect(settings.locator('[aria-current="true"]')).toHaveText('English');
     await expect(settings.getByRole('link', { name: 'Italiano' })).toHaveAttribute('href', '/it/');

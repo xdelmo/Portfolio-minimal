@@ -1,0 +1,11 @@
+<h3>{{ proof().title }}</h3>
+<p class="muted">{{ proof().lede }}</p>
+<dl>
+  @for (check of proof().checks; track check.label) {
+    <div>
+      <dt>{{ check.label }}</dt>
+      <dd>{{ check.value }}</dd>
+    </div>
+  }
+</dl>
+<a class="touch-line" [routerLink]="['/blog', proof().post.slug]">{{ proof().post.label }}</a>

@@ -28,6 +28,10 @@ export function homeMarkdown(c, locale) {
     list(c.studies, (s) => `- ${s.period} — ${s.title}, ${s.org}: ${s.summary}`),
     `## ${l.stack}`,
     list(c.stack, (g) => `- ${g.name}: ${g.items.join(', ')}`),
+    `## ${c.proof.title}`,
+    c.proof.lede,
+    list(c.proof.checks, (k) => `- ${k.label}: ${k.value}`),
+    `[${c.proof.post.label}](${url(locale, `blog/${c.proof.post.slug}`)})`,
     `## ${l.contact}`,
     [`Email: ${c.person.email}`, `LinkedIn: ${c.person.linkedin}`, `GitHub: ${c.person.github}`].join('\n'),
   ].join('\n\n')}\n`;

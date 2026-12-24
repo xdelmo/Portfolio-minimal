@@ -164,6 +164,14 @@ export interface SiteContent {
   /** The player card of the Konami code easter egg (game/player-card/player-card.ts). */
   game: Game;
   stack: readonly StackGroup[];
+  proof: SiteProof;
+}
+
+export interface SiteProof {
+  title: string;
+  lede: string;
+  checks: readonly GlanceItem[];
+  post: { slug: string; label: string };
 }
 
 /** The privacy page: what the site really stores and who handles it. */

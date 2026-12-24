@@ -11,6 +11,7 @@ import { AtAGlance } from '../../sections/at-a-glance/at-a-glance';
 import { ExperienceStudies } from '../../sections/experience-timeline/experience-studies';
 import { ExperienceTimeline } from '../../sections/experience-timeline/experience-timeline';
 import { SideQuests } from '../../sections/side-quests/side-quests';
+import { SiteProofBlock } from '../../sections/site-proof/site-proof';
 import { StackList } from '../../sections/stack-list/stack-list';
 import { WorkList } from '../../sections/work-list/work-list';
 import { type EffectInput, MotionHost } from '../../motion/motion-host';
@@ -24,7 +25,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MotionHost, PixelField, PixelDissolve, Thread, WorkList, SideQuests, AtAGlance, ExperienceTimeline, ExperienceStudies, StackList, MoaiFigure, MoaiPeek, GithubMark, PixelArrow, Depixelate, RouterLink],
+  imports: [MotionHost, PixelField, PixelDissolve, Thread, WorkList, SideQuests, AtAGlance, ExperienceTimeline, ExperienceStudies, StackList, SiteProofBlock, MoaiFigure, MoaiPeek, GithubMark, PixelArrow, Depixelate, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

@@ -64,19 +64,17 @@ test.describe('the phone menu', () => {
     await expect(menu).toBeHidden();
   });
 
-  // issue #183: GSAP rolls it up in pixel steps before it closes; measured in the page, not by how fast Playwright acts
   const closingTime = (page: Page) =>
     page.locator('details.site-menu').evaluate(
       (menu: HTMLDetailsElement) =>
         new Promise<number>((resolve) => {
           const from = performance.now();
-          menu.addEventListener(
-            'toggle',
-            () => {
-              resolve(performance.now() - from);
-            },
-            { once: true },
-          );
+          const closed = () => {
+            if (menu.open) return;
+            menu.removeEventListener('toggle', closed);
+            resolve(performance.now() - from);
+          };
+          menu.addEventListener('toggle', closed);
           menu.querySelector('summary')?.click();
         }),
     );

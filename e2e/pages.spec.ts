@@ -19,7 +19,6 @@ const PAGES = [
 for (const path of PAGES) {
   test(
     `${path} loads without errors, meets WCAG 2.2 AA in light and dark themes, and scrolls to the footer`,
-    { tag: path === '/it/work/wedding-3d-invite' ? '@quarantine' : [] },
     async ({ page }) => {
       const errors: string[] = [];
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

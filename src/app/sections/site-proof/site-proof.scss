@@ -1,39 +1,148 @@
 @use 'styles/breakpoints' as bp;
 
 :host {
+  --c: 4px;
   display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  margin-top: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
 }
-h3 {
+.intro {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+p {
+  max-width: 36ch;
   font-size: var(--step-1);
+  line-height: 1.4;
+}
+.course {
+  position: relative;
+  padding-inline-start: calc(12 * var(--c) + var(--space-3));
+}
+.lane {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(12 * var(--c));
+}
+.lane i {
+  position: absolute;
+  top: 0;
+}
+.dots,
+.path {
+  inset-inline-start: calc(5 * var(--c));
+  width: calc(2 * var(--c));
+  height: calc(100% - var(--space-3));
+  color: var(--rule);
+  background: repeating-linear-gradient(currentColor 0 calc(2 * var(--c)), transparent 0 calc(4 * var(--c)));
+}
+.path {
+  height: var(--y, calc(100% - var(--space-3)));
+  color: var(--accent-line);
+}
+.change {
+  inset-inline-start: calc(4 * var(--c));
+  width: calc(4 * var(--c));
+  height: calc(4 * var(--c));
+  background: var(--accent-line);
+}
+.lane .change {
+  top: var(--y, calc(100% - var(--space-3) - 2 * var(--c)));
 }
 dl {
-  width: 100%;
-  margin: var(--space-1) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-block: var(--space-6);
 }
-div {
+.gate {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
-  padding-block: var(--space-3);
-  border-top: 1px solid var(--rule);
 }
-div:last-child {
-  border-bottom: 1px solid var(--rule);
+.gate::before,
+.gate::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--step-2) * 0.55 - 2 * var(--c));
+  inset-inline-start: calc(-12 * var(--c) - var(--space-3));
+  width: calc(6 * var(--c));
+  height: calc(4 * var(--c));
+  background: var(--accent-line);
+  transform: scaleX(0.5);
+  transform-origin: left;
+}
+.gate::after {
+  margin-inline-start: calc(6 * var(--c));
+  transform-origin: right;
+}
+.gate.is-ahead::before,
+.gate.is-ahead::after {
+  background: var(--fg);
+  transform: none;
 }
 dt {
-  color: var(--fg-muted);
+  font-size: var(--step-2);
   font-weight: 600;
+  font-variation-settings: 'wdth' 85;
+  line-height: 1.1;
 }
 dd {
-  max-width: var(--measure);
-  margin: 0;
+  max-width: 44ch;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate:not(.is-ahead)::before,
+  .gate:not(.is-ahead)::after {
+    transition: transform 240ms steps(3);
+  }
 }
 @include bp.text-up(md) {
-  div {
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: var(--space-4);
+  :host {
+    --c: 8px;
+  }
+  .course {
+    padding-inline-start: calc(12 * var(--c) + var(--space-4));
+  }
+  .gate::before,
+  .gate::after {
+    inset-inline-start: calc(-12 * var(--c) - var(--space-4));
+  }
+}
+@include bp.text-up(lg) {
+  :host {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-8);
+  }
+}
+@media (forced-colors: active) {
+  .change,
+  .path,
+  .gate::before,
+  .gate::after {
+    forced-color-adjust: none;
+    color: Highlight;
+    background-color: Highlight;
+  }
+  .path {
+    background-color: transparent;
+  }
+  .gate.is-ahead::before,
+  .gate.is-ahead::after {
+    background-color: CanvasText;
   }
 }

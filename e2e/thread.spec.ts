@@ -6,7 +6,7 @@ const lit = (page: Page) => page.locator('app-thread .node.is-lit');
 test('a pixel thread runs down the page and lights a node per section as it reaches it', async ({ page }) => {
   await page.goto('/en/');
   await expect(thread(page)).toBeVisible();
-  await expect(page.locator('app-thread .node')).toHaveCount(5);
+  await expect(page.locator('app-thread .node')).toHaveCount(6);
   await expect.poll(() => lit(page).count()).toBeLessThanOrEqual(1);
 
   await page.locator('#experience h2').evaluate((el) => {
@@ -19,7 +19,7 @@ test('a pixel thread runs down the page and lights a node per section as it reac
   await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
-  await expect.poll(() => lit(page).count()).toBe(5);
+  await expect.poll(() => lit(page).count()).toBe(6);
 });
 
 test('the thread ends where the contact band begins: the finale is the arrival, not one more stop', async ({ page }) => {

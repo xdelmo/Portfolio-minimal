@@ -1,11 +1,16 @@
-<h3>{{ proof().title }}</h3>
-<p class="muted">{{ proof().lede }}</p>
-<dl>
-  @for (check of proof().checks; track check.label) {
-    <div>
-      <dt>{{ check.label }}</dt>
-      <dd>{{ check.value }}</dd>
-    </div>
-  }
-</dl>
-<a class="touch-line" [routerLink]="['/blog', proof().post.slug]">{{ proof().post.label }}</a>
+<div class="intro">
+  <h2 id="proof-title">{{ proof().title }}</h2>
+  <p>{{ proof().lede }}</p>
+</div>
+<div class="course">
+  <div class="lane" aria-hidden="true"><i class="dots"></i><i class="path"></i><i class="change"></i></div>
+  <dl>
+    @for (check of proof().checks; track check.label) {
+      <div class="gate">
+        <dt>{{ check.label }}</dt>
+        <dd>{{ check.value }}</dd>
+      </div>
+    }
+  </dl>
+  <a [routerLink]="['/blog', proof().post.slug]">{{ proof().post.label }}</a>
+</div>

@@ -6,6 +6,7 @@ import { finaleEffect } from './effects/finale';
 import { heroEffect } from './effects/hero';
 import { moaiEffect } from './effects/moai';
 import { parallaxEffect } from './effects/parallax';
+import { siteProofEffect } from './effects/site-proof';
 import { stackLevelsEffect } from './effects/stack-levels';
 import { threadEffect } from './effects/thread';
 import { workHoverEffect } from './effects/work-hover';
@@ -17,6 +18,7 @@ export const HOME_EFFECTS: readonly Effect[] = [
   workHoverEffect,
   experienceEffect,
   stackLevelsEffect,
+  siteProofEffect,
   finaleEffect,
   dissolveEffect,
   threadEffect,

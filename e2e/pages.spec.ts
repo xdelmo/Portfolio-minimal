@@ -292,8 +292,7 @@ for (const locale of ['en', 'it']) {
 test('the home page has every section in order', async ({ page }) => {
   await page.goto('/en/');
   const ids = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
-  // page and bands alternate: work, About (band), experience, side quests (band), tools, contact (band)
-  expect(ids).toEqual(['work', 'about', 'experience', 'side-quests', 'stack', 'contact']);
+  expect(ids).toEqual(['work', 'about', 'experience', 'side-quests', 'stack', 'proof', 'contact']);
 });
 
 for (const path of ['/en/', '/it/work/apexflow']) {

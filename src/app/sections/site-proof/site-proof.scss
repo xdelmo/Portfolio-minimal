@@ -104,8 +104,8 @@ a {
   font-weight: 600;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gate::before,
-  .gate::after {
+  .gate:not(.is-ahead)::before,
+  .gate:not(.is-ahead)::after {
     transition: transform 240ms steps(3);
   }
 }

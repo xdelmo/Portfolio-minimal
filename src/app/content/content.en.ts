@@ -469,4 +469,14 @@ export const CONTENT_EN: SiteContent = {
     { name: 'In production', items: ['Spring Boot', 'Java', 'PostgreSQL', 'Docker', 'Node.js', 'Vitest', 'Playwright', 'ESLint', 'Git'] },
     { name: 'In side projects', items: ['Next.js', 'React', 'Supabase', 'Tailwind CSS', 'Flutter', 'Python', 'MCP'] },
   ],
+  proof: {
+    title: 'How this site is built',
+    lede: 'It is an Angular app published as static pages. Every change to its code has to pass these checks first.',
+    checks: [
+      { label: 'Speed', value: 'Lighthouse gives the home at least 90 out of 100 for performance, on a simulated phone.' },
+      { label: 'Accessibility', value: 'axe finds no WCAG 2.2 AA errors, in the light and the dark theme.' },
+      { label: 'Browsers', value: 'The same tests run in Chromium, Firefox and WebKit, at desktop and phone sizes.' },
+    ],
+    post: { slug: 'inside-angular-portfolio', label: 'Read how I built it' },
+  },
 };

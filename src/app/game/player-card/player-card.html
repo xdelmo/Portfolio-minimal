@@ -50,6 +50,9 @@
           </li>
         }
       </ul>
+      @if (!cheat()) {
+        <app-cloud-toy />
+      }
       <form method="dialog">
         <button class="button button--primary" i18n="@@game.continue">Continue</button>
       </form>

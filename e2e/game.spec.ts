@@ -259,3 +259,25 @@ test('on a phone the whole cheat card fits the screen, read from the title', asy
   expect(box.top).toBe(0);
   expect(box.scroll).toBeLessThanOrEqual(box.client);
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the pixel cloud changes by keyboard, saves a PNG and passes axe, ${theme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto('/en/');
+    await page.locator('app-site-footer').getByRole('button', { name: 'Press start' }).click();
+    const pause = page.getByRole('dialog', { name: 'Pause' });
+    await pause.getByText('Make your own pixel cloud').click();
+    const cloud = pause.getByRole('img', { name: 'Your pixel cloud' });
+    await expect(cloud).toBeVisible();
+    const picture = () => cloud.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+    for (const name of ['Wind', 'Pixel size']) {
+      const before = await picture();
+      await pause.getByRole('slider', { name }).press('ArrowRight');
+      await expect.poll(picture).not.toBe(before);
+    }
+    const [download] = await Promise.all([page.waitForEvent('download'), pause.getByRole('button', { name: 'Save as PNG' }).click()]);
+    expect(download.suggestedFilename()).toBe('pixel-cloud.png');
+    const results = await new AxeBuilder({ page }).include('dialog').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations).toEqual([]);
+  });
+}

@@ -15,7 +15,6 @@
           <a routerLink="/" fragment="experience" (click)="close(false)" i18n="@@nav.experience">Experience</a>
           <a routerLink="/blog" routerLinkActive ariaCurrentWhenActive="page" (click)="close(false)" i18n="@@nav.blog">Blog</a>
         </nav>
-        <!-- on phones: the primary contact action sits prominently in the panel (issue #468) -->
         <a class="button button--primary cta" [href]="content.person.linkedin" target="_blank" rel="me noopener" aria-describedby="new-tab" (click)="close(false)" i18n="@@home.cta.contact">Contact me</a>
         <div class="settings">
           <app-language-switch [inline]="true" />

@@ -45,6 +45,39 @@
 .diagram-btn:active {
   transform: translate(2px, 2px);
 }
+.diagram-sizes {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.diagram-stage {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  background: var(--surface);
+}
+@media (min-height: 600px) {
+  .diagram-stage {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 1;
+  }
+}
+.diagram-rows {
+  display: grid;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+.diagram-rows strong {
+  color: var(--fg);
+  font-size: var(--step-5);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' 85;
+  line-height: 1;
+}
 .diagram-svg {
   width: 100%;
   height: auto;
@@ -53,6 +86,9 @@
 }
 .svg-frame {
   fill: var(--fg);
+}
+.svg-frame.is-reading {
+  fill: var(--accent-line);
 }
 .svg-accent {
   fill: var(--accent-line);
@@ -91,7 +127,7 @@
   grid-template-columns: 8px minmax(0, 1fr);
   gap: var(--space-2);
   align-items: start;
-  padding-block: var(--space-2);
+  padding-block: var(--space-4);
   border-top: 1px solid var(--rule);
 }
 .step-cell {
@@ -145,6 +181,7 @@
   .svg-warn {
     fill: CanvasText;
   }
+  .svg-frame.is-reading,
   .svg-accent {
     fill: Highlight;
   }

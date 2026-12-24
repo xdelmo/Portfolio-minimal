@@ -1,0 +1,11 @@
+<details>
+  <summary i18n="@@game.cloud.title">Make your own pixel cloud</summary>
+  <div class="toy">
+    <canvas #canvas role="img" i18n-aria-label="@@game.cloud.image" aria-label="Your pixel cloud" [attr.width]="width" [attr.height]="height"></canvas>
+    <label for="cloud-wind" i18n="@@game.cloud.wind">Wind</label>
+    <input #windInput id="cloud-wind" type="range" min="0" max="100" [value]="wind()" (input)="wind.set(windInput.valueAsNumber)" />
+    <label for="cloud-cell" i18n="@@game.cloud.cell">Pixel size</label>
+    <input #cellInput id="cloud-cell" type="range" min="0" [attr.max]="sizes.length - 1" [value]="cell()" (input)="cell.set(cellInput.valueAsNumber)" />
+    <button type="button" class="button" (click)="save()" i18n="@@game.cloud.save">Save as PNG</button>
+  </div>
+</details>

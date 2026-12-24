@@ -6,8 +6,6 @@ set -eu
 branch=$(git branch --show-current)
 case "$branch" in devel|master) echo "ship: refusing to ship $branch" >&2; exit 1 ;; esac
 
-# Docs travel with the change (issue #542): code changed and no doc did → stop and ask.
-# SHIP_NO_DOCS=1 says the change makes no doc stale.
 git fetch -q origin devel
 changed=$(git diff --name-only "$(git merge-base origin/devel HEAD)" HEAD)
 if [ "${SHIP_NO_DOCS:-}" != 1 ] && printf '%s\n' "$changed" | grep -Eq '^(src|scripts|e2e|\.github|\.githooks)/|^(package\.json|angular\.json|netlify\.toml|lighthouserc\.json)$' \
@@ -15,6 +13,17 @@ if [ "${SHIP_NO_DOCS:-}" != 1 ] && printf '%s\n' "$changed" | grep -Eq '^(src|sc
   echo "ship: code changed but no doc did. Update the docs this change makes stale (CLAUDE.md, DESIGN.md," >&2
   echo "      edm-style, CODING_STANDARDS.md, handbook/, the spec's §17), or rerun with SHIP_NO_DOCS=1 if none is." >&2
   exit 1
+fi
+
+if printf '%s\n' "$changed" | grep -Eq '^(src|scripts|e2e)/|^package(-lock)?\.json$' && ! npm audit --omit=dev --audit-level=high; then
+  echo "ship: npm audit failed, and CI would too: fix the dependency in its own issue and branch first" >&2
+  exit 1
+fi
+
+if [ "${SHIP_NO_E2E:-}" != 1 ] && printf '%s\n' "$changed" | sh scripts/touches-markup.sh; then
+  echo "ship: the markup or the copy changed, so the whole Chromium suite runs before the push"
+  npm run build
+  npx playwright test --project=chromium --reporter=line
 fi
 
 git push -q -u origin "$branch"
@@ -31,8 +40,8 @@ done
 
 until gh pr checks "$pr" 2>/dev/null | grep -Eq '^CI ok[[:space:]]+pass'; do
   sleep 5
-  if ! gh pr checks "$pr" --watch --fail-fast --interval 5 >/dev/null; then
-    gh pr checks "$pr" | grep -v pass >&2 || true
+  if ! gh pr checks "$pr" --watch --interval 15 >/dev/null; then
+    node scripts/ci-failures.mjs "$pr" >&2 || true
     echo "ship: PR #$pr has failing checks; fix them on the branch" >&2
     exit 1
   fi

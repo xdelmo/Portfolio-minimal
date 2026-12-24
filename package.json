@@ -16,6 +16,8 @@
     "og:images": "node --import ./scripts/ts-resolve.mjs scripts/og-images.mjs",
     "verify:deploy": "node scripts/verify-deploy.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
+    "look": "node scripts/look.mjs",
+    "ci:failures": "node scripts/ci-failures.mjs",
     "ship": "sh scripts/ship.sh",
     "verify:quick": "node scripts/env-check.mjs && npm run generate && npm run lint && ng test --no-watch && npm run test:scripts",
     "e2e": "playwright test",

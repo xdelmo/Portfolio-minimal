@@ -116,7 +116,7 @@ A new section gets **one** idea in this family, not a new visual language. Every
 - Bilingual: English source, Italian in `src/locale/messages.it.xlf` (the build fails on a missing unit); long copy in `src/app/content/content.{en,it}.ts`.
 - Initial JS < 150 KB gzip, CLS 0, Lighthouse thresholds in `lighthouserc.json`.
 - Test first: unit for pure logic, Playwright for behaviour, at phone and desktop sizes.
-- Look at it: screenshot desktop (1280) and phone (390) in both themes before calling it done.
+- Look at it: `npm run look -- <path> [selector]` (desktop 1280 and phone 390, both themes, one sheet) before calling it done.
 
 ## Copy voice
 

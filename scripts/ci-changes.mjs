@@ -18,7 +18,7 @@ const CHECK_ONLY_PATTERNS = [
   /^\.githooks\//,
   /^\.claude\/skills\/component-split\//,
   /^scripts\/.*\.test\.mjs$/,
-  /^scripts\/(ship\.sh|branch-name\.mjs|cleanup-branches\.mjs|handbook-check\.mjs|release\.mjs|verify-deploy\.mjs|ci-changes\.mjs|env-check\.mjs)$/,
+  /^scripts\/(ship\.sh|touches-markup\.sh|ci-failures\.mjs|look\.mjs|branch-name\.mjs|cleanup-branches\.mjs|handbook-check\.mjs|release\.mjs|verify-deploy\.mjs|ci-changes\.mjs|env-check\.mjs)$/,
 ];
 
 const E2E_PATTERNS = [/^e2e\//, /^playwright\.config\.ts$/, /^scripts\/e2e-/];

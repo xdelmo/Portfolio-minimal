@@ -25,7 +25,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`case study architecture diagram meets WCAG 2.2 AA in ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('/en/work/apexflow');
-    await page.locator('app-case-diagram').scrollIntoViewIfNeeded();
+    await page.locator('app-case-diagram .diagram-modes').first().evaluate((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
     const results = await new AxeBuilder({ page }).include('app-case-diagram').withTags(WCAG_TAGS).analyze();
     expect(results.violations).toEqual([]);
   });

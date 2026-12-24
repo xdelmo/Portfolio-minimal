@@ -88,7 +88,7 @@ Choosing a project's screenshot (issue #688): show the screen a visitor would re
 - It is captured from the live demo, logged in with the demo account, at 1536×1024 with `deviceScaleFactor: 1`, in the product's light theme, and the alt names what is actually on screen in both content files.
 
 Case-study product screenshots (issue #841): every case study pairs its technical choices with 3–5 real screenshots (`app-case-shot`, lazy by default; only the lead `.shot` stays `priority`).
-- Dense desktop captures carry a readable mobile crop (`mobileSrc`, `mobileWidth`, `mobileHeight`) served via `<picture><source media="(max-width: 767px)" ...></picture>`.
+- Dense desktop captures carry a readable mobile crop (`mobileSrc`, `mobileWidth`, `mobileHeight`) served via `<picture><source media="(max-width: 767px)" ...></picture>`. Every capture wider than 900px needs one (`content.spec.ts`, issue #875); when no crop of a wide strip reads on a phone, capture the same element from the live demo at 390px and `deviceScaleFactor: 2`, as for the ApexFlow paginator.
 - Vertical phone captures live in a `.shot-strip` (`role="region"` with `aria-label`, `tabindex="0"` only while overflowing via `ResizeObserver`, `scroll-snap-type: x mandatory`, `touch-action: manipulation`): peeking horizontally on phones, arranged side by side from `md`.
 - Each project sets a soft `--case-tint` (`--tint-apexflow`, `--tint-pokeverba`, `--tint-wedding`) behind its header intro band and screenshot frames (`Canvas` under `forced-colors: active`), never green and never `--px-*` behind text. Figures step aside by `96px` on desktop fine-pointer screens to clear the corner moai.
 

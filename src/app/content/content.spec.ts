@@ -95,4 +95,13 @@ describe('content', () => {
     expect(CONTENT_IT.glance.length).toBe(CONTENT_EN.glance.length);
     expect(CONTENT_IT.figures.map((f) => f.value)).toEqual(CONTENT_EN.figures.map((f) => f.value));
   });
+
+  it('gives every wide project capture a version that reads on a phone, at most 800px wide (#875)', () => {
+    for (const c of [CONTENT_EN, CONTENT_IT]) {
+      const images = c.projects.flatMap((p) => [p.image, ...(p.caseStudy.shots ?? []).flatMap((s) => s.images)]);
+      const wide = images.filter((image) => image !== undefined && image.width > 900);
+      expect(wide.length).toBeGreaterThan(0);
+      for (const image of wide) expect(image?.mobileWidth ?? Infinity, image?.src).toBeLessThanOrEqual(800);
+    }
+  });
 });

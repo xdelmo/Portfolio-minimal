@@ -109,9 +109,12 @@ export const CONTENT_IT: SiteContent = {
             images: [
               {
                 src: 'images/work/apexflow-pagination.webp',
-                alt: 'Barra di paginazione PrimeNG con scritto “Mostrando da 1 a 10 di 57 elementi”, pulsanti pagina da 1 a 6 e selettore righe per pagina impostato a 10',
+                alt: 'Barra di paginazione PrimeNG con scritto “Mostrando da 1 a 10 di 57 elementi”, pulsanti pagina da 1 a 5 e selettore righe per pagina impostato a 10',
                 width: 1242,
                 height: 90,
+                mobileSrc: 'images/work/apexflow-pagination-mobile.webp',
+                mobileWidth: 712,
+                mobileHeight: 312,
               },
             ],
           },

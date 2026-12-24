@@ -54,6 +54,7 @@ worktrees/
 .lighthouseci
 # playwright
 test-results
+test-traces
 playwright-report
 src/locale/messages.xlf
 

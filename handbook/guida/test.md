@@ -33,6 +33,10 @@ Un test instabile con una issue aperta può avere il tag `@quarantine`: i job e2
 - Una scadenza garantita dal CSS va garantita anche quando subentra GSAP, perché il suo lag smoothing rallenta l'orologio quando il main thread è occupato.
 - Ogni fallimento arrivato in CI si chiude con la correzione della causa **e** una guardia automatica.
 
+## Misurare un test instabile
+
+`npm run e2e:repeat -- 20 e2e/menu.spec.ts --project=android` ripete un test e stampa, per ogni browser, esiti, durata minima, mediana e massima, e il primo errore. In locale i trace dei test falliti restano in `test-traces/` anche dopo i lanci successivi (gli ultimi 20) e si aprono con `npx playwright show-trace <file>`.
+
 ## Scansione settimanale
 
 Un test instabile che passa al retry non blocca nessuna PR, e di solito si scopre solo quando un giorno cade due volte di fila. Per questo ogni shard E2E salva, anche quando è verde, l'elenco dei test caduti al primo tentativo (`first-failures-*`, dal reporter JSON di Playwright). Ogni lunedì `.github/workflows/flaky-scan.yml` raccoglie gli ultimi 7 giorni con `scripts/flaky.mjs`. Scarta le cadute nelle PR che modificano lo spec stesso, e per ogni test caduto in almeno 2 run apre una issue, o la commenta se c'è già. Si lancia anche a mano da Actions, oppure in locale con `node scripts/flaky.mjs scan 7`.

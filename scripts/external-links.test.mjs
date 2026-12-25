@@ -6,7 +6,7 @@ const BASE = 'https://site.example';
 const answer = (body, status = 200) => new globalThis.Response(body, { status });
 const site = (links, others) => async (url) => {
   if (url === `${BASE}/sitemap.xml`) return answer(`<loc>${BASE}/en/</loc><loc>${BASE}/it/</loc>`);
-  if (url.startsWith(BASE)) return answer(links.map((l) => `<a class="x" href="${l}">x</a>`).join(''));
+  if (url.startsWith(`${BASE}/`)) return answer(links.map((l) => `<a class="x" href="${l}">x</a>`).join(''));
   return others(url);
 };
 

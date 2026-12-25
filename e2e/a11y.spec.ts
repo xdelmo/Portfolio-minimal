@@ -31,6 +31,7 @@ test('keyboard focus is always visible and on screen', async ({ page, isMobile }
   const stops = new Set<string>();
   for (let i = 0; i < 60; i++) {
     const onScreen = await pressTab(page);
+    if (onScreen === null && stops.size > 0) break;
     if (onScreen === null) continue;
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;

@@ -6,7 +6,7 @@ const lit = (page: Page) => page.locator('app-thread .node.is-lit');
 test('a pixel thread runs down the page and lights a node per section as it reaches it', async ({ page }) => {
   await page.goto('/en/');
   await expect(thread(page)).toBeVisible();
-  await expect(page.locator('app-thread .node')).toHaveCount(5);
+  await expect(page.locator('app-thread .node')).toHaveCount(6);
   await expect.poll(() => lit(page).count()).toBeLessThanOrEqual(1);
 
   await page.locator('#experience h2').evaluate((el) => {
@@ -19,7 +19,7 @@ test('a pixel thread runs down the page and lights a node per section as it reac
   await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
-  await expect.poll(() => lit(page).count()).toBe(5);
+  await expect.poll(() => lit(page).count()).toBe(6);
 });
 
 test('the thread ends where the contact band begins: the finale is the arrival, not one more stop', async ({ page }) => {
@@ -61,7 +61,7 @@ test('while the experience deck is pinned the thread stands still with it, and i
   await page.goto('/en/');
   await expect(page.locator('#experience ol.is-stacked')).toHaveCount(1);
   const pinTop = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.getBoundingClientRect().top ?? 0) + scrollY);
-  const pinLength = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
+  const pinLength = await page.locator('#experience .deck').evaluate((el: HTMLElement) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
   // the experience node sits on its title, and the dashes keep their place on screen
   const sample = () =>
     page.evaluate(() => {
@@ -104,7 +104,7 @@ test.describe('with smooth scroll', () => {
     await page.goto('/en/');
     await expect(page.locator('#experience ol.is-stacked')).toHaveCount(1);
     const pinTop = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.getBoundingClientRect().top ?? 0) + scrollY);
-    const pinLength = await page.locator('#experience .deck').evaluate((el) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
+    const pinLength = await page.locator('#experience .deck').evaluate((el: HTMLElement) => (el.parentElement?.offsetHeight ?? 0) - el.offsetHeight);
     // the largest gap between the node and its title over every frame of a glide
     const glide = (y: number) =>
       page.evaluate(

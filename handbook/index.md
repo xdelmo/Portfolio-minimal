@@ -1,6 +1,6 @@
 # Sintesi
 
-[www.emanueledelmonte.it](https://www.emanueledelmonte.it) è il portfolio di Emanuele Del Monte, frontend developer. Questo handbook racconta come è costruito: l'architettura, le decisioni tecniche con il loro perché e la guida per lavorarci.
+[www.emanueledelmonte.it](https://www.emanueledelmonte.it) è il portfolio di Emanuele Del Monte, Frontend Engineer. Questo handbook racconta come è costruito: l'architettura, le decisioni tecniche con il loro perché e la guida per lavorarci.
 
 ## In breve
 

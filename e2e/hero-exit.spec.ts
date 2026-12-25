@@ -7,7 +7,7 @@ const seamP = (page: Page) =>
   page.locator('.hero .seam--hero').evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--p') || '1'));
 // scrolls to a fraction of the hero's height (its scroll range runs from its top to its bottom at the top of the window)
 const scrollHero = (page: Page, fraction: number) =>
-  page.locator('.hero').evaluate((el, f) => {
+  page.locator('.hero').evaluate((el: HTMLElement, f) => {
     window.scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight * f);
   }, fraction);
 

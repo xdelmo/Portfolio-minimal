@@ -2,21 +2,21 @@ import { expect, test, type Page } from './fixtures';
 
 const ready = (page: Page) => expect(page.locator('app-home [data-motion]')).toHaveAttribute('data-motion', 'ready');
 const toMiddle = (page: Page) =>
-  page.locator('#stack .levels').evaluate((el) => {
+  page.locator('#stack .levels').evaluate((el: HTMLElement) => {
     window.scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2);
   });
 const shifts = (page: Page) => page.locator('#stack .level ul').evaluateAll((els) => els.map((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).m41)));
 
 test.describe('tools by level', () => {
-  test('three levels: every day, in production, in side projects', async ({ page }) => {
+  test('three levels: every day, in other work, in side projects', async ({ page }) => {
     await page.goto('/en/');
-    await expect(page.locator('#stack .level h3')).toHaveText(['Every day', 'In production', 'In side projects']);
+    await expect(page.locator('#stack .level h3')).toHaveText(['Every day', 'In other work', 'In side projects']);
     await expect(page.locator('#stack .level').first().getByText('Angular', { exact: true })).toBeVisible();
   });
 
   for (const [lang, lede] of [
-    ['en', 'Grouped by how often I use them, from daily work to side projects.'],
-    ['it', 'Divisi per quanto li uso, dal lavoro di ogni giorno ai progetti personali.'],
+    ['en', 'Grouped by where I use them: my daily work, my thesis and the web agency, my side projects.'],
+    ['it', 'Divisi per dove li uso: il lavoro di ogni giorno, la tesi e l’agenzia web, i progetti personali.'],
   ] as const) {
     test(`${lang}: the lede is true on every screen`, async ({ page }) => {
       await page.goto(`/${lang}/`);

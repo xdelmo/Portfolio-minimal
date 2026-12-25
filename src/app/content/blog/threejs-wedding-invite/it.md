@@ -2,7 +2,7 @@
 title: Una busta di nozze 3D che smette di usare la GPU
 description: Una busta di pizzo procedurale in Three.js che renderizza su richiesta, libera il renderer della busta all’apertura e genera HTML, PWA e test WCAG AA da un solo file TypeScript.
 date: 2026-11-26
-updated: 2026-12-11
+updated: 2026-12-25
 project: wedding-3d-invite
 ---
 Due amici volevano portare il loro invito di nozze di carta (raso avorio, pizzo, perle e sigillo di ceralacca bordeaux) sul telefono che gli ospiti hanno già in mano. Quando un link si apre da WhatsApp sotto rete mobile non c’è pazienza per modelli pesanti, e un loop a 60 fps acceso dietro undici slide di contenuto scalderebbe il telefono per niente.
@@ -69,7 +69,7 @@ const sw = fs
   .replace("'__PRECACHE__'", JSON.stringify(precache, null, 2));
 ```
 
-Il nome della cache è l’hash SHA-1 di configurazione, nomi dei file del bundle e asset della coppia: ogni deploy invalida le cache vecchie senza incrementi manuali.
+Il nome della cache è l’hash SHA-1 di configurazione, nomi dei file del bundle e asset della coppia: se uno di questi cambia, la cache vecchia decade senza incrementi manuali.
 
 Sull’audio offline è saltato fuori un comportamento particolare di Safari iOS: richiede i file `.m4a` e `.mp3` con header HTTP `Range` e si aspetta una `206 Partial Content`; una `200` intera servita dalla cache blocca la riproduzione. `src/sw.js` intercetta le richieste con header `Range` e ritaglia l’`ArrayBuffer` in cache in una `206 Partial Content`, così la musica parte anche senza rete.
 

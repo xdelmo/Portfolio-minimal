@@ -2,6 +2,7 @@
 title: A crossword where the browser never knows the answers
 description: How PokèVerba builds a daily Pokémon crossword in WordPress and PHP, checks words on the server and writes original clues out of facts.
 date: 2026-12-04
+updated: 2026-12-25
 project: pokeverba
 ---
 PokèVerba is a Pokémon crossword that changes every day. A friend writes the blog content; I built the site: a WordPress theme, a PHP plugin with its own tables and a React app for the grid.
@@ -42,4 +43,4 @@ Midnight needed a fix too. The endpoint used to read the clock more than once: i
 
 ## How it went
 
-PokèVerba is live at sbustiamobro.it, at version 1.25 in November 2026, with a regional crossword, tokens and achievements. Keeping the solution on the server costs two more endpoints: one checks, the other reveals letters or the solution. Each Check adds a few milliseconds. In return, the developer tools show only lengths, clues and the letters the player asked for.
+PokèVerba reached version 1.25 in November 2026, with a regional crossword, tokens and achievements. Keeping the solution on the server costs two more endpoints: one checks, the other reveals letters or the solution. Each Check is a request to the server instead of a comparison in the browser. In return, the developer tools show only lengths, clues and the letters the player asked for.

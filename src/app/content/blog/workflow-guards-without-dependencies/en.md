@@ -11,21 +11,21 @@ A rule in a contributing guide works until the next urgent workflow edit skips i
 
 Each guard in this repository came from a concrete mistake:
 
-| Guard file | Rule enforced | Real trigger |
+| Guard | Rule enforced | Real trigger |
 | --- | --- | --- |
-| `scripts/workflow-inputs.test.mjs` | No caller-controlled `${{ }}` in `run:` lines | Dispatch input interpolated in `release.yml` (issue #627) |
-| `scripts/workflow-timeouts.test.mjs` | Every job sets `timeout-minutes` | Default GitHub limit is 6 hours; PR #918 hit a 20 min runner stall |
-| `scripts/workflow-concurrency.test.mjs` | Every workflow sets `concurrency:` safely | `release.yml`, `repos.yml`, and `triage.yml` had none (issues #901, #907) |
+| `workflow-inputs` | No caller-controlled `${{ }}` in `run:` lines | Dispatch input interpolated in `release.yml` (issue #627) |
+| `workflow-timeouts` | Every job sets `timeout-minutes` | A WebKit job hung for about an hour on a system install, until I cancelled it (issue #866) |
+| `workflow-concurrency` | Every workflow sets `concurrency:` safely | `release.yml`, `repos.yml`, and `triage.yml` had none (issues #901, #907) |
 
 ## How do you stop script injection in GitHub Actions?
 
-Never place `inputs.*`, `github.event.*`, or `github.head_ref` inside a shell script line. Pass them as the entire value of a mapping key (for example `env:`), then read `"$VAR"` in bash.
+Never place `inputs.*`, `github.event.*`, or `github.head_ref` inside a shell script line. Pass them as the entire value of a key such as `env:` or `with:` (never `run:`, which is the script itself), then read `"$VAR"` in bash.
 
 `scripts/workflow-inputs.test.mjs` scans every `.yml` and `.yaml` file in `.github/workflows/`:
 
 ```js
 const UNTRUSTED = /\$\{\{[^}]*\b(inputs\.|github\.event\.|github\.head_ref)/;
-const MAPPING = /^\s*-?\s*[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
+const MAPPING = /^\s*-?\s*(?!run:)[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
 
 export function scriptLines(yaml) {
   return yaml
@@ -40,7 +40,7 @@ It catches lines like `run: echo "${{ github.event.issue.title }}"` and `ARGS="-
 
 GitHub Actions defaults to a 6-hour job timeout. Setting `timeout-minutes` on every job turns a stalled runner into a fast failure.
 
-On PR #918 in this repository, the `WebKit (1/3)` shard spent roughly 19 minutes on setup before Playwright started. Because the job set `timeout-minutes: 20`, it stopped at 20 minutes and 16 seconds instead of tying up the pull request for hours. Rerunning that single shard finished green in under 5 minutes.
+The limit paid off the day after it landed. On PR #918, the `WebKit (1/3)` shard spent roughly 19 minutes on setup before Playwright started. Because the job set `timeout-minutes: 20`, it stopped at 20 minutes and 16 seconds instead of tying up the pull request for hours. Rerunning that single shard finished green in under 5 minutes.
 
 `scripts/workflow-timeouts.test.mjs` splits the `jobs:` section by top-level job name and rejects any job without a job-level `timeout-minutes: <n>` (or a reusable workflow `uses:`):
 
@@ -77,10 +77,12 @@ function concurrencyIssues(yaml) {
 }
 ```
 
-The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml`, a workflow I have since removed, legitimately used `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. When the guard ran for the first time, it caught that exact line and prompted the tighter rule.
+The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml`, a workflow I have since removed, legitimately used `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. A guard that accepted only `true` or `false` would have rejected it.
 
 ## What are the limits of regex workflow guards?
 
 They check structure, not full YAML semantics: a heavily customized indentation style or an anchor alias would fool them. For a small repository with consistent 2-space indentation, that trade-off beats maintaining a separate YAML parser dependency. Each guard also includes a self-test with synthetic bad YAML, so a broken regex fails loudly instead of silently passing.
 
-The three files live directly in `scripts/` inside [xdelmo/Portfolio-minimal](https://github.com/xdelmo/Portfolio-minimal) and run on every pull request with `npm run test:scripts`.
+A self-test covers only the cases you thought of. Checking this post against the code turned up two gaps. The injection guard accepted `run: ${{ github.event.comment.body }}`, because the expression was the whole value of a key. And pull requests that touch only docs or another workflow ran a hand-written list of tests, where the concurrency guard was missing. Now `run:` is never an allowed key, and the list is a glob: `scripts/workflow-*.test.mjs`.
+
+The three files live directly in `scripts/` inside [xdelmo/Portfolio-minimal](https://github.com/xdelmo/Portfolio-minimal) and run on every pull request, docs-only ones included.

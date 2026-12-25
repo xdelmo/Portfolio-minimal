@@ -487,12 +487,12 @@
         <target>Blog</target>
       </trans-unit>
       <trans-unit id="blog.lede" datatype="html">
-        <source>Notes from building Angular frontends.</source>
-        <target>Appunti dal lavoro sui frontend in Angular.</target>
+        <source>Notes on what I build: Angular frontends, the APIs behind them and the CI that checks them.</source>
+        <target>Appunti su quello che costruisco: frontend in Angular, le API dietro e la CI che li controlla.</target>
       </trans-unit>
       <trans-unit id="blog.description" datatype="html">
-        <source>Notes on Angular, Signals, RxJS and Spring Boot by <x id="name" equiv-text="person.name"/>.</source>
-        <target>Appunti su Angular, Signals, RxJS e Spring Boot di <x id="name" equiv-text="person.name"/>.</target>
+        <source>Notes on Angular, Spring Boot, Three.js, CI and AI agents by <x id="name" equiv-text="person.name"/>.</source>
+        <target>Appunti su Angular, Spring Boot, Three.js, CI e agenti AI di <x id="name" equiv-text="person.name"/>.</target>
       </trans-unit>
       <trans-unit id="blog.readMore" datatype="html">
         <source>Read post</source>

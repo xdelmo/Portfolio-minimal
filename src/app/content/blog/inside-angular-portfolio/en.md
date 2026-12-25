@@ -2,7 +2,7 @@
 title: Architecting this portfolio with Angular 22
 description: Zoneless static prerendering on Netlify, after-paint script loading, lazy GSAP and Three.js chunks, and Lighthouse CI holding mobile performance at 90+.
 date: 2026-11-12
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 Most developer portfolios reach for Astro or plain HTML; Angular is usually written off as too heavy outside enterprise dashboards.
 
@@ -10,16 +10,16 @@ I built this site with Angular 22 to test that assumption: static prerendering, 
 
 ## Static prerendering and a zoneless architecture
 
-No Node.js runtime executes in production. By setting `outputMode: "static"` in `angular.json`, the Angular build system prerenders every route into flat HTML files at compile time.
+No Node.js process runs in production. With `outputMode: "static"` in `angular.json`, the Angular build prerenders every route into a flat HTML file.
 
-Combined with `@angular/localize`, the build outputs two autonomous directory trees:
+Combined with `@angular/localize`, the build outputs two static folders:
 
 - `dist/portfolio/browser/en/` for the English locale
 - `dist/portfolio/browser/it/` for the Italian locale
 
-Netlify serves these static assets directly from its global CDN. An `nf_lang` cookie, set whenever a visitor toggles the language switch in the header, is evaluated at the edge by `netlify.toml` to redirect the root `/` to the appropriate language folder.
+Netlify serves these static assets directly from its global CDN. An `nf_lang` cookie, set whenever a visitor toggles the language switch in the header, is read by the redirects in `netlify.toml`, which send the root `/` to the right language. Without the cookie, the browser’s language decides.
 
-Furthermore, the entire application runs without `zone.js` (zoneless is the default since Angular 21). The architecture relies on Angular Signals and native reactivity (trimmed):
+The application runs without `zone.js` (zoneless is the default since Angular 21) and keeps its state in Signals. The configuration, trimmed:
 
 ```ts
 export const appConfig: ApplicationConfig = {
@@ -45,7 +45,7 @@ On mobile devices, two of the metrics Lighthouse weighs most are Largest Content
 
 By default, Angular injects `<script type="module">` tags into the HTML document. Browsers download and evaluate these bundles immediately, competing with the initial layout and font rendering.
 
-To optimize the critical path, a postbuild step (`scripts/after-paint.mjs`) swaps the eager module tags for an inline loader executed after the initial animation frame:
+So a postbuild step (`scripts/after-paint.mjs`) swaps the eager module tags for an inline loader executed after the initial animation frame:
 
 ```html
 <script>
@@ -61,9 +61,7 @@ This dropped First Contentful Paint from 1.9s down to 1.2s on Lighthouse mobile.
 
 ## Interactive motion without bundle weight
 
-I wanted the site to feel alive: smooth scroll, subtle parallax accents, text reveals, and an interactive isometric voxel moai in the corner. However, third-party libraries like GSAP (ScrollTrigger, SplitText, ScrollSmoother) or Three.js easily bloat bundle size if bundled naively.
-
-The solution relies on layered lazy loading:
+I wanted the site to feel alive: smooth scroll, subtle parallax accents, text reveals, and an interactive isometric voxel moai in the corner. GSAP (ScrollTrigger, SplitText, ScrollSmoother) and Three.js would weigh on the first load if they sat in the initial bundle, so they load in layers:
 
 1. **Dedicated chunks**: Neither GSAP nor Three.js is present in the main bundle.
 2. **Sequential loading via `MOTION_LOADER`**: The token waits until after the first paint, imports GSAP and each plugin one at a time, and `MotionHost` starts each effect in its own `setTimeout` task so startup never becomes one long task.
@@ -83,12 +81,12 @@ Updating a single CSS custom property moves the seams without triggering layout 
 
 ## Continuous automated verification
 
-Maintaining high performance and accessibility requires ongoing discipline. To prevent regressions, every pull request passes through an automated local and CI verification pipeline before landing:
+Every pull request that touches the code passes these checks before it merges:
 
 - `npm run lint`: strict ESLint validation with `typescript-eslint` in strictTypeChecked mode and `angular-eslint`, allowing zero warnings.
 - `npx ng test --no-watch`: Vitest unit tests covering core services and state logic.
 - `npm run lhci`: three mobile Lighthouse CI passes enforcing a performance threshold of 0.90 or higher.
 - `npm run e2e`: Playwright end-to-end tests including automated axe accessibility scans for WCAG 2.2 AA in both light and dark themes.
-- `npm run e2e:webkit`: the WebKit and iPhone tests, which CI runs natively, run locally in Playwright’s Linux Docker image, because WebKit cannot be trusted natively on my machines.
+- `npm run e2e:webkit`: the WebKit and iPhone tests, which CI runs natively, run in Playwright’s Linux Docker image on my Linux machine; on macOS 15 they run natively with the rest of the e2e.
 
 Angular 22’s static prerendering and zoneless reactivity hold up well on a content-first site, as long as third-party motion stays out of the initial bundle and CI enforces the performance and accessibility floor.

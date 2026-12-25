@@ -61,7 +61,13 @@ export class ArticlePage {
       const a = this.article();
       if (!a) return;
       seo.setJsonLd('ld-page', articleJsonLd(a, this.content.person, locale));
-      seo.update({ path: `/blog/${a.slug}`, title: `${a.title} — ${this.content.person.name}`, description: a.description, ogImage: `blog-${a.slug}` });
+      seo.update({
+        path: `/blog/${a.slug}`,
+        title: `${a.title} — ${this.content.person.name}`,
+        description: a.description,
+        ogImage: `blog-${a.slug}`,
+        ogType: 'article',
+      });
     });
 
     afterNextRender(() => {

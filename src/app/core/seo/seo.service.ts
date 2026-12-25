@@ -8,8 +8,8 @@ export interface PageSeo {
   title: string;
   description: string;
   noindex?: boolean;
-  /** 'home' or a project slug, see ogImageUrl */
   ogImage?: string;
+  ogType?: 'website' | 'article';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +28,7 @@ export class SeoService {
       else this.meta.removeTag(`${attr}='${name}'`);
     }
     this.meta.updateTag({ name: 'robots', content: page.noindex ? 'noindex' : 'index,follow' });
-    this.meta.updateTag({ property: 'og:type', content: 'website' });
+    this.meta.updateTag({ property: 'og:type', content: page.ogType ?? 'website' });
     this.meta.updateTag({ property: 'og:title', content: page.title });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });

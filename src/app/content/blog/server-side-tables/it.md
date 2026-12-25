@@ -2,26 +2,26 @@
 title: Gestire 10 record è facile, gestirne 10.000 è ingegneria
 description: Paginazione, ordinamento e filtri lato server per le tabelle PrimeNG, con una sola classe TablePaginationState e il ponte tra Signals e RxJS.
 date: 2026-03-02
-updated: 2026-12-11
+updated: 2026-12-25
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7434229982136168448/
 project: apexflow
 ---
-Nelle prime settimane del mio percorso in IPS ho affrontato una delle sfide classiche del frontend enterprise: la gestione di tabelle dati su larga scala con paginazione, ordinamento e filtri delegati al server. Con dieci record puoi permetterti di caricare l’intero dataset e ordinarlo in memoria nel browser. Con diecimila record questo approccio fallisce: il server deve occuparsi di affettare e indicizzare i dati, mentre il client deve chiedere solo la fetta di record visibile in quel momento.
+Nelle prime settimane in IPS ho lavorato su tabelle con molti dati, con paginazione, ordinamento e filtri gestiti dal server. Con dieci record puoi caricare tutto e ordinarlo nel browser. Con diecimila non regge più: il server deve affettare e indicizzare i dati, e il frontend deve chiedere solo la fetta visibile.
 
-Ho applicato questo approccio in ApexFlow. Le schermate di clienti, ordini e prodotti sono tabelle PrimeNG in modalità lazy-loading, e il mio obiettivo era superare l’antipattern in cui ogni interazione utente invoca manualmente un metodo imperativo `loadData()`.
+Ho portato la lezione in ApexFlow. Le liste di clienti, ordini e prodotti sono tabelle PrimeNG in modalità lazy-loading, e non volevo che ogni interazione chiamasse a mano un metodo `loadData()`.
 
 ## Lo stato che una tabella lato server deve tenere
 
-Una tabella lato server gestisce una matrice di parametri più articolata di quanto appaia:
+Una tabella lato server tiene più stato di quanto sembri:
 - La pagina corrente (`currentPage`) e la dimensione del blocco (`pageSize`).
 - Il campo attivo e la direzione dell’ordinamento (`sortField`, `sortOrder`).
-- I filtri di colonna e la query di ricerca globale (`filters`, `query`).
+- I filtri di colonna (`filters`).
 
-Se questi valori vivono sparsi nelle proprietà di un componente, ogni evento (click sull’intestazione, digitazione nel filtro, cambio pagina) rischia di comporre una richiesta parziale, dimenticando uno dei parametri o introducendo race condition.
+Se questi valori sono sparsi tra le proprietà di un componente, ogni clic su un’intestazione, un filtro o una pagina può comporre una richiesta parziale che ne dimentica uno.
 
-## Incapsulamento reattivo: TablePaginationState
+## Una classe per lo stato: TablePaginationState
 
-In ApexFlow ho isolato l’intera logica di paginazione nella classe `TablePaginationState` (qui in versione semplificata). Ogni parametro di navigazione è un `signal`, e un unico valore derivato `computed` genera l’oggetto di configurazione per i parametri HTTP:
+In ApexFlow tutto questo sta in una classe, `TablePaginationState` (qui semplificata). Ogni valore è un `signal`, e un solo `computed` ne ricava i parametri HTTP:
 
 ```ts
 export class TablePaginationState {
@@ -41,11 +41,11 @@ export class TablePaginationState {
 }
 ```
 
-PrimeNG emette tutte le interazioni dell’utente (paginazione, ordinamento, filtri) attraverso un singolo evento `TableLazyLoadEvent`. La classe normalizza l’evento e aggiorna i rispettivi signal solo quando il valore effettivo è cambiato (i filtri vengono verificati con un confronto in profondità). In questo modo, click ridondanti non innescano alcuna chiamata API superflua.
+PrimeNG comunica paginazione, ordinamento e filtri con un solo evento, `TableLazyLoadEvent`. La classe normalizza l’evento e aggiorna un signal solo quando il suo valore è cambiato (i filtri con un confronto in profondità), così un clic ridondante non manda nessuna richiesta.
 
 ## Dallo stato al network: il ponte Signals-RxJS
 
-Il componente converte il computed `params` in un flusso observable, delega a RxJS la gestione asincrona del ciclo di vita della richiesta e riconverte il risultato finale in un signal per il template (anche qui semplificato):
+Il componente trasforma `params` in un observable, lascia a RxJS la richiesta e riporta la risposta in un signal per il template (anche qui semplificato):
 
 ```ts
 export class CustomerListComponent {
@@ -67,11 +67,11 @@ export class CustomerListComponent {
 }
 ```
 
-L’architettura risolve tre problemi critici in poche righe:
-1. **Eliminazione delle race condition:** `switchMap` cancella automaticamente qualsiasi richiesta HTTP ancora in volo se l’utente cambia pagina o digita un nuovo filtro. Una risposta ritardata della pagina 2 non potrà mai sovrascrivere i dati della pagina 3.
-2. **Ciclo di vita pulito:** `toSignal` si sottoscrive da solo e si disiscrive quando viene distrutto il suo injector: quello del componente, o quello dell’applicazione per un facade fornito in root. Le liste che lo usano non hanno `subscribe()` né `unsubscribe()` manuali.
-3. **Disaccoppiamento totale dal backend:** I parametri HTTP rappresentano l’unico contratto tra client e server. Durante lo sviluppo del backend Spring Boot, il frontend ha operato contro un JSON Server con middleware personalizzato: il passaggio all’API definitiva in Java è passato solo dalla configurazione dell’ambiente Angular (`npm run start:springboot`), senza toccare le tabelle.
+Così si risolvono tre problemi:
+1. **Le risposte in ritardo:** `switchMap` annulla la richiesta in volo quando l’utente cambia pagina o filtro. Una risposta ritardata della pagina 2 non potrà mai sovrascrivere i dati della pagina 3.
+2. **Le sottoscrizioni:** `toSignal` si sottoscrive da solo e si disiscrive quando viene distrutto il suo injector: quello del componente, o quello dell’applicazione per un facade fornito in root. Le liste che lo usano non hanno `subscribe()` né `unsubscribe()` manuali.
+3. **Il backend può cambiare:** HTTP è l’unico contratto tra client e server: partono i parametri, tornano un array JSON e `X-Total-Count`. All’inizio il frontend lavorava contro un JSON Server con middleware personalizzato; passare all’API Spring Boot ha richiesto solo di cambiare la configurazione dell’ambiente Angular (`npm run start:springboot`), senza toccare le tabelle.
 
 ## Risultato
 
-Ogni tabella lato server di ApexFlow (clienti, ordini, prodotti, utenti) riutilizza la medesima classe `TablePaginationState`, nel componente della pagina o nel suo service facade. Il codice dei componenti resta dichiarativo: indica quali dati mostrare e come mapparli, mentre la sincronizzazione tra interfaccia e server passa dal flusso reattivo.
+Ogni tabella lato server di ApexFlow (clienti, ordini, prodotti, utenti) usa la stessa `TablePaginationState`, nel componente della pagina o nel suo service facade. Il componente dice cosa mostrare e come mapparlo; la richiesta segue dallo stato.

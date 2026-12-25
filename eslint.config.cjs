@@ -47,6 +47,19 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['e2e/**/*.ts'],
+    ignores: ['e2e/tab.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.property.name='press'] > Literal[value=/(^|[+])Tab$/]",
+          message: 'Use pressTab() from e2e/tab.ts: WebKit on macOS skips links with Tab, and the scroll to the focus is waited in frames (issue #941).',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },

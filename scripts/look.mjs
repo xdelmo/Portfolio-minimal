@@ -30,7 +30,8 @@ async function shoot(view) {
     globalThis.localStorage.setItem('moai-waved', '1');
   });
   const page = await context.newPage();
-  await page.goto(`http://localhost:${PORT}${path}`);
+  const response = await page.goto(`http://localhost:${PORT}${path}`);
+  if (!response.ok()) throw new Error(`${path} answers ${response.status()} in this build: check the path, or run \`npm run build\` again`);
   await page.waitForFunction(() => !globalThis.document.querySelector('[data-motion="pending"]'));
   if (selector) await page.locator(selector).first().evaluate((el) => {
     const { top, height } = el.getBoundingClientRect();

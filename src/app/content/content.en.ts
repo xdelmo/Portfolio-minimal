@@ -150,12 +150,11 @@ export const CONTENT_EN: SiteContent = {
     {
       slug: 'pokeverba',
       title: 'PokèVerba',
-      role: 'A side project with a friend who writes the content; I build and run the site. 2026.',
+      role: 'A side project with a friend who wrote the content; I built and ran the site. 2026, now paused.',
       result: 'A daily crossword whose answers never reach the browser.',
       summary: 'A daily Pokémon crossword with a collection of the Pokémon you catch and a blog, in Italian and English.',
       stack: ['WordPress', 'PHP', 'React', 'Vite'],
       repos: [{ label: 'Code on GitHub', url: 'https://github.com/xdelmo/pokeverba-site' }],
-      demoUrl: 'https://sbustiamobro.it',
       image: {
         src: 'images/work/pokeverba.webp',
         alt: "PokèVerba’s daily Pokémon crossword with two words filled in: the grid, the across and down clues, the region tabs and the catch streak, caught and token counters",
@@ -164,7 +163,7 @@ export const CONTENT_EN: SiteContent = {
       },
       caseStudy: {
         context:
-          'A crossword about Pokémon that changes every day, played in the browser. The site will carry ads and affiliate links, so the use is commercial: no official text or image may appear anywhere, and every clue has to be our own.',
+          'A crossword about Pokémon that changes every day, played in the browser. The site was going to carry ads and affiliate links, so the use was commercial: no official text or image could appear anywhere, and every clue had to be our own.',
         architecture: [
           'A classic WordPress theme for the whole site (home, blog, pages) and a plugin with its own tables, a REST API and WP-CLI commands.',
           'A React app built with Vite, embedded through a shortcode: the grid, the Collection of caught Pokémon, achievements and coins.',
@@ -185,7 +184,7 @@ export const CONTENT_EN: SiteContent = {
             body: "Today’s puzzle is cached until midnight in Rome, when the next one is generated, so the server does the work once a day.",
           },
         ],
-        outcome: 'Live at sbustiamobro.it and at version 1.18 in October 2026, with a regional crossword, coins and achievements.',
+        outcome: 'The project is paused and the site is offline. It reached version 1.25 in November 2026, with a regional crossword, coins and achievements.',
         shots: [
           {
             placement: 'architecture',
@@ -247,7 +246,7 @@ export const CONTENT_EN: SiteContent = {
       },
       caseStudy: {
         context:
-          'Two friends of mine wanted their paper wedding invitation, in lace and pearls, rebuilt for the phone their guests already hold. It has to feel like opening a real envelope, then give guests the date, the place, directions and dress code, and take their RSVP.',
+          'Two friends of mine wanted a wedding invitation for the phone their guests already hold. It has to feel like opening a real envelope, then give guests the date, the place, directions and dress code, and take their RSVP.',
         architecture: [
           'A React and TypeScript single-page app built with Vite and styled with Tailwind CSS, mobile first; on a desktop the invitation sits in a phone-sized frame.',
           'The envelope is a Three.js scene: lace flaps that open, a wax seal that lifts away and pearls with physically based materials.',

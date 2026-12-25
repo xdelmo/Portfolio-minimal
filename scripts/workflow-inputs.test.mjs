@@ -2,10 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-// Values a caller controls: dispatch inputs and event payloads (titles, bodies, branch names).
-const UNTRUSTED = /\$\{\{[^}]*\b(inputs\.|github\.event\.|github\.head_ref)/;
-// Allowed only as the whole value of a mapping key (`env:`, `with:`, `if:`), never inside a script line.
-const MAPPING = /^\s*-?\s*[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
+const UNTRUSTED = /\$\{\{[^}]*\b(inputs\.|github\.event\b|github\.head_ref)/;
+const MAPPING = /^\s*-?\s*(?!(?:run|script):)[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
 
 export function scriptLines(yaml) {
   return yaml.split('\n').flatMap((line, i) => (UNTRUSTED.test(line) && !MAPPING.test(line) ? [`${i + 1}: ${line.trim()}`] : []));
@@ -24,5 +22,9 @@ test('the guard tells a mapping from a script line', () => {
   assert.deepEqual(scriptLines('    if: ${{ github.event.pull_request.merged }}'), []);
   assert.equal(scriptLines('          ARGS="--bump ${{ inputs.bump }}"').length, 1);
   assert.equal(scriptLines('        run: echo "${{ github.event.issue.title }}"').length, 1);
+  assert.equal(scriptLines('      - run: ${{ github.event.comment.body }}').length, 1);
+  assert.equal(scriptLines('          script: ${{ github.event.issue.title }}').length, 1);
+  assert.equal(scriptLines('          echo ${{ toJSON(github.event) }}').length, 1);
+  assert.deepEqual(scriptLines('          echo ${{ github.event_name }}'), []);
   assert.equal(scriptLines('          gh pr edit --title "${{ github.head_ref }}"').length, 1);
 });

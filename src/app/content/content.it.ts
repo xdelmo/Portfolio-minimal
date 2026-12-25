@@ -147,7 +147,7 @@ export const CONTENT_IT: SiteContent = {
     },
     {
       ...en('pokeverba'),
-      role: 'Un progetto con un amico che scrive i contenuti; io costruisco e gestisco il sito. 2026.',
+      role: 'Un progetto con un amico che scriveva i contenuti; io ho costruito e gestito il sito. 2026, ora in pausa.',
       result: 'Un cruciverba quotidiano le cui risposte non arrivano mai al browser.',
       summary: 'Un cruciverba quotidiano sui Pokémon, con la collezione dei Pokémon catturati e un blog, in italiano e in inglese.',
       repos: [{ label: 'Codice su GitHub', url: 'https://github.com/xdelmo/pokeverba-site' }],
@@ -159,7 +159,7 @@ export const CONTENT_IT: SiteContent = {
       },
       caseStudy: {
         context:
-          'Un cruciverba sui Pokémon che cambia ogni giorno e si gioca nel browser. Il sito avrà pubblicità e link di affiliazione, quindi l’uso è commerciale: nessun testo o immagine ufficiale può comparire, e ogni indizio deve essere nostro.',
+          'Un cruciverba sui Pokémon che cambia ogni giorno e si gioca nel browser. Il sito avrebbe avuto pubblicità e link di affiliazione, quindi l’uso era commerciale: nessun testo o immagine ufficiale poteva comparire, e ogni indizio doveva essere nostro.',
         architecture: [
           'Un tema WordPress classico per tutto il sito (home, blog, pagine) e un plugin con le sue tabelle, un’API REST e comandi WP-CLI.',
           "Un’app React compilata con Vite, inserita con uno shortcode: la griglia, la Collezione dei Pokémon catturati, traguardi e gettoni.",
@@ -180,7 +180,7 @@ export const CONTENT_IT: SiteContent = {
             body: 'Il cruciverba di oggi resta in cache fino alla mezzanotte di Roma, quando si genera il successivo, così il server lavora una volta al giorno.',
           },
         ],
-        outcome: 'Online su sbustiamobro.it e alla versione 1.18 a ottobre 2026, con un cruciverba regionale, gettoni e traguardi.',
+        outcome: 'Il progetto è in pausa e il sito è offline. A novembre 2026 era arrivato alla versione 1.25, con un cruciverba regionale, gettoni e traguardi.',
         shots: [
           {
             placement: 'architecture',
@@ -240,7 +240,7 @@ export const CONTENT_IT: SiteContent = {
       },
       caseStudy: {
         context:
-          "Due miei amici volevano il loro invito di nozze di carta, in pizzo e perle, ricostruito per il telefono che gli ospiti hanno già in mano. Deve dare la sensazione di aprire una busta vera, poi dare agli ospiti data, luogo, indicazioni e dress code, e raccogliere l’RSVP.",
+          "Due miei amici volevano un invito di nozze per il telefono che gli ospiti hanno già in mano. Deve dare la sensazione di aprire una busta vera, poi dare agli ospiti data, luogo, indicazioni e dress code, e raccogliere l’RSVP.",
         architecture: [
           "Single-page app in React e TypeScript, compilata con Vite e con lo stile in Tailwind CSS, pensata prima per il telefono; su desktop l’invito sta in una cornice grande come uno smartphone.",
           'La busta è una scena Three.js: lembi di pizzo che si aprono, un sigillo di ceralacca che si solleva e perle con materiali fisicamente realistici.',

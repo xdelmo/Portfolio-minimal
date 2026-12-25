@@ -28,7 +28,7 @@ export class BlogIndex {
   constructor() {
     const seo = inject(SeoService);
     const { person } = inject(CONTENT);
-    seo.update({ path: '/blog', title: `Blog — ${person.name}`, description: $localize`:@@blog.description:Notes on Angular, Signals, RxJS and Spring Boot by ${person.name}:name:.`, ogImage: 'blog' });
+    seo.update({ path: '/blog', title: `Blog — ${person.name}`, description: $localize`:@@blog.description:Notes on Angular, Spring Boot, Three.js, CI and AI agents by ${person.name}:name:.`, ogImage: 'blog' });
     seo.setJsonLd('ld-page', blogJsonLd(this.articles, person, toLocale(inject(LOCALE_ID))));
   }
 }

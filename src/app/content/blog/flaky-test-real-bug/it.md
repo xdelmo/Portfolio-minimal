@@ -2,6 +2,7 @@
 title: Il test flaky aveva ragione
 description: Un test su Firefox falliva ogni tanto. La causa era un pulsante che compariva per un frame e rubava un clic. In altri due casi, invece, sbagliava il test.
 date: 2026-12-19
+updated: 2026-12-25
 ---
 Nel footer di questo sito c’è un pulsante, “Press start”, che apre una piccola scheda del giocatore. A novembre il suo test è fallito in CI su Firefox, su uno schermo da telefono largo 360px: per Playwright il clic era riuscito, ma la scheda non si apriva.
 
@@ -38,7 +39,7 @@ L’observer avvisa [in modo asincrono](https://w3c.github.io/IntersectionObserv
 
 Prima di cliccare, Playwright controlla che l’elemento [riceva gli eventi del puntatore](https://playwright.dev/docs/actionability#receives-events). Il controllo era passato. La pagina è cambiata subito dopo.
 
-La correzione misura il footer a ogni scroll:
+La correzione misura il footer a ogni scroll (codice semplificato):
 
 ```ts
 const update = () => {

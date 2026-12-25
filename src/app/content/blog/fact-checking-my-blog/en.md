@@ -2,6 +2,7 @@
 title: Fact-checking my own blog against the code
 description: I checked every technical claim in the eight posts on this site against the code they describe and the official docs. Seven posts needed corrections.
 date: 2026-12-08
+updated: 2026-12-25
 ---
 The posts on this blog describe code I wrote: an Angular dashboard, a Spring Boot backend, a Three.js wedding invitation and this site. In December I checked every technical claim in all eight posts against that code and against the official documentation. Seven posts needed corrections. The fix changed 53 lines.
 
@@ -33,7 +34,7 @@ A code block reads like a copy of the source. Several were not: the controller i
 
 ## Translations stronger than the source
 
-English is the source language here, Italian the translation. Four times, in two posts, “most” had become “quasi tutti”, almost all. In the post about AI agents the numbers disagree with the Italian: 522 of 714 non-merge commits carry the agent’s co-author line, about 73%. The Italian now says “la maggior parte”, most.
+English is the source language here, Italian the translation. Four times, in two posts, “most” had become “quasi tutti”, almost all. In the post about AI agents the numbers disagree with the Italian: 559 of 714 non-merge commits carry the agent’s co-author line, about 78%. The Italian now says “la maggior parte”, most.
 
 ## Counts
 

@@ -2,6 +2,7 @@
 title: The flaky test was right
 description: A Firefox test kept failing now and then. The cause was a button that appeared for one frame and stole a click. Two other flaky tests had only themselves to blame.
 date: 2026-12-19
+updated: 2026-12-25
 ---
 The footer of this site has a “Press start” button that opens a small player card. In November its test failed in CI on Firefox, on a 360px phone screen: Playwright reported a successful click, and the card never opened.
 
@@ -38,7 +39,7 @@ The observer reports [asynchronously](https://w3c.github.io/IntersectionObserver
 
 Playwright does check that an element [receives pointer events](https://playwright.dev/docs/actionability#receives-events) before it clicks. The check passed. The page changed after it.
 
-The fix measures the footer on every scroll:
+The fix measures the footer on every scroll (simplified):
 
 ```ts
 const update = () => {

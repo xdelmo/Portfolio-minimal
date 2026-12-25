@@ -6,9 +6,8 @@
 # Run `npm run build` first. Extra arguments go to Playwright: npm run e2e:webkit -- e2e/moai.spec.ts -g "pins"
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# in CI and on macOS >= 15 `npm run e2e` already runs these projects
-if [ -n "${CI:-}" ] || { [ "$(uname)" = Darwin ] && [ "$(uname -r | cut -d. -f1)" -ge 24 ]; }; then
-  echo "e2e:webkit: WebKit runs natively here, inside npm run e2e"
+if [ -n "${CI:-}" ] || { [ "${E2E_LINUX:-}" != 1 ] && [ "$(uname)" = Darwin ] && [ "$(uname -r | cut -d. -f1)" -ge 24 ]; }; then
+  echo "e2e:webkit: WebKit runs natively here, inside npm run e2e (E2E_LINUX=1 forces the CI image)"
   exit 0
 fi
 if ! docker info >/dev/null 2>&1; then
@@ -19,5 +18,7 @@ version=$(node -p "require('@playwright/test/package.json').version")
 # on Linux the container would write test-results as root
 user=()
 [ "$(uname)" = Linux ] && user=(--user "$(id -u):$(id -g)" -e HOME=/tmp)
-exec docker run --rm --ipc=host ${user[@]+"${user[@]}"} -e PW_WEBKIT=1 -v "$PWD":/work -w /work "mcr.microsoft.com/playwright:v${version}-noble" \
+cpus=()
+[ -n "${E2E_CPUS:-}" ] && cpus=(--cpus "$E2E_CPUS")
+exec docker run --rm --ipc=host ${cpus[@]+"${cpus[@]}"} ${user[@]+"${user[@]}"} -e PW_WEBKIT=1 -v "$PWD":/work -w /work "mcr.microsoft.com/playwright:v${version}-noble" \
   npx playwright test --project=webkit --project=iphone "$@"

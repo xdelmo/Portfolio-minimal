@@ -3,7 +3,17 @@ import { CASE_STUDIES } from './site';
 
 // Every link to another site opens in a new tab, without handing it this window, and screen readers hear so
 // (issue #57): a link added without the attributes fails here, on every page.
-const PAGES = ['/en/', '/it/', ...CASE_STUDIES, '/en/privacy/', '/it/privacy/'];
+const PAGES = [
+  '/en/',
+  '/it/',
+  ...CASE_STUDIES,
+  '/en/privacy/',
+  '/it/privacy/',
+  '/en/blog/',
+  '/it/blog/',
+  '/en/blog/flaky-test-real-bug',
+  '/it/blog/flaky-test-real-bug',
+];
 
 for (const path of PAGES) {
   test(`links to other sites open in a new tab on ${path}`, async ({ page }) => {

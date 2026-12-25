@@ -10,7 +10,7 @@ after(() => {
   for (const dir of temps) rmSync(dir, { recursive: true, force: true });
 });
 
-function setup({ os = 'Linux', kernel = '6.8.0', dockerOk = true, ci = false } = {}) {
+function setup({ os = 'Linux', kernel = '6.8.0', dockerOk = true, ci = false, extra = {} } = {}) {
   const bin = mkdtempSync(join(tmpdir(), 'e2e-webkit-'));
   const log = join(bin, 'docker.log');
   temps.push(bin);
@@ -29,7 +29,7 @@ function setup({ os = 'Linux', kernel = '6.8.0', dockerOk = true, ci = false } =
     '#!/bin/sh\necho "1.66.1"\n',
     { mode: 0o755 },
   );
-  const env = { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` };
+  const env = { ...process.env, E2E_LINUX: '', E2E_CPUS: '', ...extra, PATH: `${bin}${delimiter}${process.env.PATH}` };
   if (ci) env.CI = 'true';
   else delete env.CI;
   const run = (...args) => {
@@ -60,6 +60,13 @@ test('skips docker on macOS 15 or newer', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /runs natively here/);
   assert.deepEqual(calls, []);
+});
+
+test('E2E_LINUX and E2E_CPUS force the CI image with a CPU limit on macOS 15', () => {
+  const { run } = setup({ os: 'Darwin', kernel: '24.1.0', extra: { E2E_LINUX: '1', E2E_CPUS: '2' } });
+  const { result, calls } = run('e2e/a11y.spec.ts');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(calls[0], /^run --rm --ipc=host --cpus 2 -e PW_WEBKIT=1 .*noble npx playwright test .* e2e\/a11y\.spec\.ts$/);
 });
 
 test('fails clearly when docker is not running', () => {

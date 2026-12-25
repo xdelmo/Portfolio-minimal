@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { pressTab } from './tab';
 
 // WCAG 1.4.12: text must survive these spacings without being cut off
 const TEXT_SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
@@ -23,32 +24,25 @@ for (const path of ['/en/', '/it/work/apexflow', '/en/privacy', '/en/404', '/en/
   });
 }
 
-const MAX_FRAMES = 60;
-
-test('keyboard focus is always visible and on screen', async ({ page, isMobile, browserName }) => {
+test('keyboard focus is always visible and on screen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'no Tab key on touch screens');
-  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await page.goto('/en/');
   await expect(page.locator('app-home [data-motion]')).toHaveAttribute('data-motion', 'ready');
   const stops = new Set<string>();
   for (let i = 0; i < 60; i++) {
-    await page.keyboard.press(tab);
-    const info = await page.evaluate(async (maxFrames) => {
-      const el = document.activeElement;
-      if (!(el instanceof HTMLElement) || el === document.body) return null;
+    const onScreen = await pressTab(page);
+    if (onScreen === null) continue;
+    const info = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
       const style = getComputedStyle(el);
-      const onScreen = () => {
-        const rect = el.getBoundingClientRect();
-        return rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+      return {
+        name: `${el.tagName} ${el.textContent.trim().slice(0, 30)}`,
+        ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
       };
-      const ring = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
-      for (let frame = 0; frame < maxFrames && !onScreen(); frame++) await new Promise(requestAnimationFrame);
-      return { name: `${el.tagName} ${el.textContent.trim().slice(0, 30)}`, ring, onScreen: onScreen() };
-    }, MAX_FRAMES);
-    if (!info) continue;
+    });
     stops.add(info.name);
     expect(info.ring, `${info.name} shows a focus ring`).toBe(true);
-    expect(info.onScreen, `${info.name} is on screen within ${String(MAX_FRAMES)} frames`).toBe(true);
+    expect(onScreen, `${info.name} is on screen`).toBe(true);
   }
   expect(stops.size).toBeGreaterThan(20);
 });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { pressTab } from './tab';
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920];
 
@@ -23,7 +24,7 @@ for (const path of ['/en/', '/en/work/apexflow']) {
     test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
     await page.goto(path);
     const heading = await page.locator('h1').textContent();
-    await page.keyboard.press('Tab');
+    await pressTab(page);
     const skip = page.getByRole('link', { name: 'Skip to content' });
     await expect(skip).toBeFocused();
     await skip.press('Enter');

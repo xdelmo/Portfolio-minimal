@@ -282,6 +282,8 @@ Per i prossimi sviluppi: le domande aperte (titolo ufficiale, livello delle ling
 
 ## 17. Modifiche rispetto alla spec originale
 
+Tabella chiusa il 25 dicembre 2026: le modifiche successive sono in [`docs/superpowers/changes/`](../changes/README.md), un file ciascuna (issue #931).
+
 | Data | Modifica | Perché |
 |---|---|---|
 | 2026-10-04 | Motion con GSAP lazy (piano 7) al posto delle rivelazioni solo CSS | richiesta esplicita: effetto "wow" come matteovincenti.com e marimba.design |

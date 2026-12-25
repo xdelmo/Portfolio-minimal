@@ -23,43 +23,32 @@ for (const path of ['/en/', '/it/work/apexflow', '/en/privacy', '/en/404', '/en/
   });
 }
 
-// WCAG 2.4.7 and 2.4.11: every stop has a visible ring and is scrolled into view
-test('keyboard focus is always visible and on screen', async ({ page, isMobile }) => {
+const MAX_FRAMES = 60;
+
+test('keyboard focus is always visible and on screen', async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, 'no Tab key on touch screens');
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await page.goto('/en/');
-  // start once the motion chunk is in: its experience pin lengthens the page and would move the footer away from a
-  // focus WebKit has just scrolled to
   await expect(page.locator('app-home [data-motion]')).toHaveAttribute('data-motion', 'ready');
-  let stops = 0;
+  const stops = new Set<string>();
   for (let i = 0; i < 60; i++) {
-    await page.keyboard.press('Tab');
-    const info = await page.evaluate(() => {
+    await page.keyboard.press(tab);
+    const info = await page.evaluate(async (maxFrames) => {
       const el = document.activeElement;
       if (!(el instanceof HTMLElement) || el === document.body) return null;
       const style = getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      return {
-        name: `${el.tagName} ${el.textContent.trim().slice(0, 30)}`,
-        ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
-        onScreen: rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth,
+      const onScreen = () => {
+        const rect = el.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
       };
-    });
+      const ring = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
+      for (let frame = 0; frame < maxFrames && !onScreen(); frame++) await new Promise(requestAnimationFrame);
+      return { name: `${el.tagName} ${el.textContent.trim().slice(0, 30)}`, ring, onScreen: onScreen() };
+    }, MAX_FRAMES);
     if (!info) continue;
-    stops++;
+    stops.add(info.name);
     expect(info.ring, `${info.name} shows a focus ring`).toBe(true);
-    // WebKit scrolls the focused element into view a frame later, so give it a moment
-    if (!info.onScreen) {
-      await expect
-        .poll(
-          () =>
-            page.evaluate(() => {
-              const rect = (document.activeElement as HTMLElement).getBoundingClientRect();
-              return rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
-            }),
-          { message: `${info.name} is on screen`, timeout: 1000 },
-        )
-        .toBe(true);
-    }
+    expect(info.onScreen, `${info.name} is on screen within ${String(MAX_FRAMES)} frames`).toBe(true);
   }
-  expect(stops).toBeGreaterThan(20);
+  expect(stops.size).toBeGreaterThan(20);
 });

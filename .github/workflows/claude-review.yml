@@ -41,7 +41,9 @@ jobs:
             PR NUMBER: ${{ env.PR_NUMBER }}
 
             Fai la review di questa PR di un frontend. Lint, unit test, build, e2e con axe su più browser, Lighthouse e npm audit girano già nella CI: non ripeterli.
+            Prima leggi `CODING_STANDARDS.md` e segnala ogni sua regola che il diff viola.
             Cerca quello che la CI non vede:
+            - testi che la modifica rende falsi, anche in punti che il diff non tocca (sottotitoli, README, docs);
             - logica sbagliata, casi limite, stati vuoti, di errore e di caricamento mancanti;
             - sicurezza: HTML non sanificato (dangerouslySetInnerHTML, innerHTML), segreti o chiavi nel client, URL o input dell'utente usati senza controllo, dipendenze nuove non necessarie;
             - accessibilità che axe non prende: ordine del focus, tastiera, testi alternativi che non dicono niente, movimento senza prefers-reduced-motion;

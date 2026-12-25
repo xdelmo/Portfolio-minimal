@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 const root = join(import.meta.dirname, '..');
 
-function ship(t, { mergeable = 'MERGEABLE', runs = 1, checks }) {
+function ship(t, { mergeable = 'MERGEABLE', runs = 1, checks, files = 'README.md', portBusy = 0, staleQuotes = false }) {
   const bin = mkdtempSync(join(tmpdir(), 'ship-'));
   t.after(() => rmSync(bin, { recursive: true, force: true }));
   const stub = (name, body) => {
@@ -16,8 +16,12 @@ function ship(t, { mergeable = 'MERGEABLE', runs = 1, checks }) {
   };
   checks.forEach((text, i) => writeFileSync(join(bin, `checks${i + 1}`), text));
   stub('sleep', 'exit 0');
-  stub('node', 'echo "ci-failures $*"');
-  stub('git', 'case "$1" in branch) echo fix/1-x ;; diff) echo README.md ;; *) echo abc ;; esac');
+  stub('node', `case "$*" in *stale-quotes*) exit ${staleQuotes ? 1 : 0} ;; *) echo "ci-failures $*" ;; esac`);
+  stub('npm', 'echo "npm $*" >> "$(dirname "$0")/log"');
+  stub('npx', 'echo "npx $*" >> "$(dirname "$0")/log"');
+  stub('curl', `here=$(dirname "$0"); n=$(cat "$here/port" 2>/dev/null || echo 0); echo $((n + 1)) > "$here/port"; echo "curl" >> "$here/log"; [ "$n" -lt ${portBusy} ]`);
+  writeFileSync(join(bin, 'log'), '');
+  stub('git', `case "$1" in branch) echo fix/1-x ;; diff) printf '${files}\\n' ;; *) echo abc ;; esac`);
   stub(
     'gh',
     `here=$(dirname "$0"); echo "$*" >> "$here/log"
@@ -29,7 +33,8 @@ case "$*" in
 esac`,
   );
   const run = spawnSync('sh', ['scripts/ship.sh'], { cwd: root, encoding: 'utf8', timeout: 20000, env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` } });
-  return { status: run.status, stderr: run.stderr, merged: readFileSync(join(bin, 'log'), 'utf8').includes('pr merge') };
+  const log = readFileSync(join(bin, 'log'), 'utf8');
+  return { status: run.status, stderr: run.stderr, log, merged: log.includes('pr merge') };
 }
 
 const PENDING = 'build\tpass\t1m\nE2E\tpending\t0\nCI ok\tpending\t0\n';
@@ -55,5 +60,19 @@ test('a red check waits for the others, then lists the failures without merging'
   const { status, stderr, merged } = ship(t, { checks: [red, 'E2E\tfail\t2m\nbuild\tpass\t1m\nCI ok\tfail\t1s\n'] });
   assert.equal(status, 1);
   assert.match(stderr, /ci-failures scripts\/ci-failures.mjs 7/);
+  assert.ok(!merged);
+});
+
+test('waits for a free port before the build and again before the suite', (t) => {
+  const files = 'README.md\\nsrc/app/pages/home/home.html';
+  const { status, log } = ship(t, { files, portBusy: 2, checks: [GREEN] });
+  assert.equal(status, 0);
+  assert.match(log, /curl\ncurl\ncurl\nnpm run build\ncurl\nnpx playwright test/);
+});
+
+test('a doc that quotes a removed text stops it before anything is pushed', (t) => {
+  const { status, stderr, merged } = ship(t, { staleQuotes: true, checks: [GREEN] });
+  assert.equal(status, 1);
+  assert.match(stderr, /SHIP_QUOTES_OK=1/);
   assert.ok(!merged);
 });

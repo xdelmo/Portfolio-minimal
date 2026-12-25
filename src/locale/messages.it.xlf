@@ -106,6 +106,18 @@
           <context context-type="linenumber">12,14</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="privacy.licenses" datatype="html">
+        <source>Copyright and licenses</source>
+        <target>Diritti e licenze</target>
+      </trans-unit>
+      <trans-unit id="privacy.rights" datatype="html">
+        <source>The code of this site is open source under the MIT license. Text, images and visual identity are © Emanuele Del Monte, all rights reserved.</source>
+        <target>Il codice di questo sito è open source con licenza MIT. Testi, immagini e identità visiva sono © Emanuele Del Monte, tutti i diritti riservati.</target>
+      </trans-unit>
+      <trans-unit id="privacy.thirdParty" datatype="html">
+        <source>The libraries and fonts it uses keep their own licenses: <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;/licenses.txt&quot;&gt;"/>read the third-party licenses<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <target>Le librerie e i font che usa hanno le loro licenze: <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;/licenses.txt&quot;&gt;"/>leggi le licenze di terze parti<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</target>
+      </trans-unit>
       <trans-unit id="home.hero.next" datatype="html">
         <source>Start with the <x id="INTERPOLATION" equiv-text="{{ lead.title }}"/> case study</source>
         <target>Comincia dal case study di <x id="INTERPOLATION" equiv-text="{{ lead.title }}"/></target>

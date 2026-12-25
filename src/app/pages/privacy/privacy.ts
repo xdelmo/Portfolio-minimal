@@ -21,6 +21,11 @@ import { SeoService } from '../../core/seo/seo.service';
           }
         </section>
       }
+      <section>
+        <h2 i18n="@@privacy.licenses">Copyright and licenses</h2>
+        <p i18n="@@privacy.rights">The code of this site is open source under the MIT license. Text, images and visual identity are © Emanuele Del Monte, all rights reserved.</p>
+        <p i18n="@@privacy.thirdParty">The libraries and fonts it uses keep their own licenses: <a href="/licenses.txt">read the third-party licenses</a>.</p>
+      </section>
       <!-- a way on, as at the end of the other pages to read (issue #229) -->
       <!-- a block, not a <p>: an inline .touch-line only reaches 44px as a grid item (issue #602) -->
       <div class="more"><a class="touch-line" routerLink="/" i18n="@@notFound.home">Go to the home page</a></div>

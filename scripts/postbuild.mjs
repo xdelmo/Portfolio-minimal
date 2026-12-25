@@ -74,6 +74,12 @@ await writeFile(join(ROOT, 'sitemap.xml'), sitemapXml(pages));
 await writeFile(join(ROOT, 'robots.txt'), robotsTxt(SITE_URL));
 await writeFile(join(ROOT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 await writeFile(join(ROOT, 'sw.js'), SW_KILL_SWITCH);
+const licenses = [
+  'dist/portfolio/3rdpartylicenses.txt',
+  'node_modules/@fontsource-variable/instrument-sans/LICENSE',
+  'node_modules/@fontsource/instrument-serif/LICENSE',
+];
+await writeFile(join(ROOT, 'licenses.txt'), (await Promise.all(licenses.map((file) => readFile(file, 'utf8')))).join(`\n${'-'.repeat(80)}\n`));
 await writeFile(join(ROOT, '_redirects'), redirectsFile(pages));
 const hashes = inlineScriptHashes(htmls);
 const hashed = (await readdir(ROOT, { recursive: true })).map((path) => path.split(sep).join('/')).filter((path) => HASHED_FILE.test(path)).sort();

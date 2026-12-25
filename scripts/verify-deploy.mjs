@@ -12,6 +12,7 @@ export const CHECKS = [
   { name: '/ with de-DE goes to /en/', path: '/', headers: { 'accept-language': 'de-DE,de;q=0.9' }, status: 302, location: '/en/' },
   { name: '/ with it-IT and nf_lang=en goes to /en/', path: '/', headers: { ...it, cookie: 'nf_lang=en' }, status: 302, location: '/en/' },
   { name: 'legacy /privacy goes to the Italian privacy page', path: '/privacy', status: 301, location: '/it/privacy/' },
+  { name: 'third-party licenses', path: '/licenses.txt', status: 200, contains: 'SIL OPEN FONT LICENSE' },
   { name: 'Italian privacy page', path: '/it/privacy/', status: 200, contains: '<html lang="it"' },
   { name: 'legacy /blog/x goes to the Italian blog', path: '/blog/x', status: 301, location: '/it/blog/' },
   ...['/imprint', '/my-first-article'].map((path) => ({ name: `legacy ${path} goes to /it/`, path, status: 301, location: '/it/' })),

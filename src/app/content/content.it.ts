@@ -376,7 +376,7 @@ export const CONTENT_IT: SiteContent = {
     },
   ],
   privacy: {
-    updated: 'Ultimo aggiornamento: 21 novembre 2026',
+    updated: 'Ultimo aggiornamento: 25 dicembre 2026',
     intro:
       'Questo sito è il mio portfolio personale. Carica solo i propri script, senza statistiche né pubblicità, e tiene nel tuo browser solo quello che serve a ricordare le tue scelte.',
     sections: [
@@ -396,13 +396,14 @@ export const CONTENT_IT: SiteContent = {
       {
         heading: 'Hosting',
         paragraphs: [
-          "Il sito è ospitato da Netlify, Inc. Come ogni server web, tratta i dati tecnici di ogni richiesta (indirizzo IP, browser, pagina e orario) per consegnare le pagine e tenere il servizio sicuro. La base giuridica è il mio legittimo interesse a far funzionare il sito. Netlify ha sede negli Stati Uniti e il suo accordo sul trattamento dei dati copre i trasferimenti fuori dall’UE.",
+          "Il sito è ospitato da Netlify, Inc. Come ogni server web, tratta i dati tecnici di ogni richiesta (indirizzo IP, browser, pagina e orario) per consegnare le pagine e tenere il servizio sicuro. La base giuridica è il mio legittimo interesse a far funzionare il sito. Netlify tiene i log di accesso online per 30 giorni e in archivio fino a 13 mesi. Ha sede negli Stati Uniti e aderisce al Data Privacy Framework UE-USA, che copre il trasferimento.",
         ],
       },
       {
         heading: 'Se mi scrivi',
         paragraphs: [
-          'Se mi mandi un’email, uso il tuo indirizzo e il tuo messaggio solo per risponderti, e li conservo per il tempo che serve alla conversazione. Non li condivido mai.',
+          'Se mi mandi un’email, uso il tuo indirizzo e il tuo messaggio solo per risponderti, e li conservo per il tempo che serve alla conversazione. La base giuridica è il mio legittimo interesse a rispondere a chi mi scrive. Non vendo i tuoi dati e non li uso per fare pubblicità.',
+          'La tua email passa da due fornitori: ImprovMX, che me la inoltra, e il servizio che ospita la mia casella. ImprovMX cancella il messaggio dopo la consegna e i log di consegna (mittente, oggetto, orario) dopo 7 giorni. Ha sede negli Stati Uniti e aderisce al Data Privacy Framework UE-USA.',
         ],
       },
       {

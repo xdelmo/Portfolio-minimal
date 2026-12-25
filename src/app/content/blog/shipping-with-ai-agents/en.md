@@ -16,7 +16,7 @@ The hook also refuses direct pushes to `devel` and `master`. My changes and the 
 
 ## One command to ship
 
-`npm run ship` runs `scripts/ship.sh`: it pushes the branch, opens the pull request into `devel`, waits for the GitHub Actions checks and merges with a merge commit only when they pass. A ruleset on both protected branches requires one job, `CI ok`, which turns green only when every blocking job passed or was skipped.
+`npm run ship` runs `scripts/ship.sh`: it pushes the branch, opens the pull request into `devel`, waits for the GitHub Actions checks and merges with a merge commit only when they pass. A ruleset on both protected branches requires `CI ok`, a job that turns green only when every blocking job passed or was skipped, and a CodeQL scan with no high-severity alert.
 
 When a template or the interface copy changes, `ship.sh` first runs the Chromium tests on my machine. The full gate runs in CI: lint with zero warnings, unit tests, script tests, the static build of both languages and Playwright end to end tests with axe accessibility checks in both themes. Specs changed by the pull request run five more times to catch flaky tests before they land.
 

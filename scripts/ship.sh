@@ -6,6 +6,8 @@ set -eu
 branch=$(git branch --show-current)
 case "$branch" in devel|master) echo "ship: refusing to ship $branch" >&2; exit 1 ;; esac
 
+case " $* " in *test-results/*) echo "ship: the e2e run empties test-results/, so keep the body file somewhere else" >&2; exit 1 ;; esac
+
 git fetch -q origin devel
 changed=$(git diff --name-only "$(git merge-base origin/devel HEAD)" HEAD)
 if [ "${SHIP_NO_DOCS:-}" != 1 ] && printf '%s\n' "$changed" | grep -Eq '^(src|scripts|e2e|\.github|\.githooks)/|^(package\.json|angular\.json|netlify\.toml|lighthouserc\.json)$' \

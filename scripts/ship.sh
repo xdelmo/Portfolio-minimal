@@ -68,7 +68,7 @@ done
 tab=$(printf '\t')
 while :; do
   checks=$(gh pr checks "$pr" 2>/dev/null || true)
-  if printf '%s\n' "$checks" | grep -q "^CI ok${tab}pass"; then break; fi
+  if printf '%s\n' "$checks" | grep -q "^CI ok${tab}pass" && printf '%s\n' "$checks" | grep -Eq "^CodeQL${tab}(pass|skipping)"; then break; fi
   stop_on_conflict
   if printf '%s\n' "$checks" | grep -Eq "^[^$tab]*$tab(fail|cancel)" && ! printf '%s\n' "$checks" | grep -q "^[^$tab]*${tab}pending"; then
     node scripts/ci-failures.mjs "$pr" >&2 || true

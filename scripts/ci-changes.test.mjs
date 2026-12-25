@@ -226,3 +226,10 @@ test('parseFileLines and CLI entrypoint output GitHub Action key=value pairs', (
     ['full_check=true', 'build=true', 'e2e=true', 'lhci=false', 'e2e_changed=true'].join('\n'),
   );
 });
+
+test('the release pull request does not repeat the changed specs: the pull requests into devel did', () => {
+  const files = [{ status: 'modified', filename: 'e2e/theme.spec.ts' }];
+  assert.equal(computePlan({ event: 'pull_request', files, base: 'devel' }).e2eChanged, true);
+  assert.equal(computePlan({ event: 'pull_request', files, base: 'master' }).e2eChanged, false);
+  assert.equal(computePlan({ event: 'pull_request', files, base: 'master' }).e2e, true);
+});

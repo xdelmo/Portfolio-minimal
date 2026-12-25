@@ -13,7 +13,7 @@ Checked: 2026-12-25 at `677887f`
 | `branch-name.mjs` enforces prefix and slug in `pre-push` and CI; a worktree name is refused until renamed | verified | `scripts/branch-name.mjs`, `.githooks/pre-push`, `ci.yml` check job (skips Dependabot) |
 | The hook refuses direct pushes to `devel` and `master`; my changes go through pull requests, the release workflow pushes directly | verified | `branch-name.mjs` `PROTECTED`; `.github/workflows/release.yml` pushes with `ALLOW_PROTECTED_PUSH` and a deploy key |
 | `npm run ship` pushes, opens the pull request into `devel`, waits and merges with a merge commit on green | verified | `scripts/ship.sh` |
-| A ruleset on both branches requires `CI ok` | verified | ruleset "CI ok required", active (owner and deploy keys can bypass) |
+| A ruleset on both branches requires `CI ok` and CodeQL with no high-severity alert | verified | ruleset "CI ok required", active (owner and deploy keys can bypass); `codeql.yml` (issue #962) |
 | `CI ok` is green only when every blocking job passed or was skipped | verified | `ci-ok` in `ci.yml`; `e2e-quarantine` is not in its `needs` |
 | When a template or the interface copy changes, `ship.sh` runs the Chromium tests first (`SHIP_NO_E2E=1` skips) | verified | `scripts/touches-markup.sh` ignores blog Markdown |
 | CI runs lint, unit and script tests, the build of both languages, e2e with axe in both themes | verified | `ci.yml`; `e2e/pages.spec.ts`; docs-only pull requests run less |

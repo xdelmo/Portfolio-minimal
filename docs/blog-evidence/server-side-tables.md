@@ -8,7 +8,7 @@ Frontend: private code, `eecf492`. Read, not run.
 | --- | --- | --- |
 | Title: ten records is easy, ten thousand is engineering | ask | opinion |
 | Description: server-side pagination, sorting and filters for PrimeNG tables, one state class, Signals to RxJS bridge | verified | private code, `eecf492` |
-| In my first weeks at IPS I worked on large server-side tables | ask | personal memory |
+| In my first weeks at IPS I worked on large server-side tables | verified | confirmed by the author, 2026-12-25 |
 | With ten records the browser can sort; with ten thousand that breaks down and the server must slice | ask | general judgement; no measurement |
 | I took the lesson into ApexFlow and did not want manual `loadData()` calls | ask | motive |
 | Customer, order and product lists are PrimeNG tables in lazy mode | verified | private code, `eecf492`: `[lazy]="true"` (users too) |

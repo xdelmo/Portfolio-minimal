@@ -6,7 +6,7 @@ Public backend: xdelmo/backend-tesi at `9a55329`. Frontend: private code, `eecf4
 
 | Claim | State | Evidence |
 | --- | --- | --- |
-| A senior backend engineer (description: a friend) asked this in an informal review | ask | memory; description and body name the person differently |
+| A senior backend engineer (description: a friend) asked this in an informal review | verified | confirmed by the author, 2026-12-25 |
 | Stack: Angular 19 with Signals, Spring Boot 4 on Java 21 | verified | private code, `eecf492`; `pom.xml` |
 | With NestJS: one language, shared types, tooling, lint | verified | NestJS is TypeScript: https://raw.githubusercontent.com/nestjs/docs.nestjs.com/master/content/introduction.md |
 | Answering it separated convenience from what I wanted to learn | ask | memory |

@@ -6,7 +6,7 @@ Checked: 2026-12-25 at `677887f`
 | --- | --- | --- |
 | Title, description: the crossword does not send the browser its solution with the puzzle; words are checked on the server; clues are composed from facts | verified | private code, `c9d8ebc`: public puzzle payload, check endpoint, clue builder. Limit in the row on developer tools |
 | PokèVerba is a Pokémon crossword that changes every day (the site is now offline) | verified | private code, `c9d8ebc`: one puzzle per date and region; author, 2026-12-25 |
-| A friend wrote the blog content | ask | no record; only the author can confirm |
+| A friend wrote the blog content | verified | confirmed by the author, 2026-12-25 |
 | I built the site: a WordPress theme, a PHP plugin with its own tables and a React app for the grid | verified | private code, `c9d8ebc`; commit history |
 | Shipping the solution with the grid would let anyone read it in the developer tools | verified | follows from how a browser receives data |
 | I took the other path: today's puzzle arrives without the solution; letters or the solution are sent when the player asks | verified | private code, `c9d8ebc`: the app calls the reveal endpoint only from the hint and give-up buttons |

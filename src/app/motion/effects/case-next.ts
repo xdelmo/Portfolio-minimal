@@ -21,7 +21,7 @@ export const caseNextEffect: Effect = (root, { gsap, desktop }) => {
         rotationX: 0,
         y: 0,
         ease: 'none',
-        scrollTrigger: { trigger: card, start: 'top bottom', end: 'clamp(bottom bottom)', scrub: true },
+        scrollTrigger: { trigger: card, start: 'top bottom', end: 'clamp(bottom-=8 bottom)', scrub: true },
       });
     }
     return undefined;
@@ -33,7 +33,7 @@ export const caseNextEffect: Effect = (root, { gsap, desktop }) => {
     gsap.to(card, {
       y: 0,
       ease: 'none',
-      scrollTrigger: { trigger: card, start: 'top bottom', end: 'clamp(bottom bottom)', scrub: true },
+      scrollTrigger: { trigger: card, start: 'top bottom', end: 'clamp(bottom-=8 bottom)', scrub: true },
     });
   }
 

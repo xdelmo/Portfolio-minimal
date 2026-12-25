@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: repos
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-latest

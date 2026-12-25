@@ -14,6 +14,11 @@ for (const [lang, link, title] of [
     for (const key of ['nf_lang', 'theme', 'explored', 'intro', 'motion-paused', 'lang-swap', 'moai-hello', 'Netlify', 'info@emanueledelmonte.it', 'Garante']) {
       await expect(main).toContainText(key);
     }
+    const emailLinks = main.getByRole('link', { name: 'info@emanueledelmonte.it', exact: true });
+    await expect(emailLinks).toHaveCount(2);
+    for (const emailLink of await emailLinks.all()) {
+      await expect(emailLink).toHaveAttribute('href', 'mailto:info@emanueledelmonte.it');
+    }
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   });
 }

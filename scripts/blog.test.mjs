@@ -50,6 +50,17 @@ test('code blocks are parts of their own, with their raw text, between runs of H
   assert.deepEqual(articleParts('```\nplain\n```'), [{ code: 'plain' }]);
 });
 
+test('external links open in a new tab with noopener and new-tab description while internal links stay unchanged', () => {
+  assert.deepEqual(
+    articleParts('[MDN](https://developer.mozilla.org/en-US/ "Docs & more") and [work](/en/work/apexflow)'),
+    [
+      {
+        html: '<p><a href="https://developer.mozilla.org/en-US/" title="Docs &amp; more" target="_blank" rel="noopener" aria-describedby="new-tab">MDN</a> and <a href="/en/work/apexflow">work</a></p>\n',
+      },
+    ],
+  );
+});
+
 test('stops on the code marker written in the text of a post (issue #565)', () => {
   assert.throws(() => articleParts('a <!--code:99--> b'), /in the text of a post/);
 });

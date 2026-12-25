@@ -57,11 +57,20 @@ export function parseArticle(text, where) {
 // marker below stands in for it in the HTML between
 const CODE = /<!--code:(\d+)-->\n?/;
 let blocks = [];
+const escapeAttr = (value) =>
+  String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 const marked = new Marked({
   renderer: {
     code({ text, lang }) {
       blocks.push({ code: text, ...(lang ? { lang } : {}) });
       return `<!--code:${String(blocks.length - 1)}-->\n`;
+    },
+    link({ href, title, tokens }) {
+      const label = this.parser.parseInline(tokens);
+      const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
+      const external = /^https?:\/\//.test(href) ? ' target="_blank" rel="noopener" aria-describedby="new-tab"' : '';
+      return `<a href="${escapeAttr(href)}"${titleAttr}${external}>${label}</a>`;
     },
   },
 });

@@ -50,11 +50,11 @@ public class CustomerController {
 }
 ```
 
-On the other side are the TypeScript models, and only JSON over REST connects them. Nothing carries over by import; every field returned to the client has to be declared on both sides of the API.
+On the other side are the TypeScript models, and only JSON over REST connects them. Nothing carries over by import; every field the client uses has to be declared on both sides of the API.
 
 ## What two stacks cost
 
-- **Two build and deployment chains:** Two runtimes, two dependency managers (npm and Maven), two test suites and two hosts: Vercel for the frontend, Render for the API in a Docker image, with PostgreSQL behind it. The public demo on Vercel still talks to the json-server mock; pointing the dashboard at Render takes a separate configuration.
+- **Two build and deployment chains:** Two runtimes, two dependency managers (npm and Maven), two test suites and two hosts: Vercel for the frontend, Render for the API in a Docker image (suspended in December 2026), with PostgreSQL behind it. The public demo on Vercel still talks to the json-server mock; pointing the dashboard at Render takes a separate configuration.
 - **A contract kept in sync by hand:** A property that changes in a Java entity has to change in the TypeScript types too. In a team the next step would be a client generated from an OpenAPI contract.
 - **A slower start:** Beans, Spring Security, CORS and JPA entities take longer to set up than a Node.js project. Security is still unfinished: the configuration lets every request through.
 

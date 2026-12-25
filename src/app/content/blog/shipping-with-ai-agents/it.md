@@ -8,17 +8,17 @@ La maggior parte dei commit di questo sito la scrivono agenti AI. Io descrivo un
 
 Funziona solo perché è il repository a decidere cosa vuol dire “finito”. Un agente può essere sicuro di sé e sbagliare, quindi nessun passaggio si fida di lui. I controlli li fa il processo.
 
-## Ogni modifica parte da un’issue
+## Le modifiche partono da un’issue
 
-Ogni problema diventa un’issue su GitHub prima che qualcuno lo indaghi. Il branch porta il numero dell’issue e un prefisso che dice di che tipo di modifica si tratta: `fix/599-accent-contrast` o `feat/1-blog`. Uno script, `scripts/branch-name.mjs`, impone prefisso e formato dello slug nell’hook `pre-push` e di nuovo in CI, così un branch creato da un tool per i worktree viene rifiutato finché non lo si rinomina, prima che lasci la macchina.
+La regola è che un problema diventa un’issue su GitHub prima che qualcuno lo indaghi. Il branch porta il numero dell’issue e un prefisso che dice di che tipo di modifica si tratta: `fix/599-accent-contrast` o `feat/1-blog`. Uno script, `scripts/branch-name.mjs`, impone prefisso e formato dello slug nell’hook `pre-push` e di nuovo in CI, così un branch creato da un tool per i worktree viene rifiutato finché non lo si rinomina, prima che lasci la macchina.
 
-L’hook rifiuta anche i push diretti su `devel` e `master`. Tutto passa da una pull request.
+L’hook rifiuta anche i push diretti su `devel` e `master`. Le mie modifiche e quelle degli agenti passano da una pull request; solo il workflow di release fa push diretti.
 
 ## Un solo comando per pubblicare
 
-`npm run ship` lancia `scripts/ship.sh`: fa il push del branch, apre la pull request verso `devel`, aspetta i controlli di GitHub Actions e mergia con un merge commit solo quando passano. Un ruleset sui due branch protetti richiede un solo job, `CI ok`, che diventa verde solo quando tutti gli altri sono passati o sono stati saltati.
+`npm run ship` lancia `scripts/ship.sh`: fa il push del branch, apre la pull request verso `devel`, aspetta i controlli di GitHub Actions e mergia con un merge commit solo quando passano. Un ruleset sui due branch protetti richiede un solo job, `CI ok`, che diventa verde solo quando tutti i job bloccanti sono passati o sono stati saltati.
 
-Quando cambia un template o un testo, `ship.sh` lancia prima i test Chromium sulla mia macchina. Il controllo completo gira in CI: lint con zero warning, test unitari, test degli script, la build statica delle due lingue e i test end to end di Playwright con i controlli di accessibilità di axe in entrambi i temi. Le spec toccate dalla pull request girano altre cinque volte, per scoprire i test instabili prima che entrino.
+Quando cambia un template o un testo dell’interfaccia, `ship.sh` lancia prima i test Chromium sulla mia macchina. Il controllo completo gira in CI: lint con zero warning, test unitari, test degli script, la build statica delle due lingue e i test end to end di Playwright con i controlli di accessibilità di axe in entrambi i temi. Le spec toccate dalla pull request girano altre cinque volte, per scoprire i test instabili prima che entrino.
 
 Una CI rossa si sistema sul branch. Non si mergia mai “per poi sistemare”.
 
@@ -38,7 +38,7 @@ Ogni regola è piccola. Insieme fanno sì che lo stesso errore arrivi di rado in
 
 ## Cosa resta umano
 
-Alcune decisioni restano mie. `devel` raccoglie il lavoro, e solo io dico quando va online: una grande pull request da `devel` a `master`, mergiata dopo un sì esplicito. La direzione del design, i testi che parlano per me e tutto ciò che tocca la privacy restano a me.
+Alcune decisioni restano mie. `devel` raccoglie il lavoro, e solo io dico quando va online: una sola pull request da `devel` a `master`, mergiata dopo un sì esplicito. La direzione del design, i testi che parlano per me e tutto ciò che tocca la privacy restano a me.
 
 Gli agenti sono veloci nelle parti che hanno una risposta giusta chiara. È il repository il motivo per cui posso lasciarli lavorare da soli.
 

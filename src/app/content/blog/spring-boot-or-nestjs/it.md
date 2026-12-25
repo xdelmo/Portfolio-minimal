@@ -50,11 +50,11 @@ public class CustomerController {
 }
 ```
 
-Dall’altro i modelli TypeScript in Angular, collegati solo da un contratto JSON via REST. Niente passa per import diretto: ogni campo esposto al client va dichiarato su entrambi i lati dell’API.
+Dall’altro i modelli TypeScript in Angular, collegati solo da un contratto JSON via REST. Niente passa per import diretto: ogni campo usato dal client va dichiarato su entrambi i lati dell’API.
 
 ## Quanto costano due stack
 
-- **Due catene di build e deployment:** due runtime, due gestori di dipendenze (npm e Maven), due suite di test e due hosting: Vercel per il frontend, Render per l’API in un’immagine Docker, con PostgreSQL dietro. La demo pubblica su Vercel parla ancora con il mock json-server; per puntare la dashboard su Render serve una configurazione separata.
+- **Due catene di build e deployment:** due runtime, due gestori di dipendenze (npm e Maven), due suite di test e due hosting: Vercel per il frontend, Render per l’API in un’immagine Docker (sospesa a dicembre 2026), con PostgreSQL dietro. La demo pubblica su Vercel parla ancora con il mock json-server; per puntare la dashboard su Render serve una configurazione separata.
 - **Un contratto allineato a mano:** una proprietà che cambia in un’entità Java deve cambiare anche nei tipi TypeScript. In un team il passo successivo sarebbe un client generato da un contratto OpenAPI.
 - **Una partenza più lenta:** bean, Spring Security, CORS ed entità JPA richiedono più tempo di un progetto Node.js. La sicurezza è ancora da finire: la configurazione lascia passare ogni richiesta.
 

@@ -8,17 +8,17 @@ Most commits on this site are written by AI coding agents. I describe a problem,
 
 That only works because the repository decides what “done” means. An agent can be confident and wrong, so no single step trusts it. The process does the checking.
 
-## Every change starts as an issue
+## Changes start as an issue
 
-Every problem gets a GitHub issue before anyone investigates it. The branch carries the issue number and a prefix that says what kind of change it is: `fix/599-accent-contrast` or `feat/1-blog`. A script, `scripts/branch-name.mjs`, enforces the prefix and slug format in the `pre-push` hook and again in CI, so a branch named by a worktree tool is refused until it is renamed, before it leaves the machine.
+The rule is that a problem gets a GitHub issue before anyone investigates it. The branch carries the issue number and a prefix that says what kind of change it is: `fix/599-accent-contrast` or `feat/1-blog`. A script, `scripts/branch-name.mjs`, enforces the prefix and slug format in the `pre-push` hook and again in CI, so a branch named by a worktree tool is refused until it is renamed, before it leaves the machine.
 
-The hook also refuses direct pushes to `devel` and `master`. Everything goes through a pull request.
+The hook also refuses direct pushes to `devel` and `master`. My changes and the agents’ go through a pull request; only the release workflow pushes directly.
 
 ## One command to ship
 
-`npm run ship` runs `scripts/ship.sh`: it pushes the branch, opens the pull request into `devel`, waits for the GitHub Actions checks and merges with a merge commit only when they pass. A ruleset on both protected branches requires one job, `CI ok`, which turns green only when every other job passed or was skipped.
+`npm run ship` runs `scripts/ship.sh`: it pushes the branch, opens the pull request into `devel`, waits for the GitHub Actions checks and merges with a merge commit only when they pass. A ruleset on both protected branches requires one job, `CI ok`, which turns green only when every blocking job passed or was skipped.
 
-When a template or the copy changes, `ship.sh` first runs the Chromium tests on my machine. The full gate runs in CI: lint with zero warnings, unit tests, script tests, the static build of both languages and Playwright end to end tests with axe accessibility checks in both themes. Specs changed by the pull request run five more times to catch flaky tests before they land.
+When a template or the interface copy changes, `ship.sh` first runs the Chromium tests on my machine. The full gate runs in CI: lint with zero warnings, unit tests, script tests, the static build of both languages and Playwright end to end tests with axe accessibility checks in both themes. Specs changed by the pull request run five more times to catch flaky tests before they land.
 
 A red CI is fixed on the branch. It never gets merged “to fix later”.
 
@@ -38,7 +38,7 @@ Each rule is small. Together they mean the same mistake rarely reaches CI twice.
 
 ## What stays human
 
-Some decisions are mine. `devel` collects the work, and only I say when it goes live: one large pull request from `devel` to `master`, merged after an explicit yes. Design direction, copy that speaks for me and anything touching privacy stay with me too.
+Some decisions are mine. `devel` collects the work, and only I say when it goes live: one pull request from `devel` to `master`, merged after an explicit yes. Design direction, copy that speaks for me and anything touching privacy stay with me too.
 
 The agents are fast at the parts with a clear right answer. The repository is the reason I can let them work on their own.
 

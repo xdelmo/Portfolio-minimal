@@ -2,6 +2,7 @@
 title: Il fact check del mio blog, contro il codice
 description: Ho controllato ogni affermazione tecnica degli otto post di questo sito sul codice che descrivono e sulla documentazione ufficiale. Sette post andavano corretti.
 date: 2026-12-08
+updated: 2026-12-25
 ---
 I post di questo blog descrivono codice che ho scritto io: una dashboard Angular, un backend Spring Boot, un invito di nozze in Three.js e questo sito. A dicembre ho controllato ogni affermazione tecnica di tutti e otto i post su quel codice e sulla documentazione ufficiale. Sette post andavano corretti. La correzione ha cambiato 53 righe.
 
@@ -33,7 +34,7 @@ Un blocco di codice si legge come una copia del sorgente. Diversi non lo erano: 
 
 ## Traduzioni più forti dell’originale
 
-Qui l’inglese è la lingua sorgente e l’italiano la traduzione. Quattro volte, in due post, “most” era diventato “quasi tutti”. Nel post sugli agenti AI i numeri smentiscono l’italiano: 522 commit su 714, merge esclusi, hanno la riga di co-autore dell’agente, circa il 73%. Ora l’italiano dice “la maggior parte”.
+Qui l’inglese è la lingua sorgente e l’italiano la traduzione. Quattro volte, in due post, “most” era diventato “quasi tutti”. Nel post sugli agenti AI i numeri smentiscono l’italiano: 559 commit su 714, merge esclusi, hanno la riga di co-autore dell’agente, circa il 78%. Ora l’italiano dice “la maggior parte”.
 
 ## Conti
 

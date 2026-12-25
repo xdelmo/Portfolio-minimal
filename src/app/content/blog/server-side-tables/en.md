@@ -15,7 +15,7 @@ I took the lesson into ApexFlow. The customer, order and product lists are Prime
 A server-side table holds more state than it seems:
 - Active page index (`currentPage`) and batch size (`pageSize`).
 - Sort field and direction (`sortField`, `sortOrder`).
-- Column filters and global search queries (`filters`, `query`).
+- Column filters (`filters`).
 
 When these values are scattered across a component’s properties, any click on a header, a filter or a page can build a partial request that forgets one of them.
 
@@ -70,7 +70,7 @@ export class CustomerListComponent {
 This solves three problems:
 1. **Late responses:** `switchMap` cancels the request in flight when the user changes page or filter. A delayed response from page 2 can never overwrite page 3.
 2. **Subscriptions:** `toSignal` subscribes on its own and unsubscribes when its injector is destroyed: the component’s, or the application’s for a facade provided in root. The lists that use it need no manual `subscribe()` or `unsubscribe()`.
-3. **The backend can change:** The HTTP parameters are the only contract between client and server. At first the frontend worked against a mock JSON Server with custom middleware; switching to the Spring Boot API only meant changing the Angular environment configuration (`npm run start:springboot`), leaving the tables untouched.
+3. **The backend can change:** HTTP is the only contract between client and server: query parameters go out, a JSON array and `X-Total-Count` come back. At first the frontend worked against a mock JSON Server with custom middleware; switching to the Spring Boot API only meant changing the Angular environment configuration (`npm run start:springboot`), leaving the tables untouched.
 
 ## The result
 

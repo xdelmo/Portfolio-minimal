@@ -18,7 +18,7 @@ The usual Angular answer was a `BehaviorSubject` for the user, derived observabl
 
 ## Two signals
 
-In ApexFlow the service keeps the state in two signals, read from local storage when the application starts:
+In ApexFlow the service keeps the state in two signals, read from local storage when the application starts (simplified):
 
 ```ts
 @Injectable({ providedIn: 'root' })
@@ -37,7 +37,7 @@ export class AuthService {
 }
 ```
 
-From there, using the state is a plain read. Templates read `auth.currentUser()?.name`, and the view shows the new value at the next change detection, with no `async` pipe and no subscription. A route guard reads it the same way, with no observable to wait for:
+From there, using the state is a plain read. Templates read `currentUser()?.name`, and the view shows the new value at the next change detection, with no `async` pipe and no subscription. A route guard reads it the same way, with no observable to wait for (simplified):
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -51,7 +51,7 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Logging in and out update the two signals with `.set()` (after the HTTP call and the storage writes). Every view that reads them shows the new values at the next change detection, with nothing to notify by hand.
+Logging in and out update the two signals with `.set()` (after the storage is updated; login waits for the HTTP call too). Every view that reads them shows the new values at the next change detection, with nothing to notify by hand.
 
 ## What disappears from the codebase
 

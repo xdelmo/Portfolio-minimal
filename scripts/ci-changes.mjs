@@ -45,7 +45,7 @@ export function parseFileLines(text) {
     });
 }
 
-export function computePlan({ event, files, truncated = false }) {
+export function computePlan({ event, files, truncated = false, base = '' }) {
   if (event === 'workflow_dispatch') {
     return { fullCheck: true, build: true, e2e: true, lhci: true, e2eChanged: false };
   }
@@ -82,14 +82,14 @@ export function computePlan({ event, files, truncated = false }) {
   const build = hasApp || hasE2e || hasLhci;
   const e2e = hasApp || hasE2e;
   const lhci = hasApp || hasLhci;
-  return { fullCheck, build, e2e, lhci, e2eChanged: hasChangedSpec };
+  return { fullCheck, build, e2e, lhci, e2eChanged: hasChangedSpec && base !== 'master' };
 }
 
 if (import.meta.main) {
   const files = parseFileLines(readFileSync(0, 'utf8'));
   const event = process.env.EVENT_NAME || 'pull_request';
   const truncated = process.argv.includes('--truncated');
-  const plan = computePlan({ event, files, truncated });
+  const plan = computePlan({ event, files, truncated, base: process.env.BASE_REF });
   const output = [
     `full_check=${String(plan.fullCheck)}`,
     `build=${String(plan.build)}`,

@@ -7,7 +7,7 @@ const [path = '/en/', selector] = process.argv.slice(2);
 const PORT = 4310;
 const root = join(import.meta.dirname, '..');
 const slug = `${path} ${selector ?? ''}`.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
-const name = `test-results/look-${slug}.jpg`;
+const name = `tmp/look/${slug}.jpg`;
 const out = join(root, name);
 const VIEWS = [
   { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 },
@@ -54,7 +54,7 @@ try {
   const [phoneLight, phoneDark, ...desktop] = images;
   await sheet.setContent(`<style>body{margin:8px;display:flex;gap:8px;background:#888}body>img{height:808px}div{display:grid;gap:8px}div img{width:640px;display:block}</style>${phoneLight}${phoneDark}<div>${desktop.join('')}</div>`);
   await sheet.waitForFunction(() => [...globalThis.document.images].every((img) => img.complete));
-  mkdirSync(join(root, 'test-results'), { recursive: true });
+  mkdirSync(join(root, 'tmp/look'), { recursive: true });
   await sheet.screenshot({ path: out, type: 'jpeg', quality: 85, fullPage: true });
   console.log(`look: ${name} (phone light, phone dark, desktop light, desktop dark)`);
 } catch (error) {

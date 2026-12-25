@@ -16,7 +16,7 @@ L’hook rifiuta anche i push diretti su `devel` e `master`. Le mie modifiche e 
 
 ## Un solo comando per pubblicare
 
-`npm run ship` lancia `scripts/ship.sh`: fa il push del branch, apre la pull request verso `devel`, aspetta i controlli di GitHub Actions e mergia con un merge commit solo quando passano. Un ruleset sui due branch protetti richiede un solo job, `CI ok`, che diventa verde solo quando tutti i job bloccanti sono passati o sono stati saltati.
+`npm run ship` lancia `scripts/ship.sh`: fa il push del branch, apre la pull request verso `devel`, aspetta i controlli di GitHub Actions e mergia con un merge commit solo quando passano. Un ruleset sui due branch protetti richiede `CI ok`, un job che diventa verde solo quando tutti i job bloccanti sono passati o sono stati saltati, e un’analisi CodeQL senza avvisi di gravità alta.
 
 Quando cambia un template o un testo dell’interfaccia, `ship.sh` lancia prima i test Chromium sulla mia macchina. Il controllo completo gira in CI: lint con zero warning, test unitari, test degli script, la build statica delle due lingue e i test end to end di Playwright con i controlli di accessibilità di axe in entrambi i temi. Le spec toccate dalla pull request girano altre cinque volte, per scoprire i test instabili prima che entrino.
 

@@ -48,7 +48,7 @@ const update = () => {
 };
 ```
 
-The observer is still there, but it only triggers an update. A new test jumps to the footer and fails if the button appears at all during the next second.
+The observer is still there, but it only triggers an update. A new test jumped to the footer and failed if the button appeared at all during the next second. The button has since changed: it shows only while scrolling up. So the test now starts at the footer and scrolls up a little.
 
 The bug was never about the test. Anyone who jumped to the footer with a fast flick could see the same flash, and a tap at the wrong moment would have done nothing. I never established why only Firefox caught it.
 

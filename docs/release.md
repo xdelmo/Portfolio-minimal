@@ -10,8 +10,10 @@ The global `pr-release` skill drives a release; this page holds what is specific
 
   ```bash
   gh run list --workflow ci.yml --branch devel --event pull_request --limit 1 --json databaseId,headSha
-  gh run watch <databaseId> --exit-status && gh pr merge <n> --merge
+  gh run watch <databaseId> --exit-status && gh pr checks <n> --watch && gh pr merge <n> --merge --match-head-commit <headSha>
   ```
+
+  `gh pr checks` covers what `ci.yml` does not run, CodeQL first: on #959 it was red while the documented command looked only at `ci.yml` (issue #962).
 
 - `.github/workflows/release.yml` runs on every PR merged into `master` (and on `workflow_dispatch` with optional `pr_number` and `bump`). It runs `scripts/release.mjs`, pushing over the `RELEASE_DEPLOY_KEY` deploy key.
 

@@ -1,31 +1,31 @@
 ---
 title: Three tiny tests that guard GitHub Actions workflows
-description: Three zero-dependency Node tests catch script injection, missing job timeouts, and missing concurrency blocks across every workflow of this repository in about 100 ms.
+description: Three zero-dependency Node tests catch script injection, missing job timeouts, and missing concurrency blocks across every workflow of this repository in under 100 ms.
 date: 2026-12-25
 ---
-You can enforce GitHub Actions hygiene without installing a YAML linter or a third-party action. This repository guards every workflow file with three plain `node:test` scripts: one blocks unsafe `${{ }}` interpolations in `run:` steps, one requires `timeout-minutes` on every job, and one requires a `concurrency:` block that avoids `github.event.*` in its `group`. Together they run in about 100 ms with zero dependencies.
+You can enforce GitHub Actions hygiene without installing a YAML linter or a third-party action. This repository guards every workflow file with three plain `node:test` scripts: one blocks unsafe `${{ }}` interpolations in `run:` steps, one requires `timeout-minutes` on every job, and one requires a `concurrency:` block that avoids `github.event.*` in its `group`. Together they run in under 100 ms on my laptop with zero dependencies.
 
 ## Why write tests instead of trusting code review?
 
 A rule in a contributing guide works until the next urgent workflow edit skips it. A test in `npm run test:scripts` fails on the pull request before the workflow ever runs on a release or a stalled runner.
 
-Each guard in this repository came from a concrete mistake:
+Each guard in this repository came from a real case:
 
 | Guard | Rule enforced | Real trigger |
 | --- | --- | --- |
 | `workflow-inputs` | No caller-controlled `${{ }}` in `run:` lines | Dispatch input interpolated in `release.yml` (issue #627) |
-| `workflow-timeouts` | Every job sets `timeout-minutes` | A WebKit job hung for about an hour on a system install, until I cancelled it (issue #866) |
+| `workflow-timeouts` | Every job sets `timeout-minutes` | A WebKit job hung for about an hour on a system install, until it was cancelled by hand (issue #866) |
 | `workflow-concurrency` | Every workflow sets `concurrency:` safely | `release.yml`, `repos.yml`, and `triage.yml` had none (issues #901, #907) |
 
 ## How do you stop script injection in GitHub Actions?
 
-Never place `inputs.*`, `github.event.*`, or `github.head_ref` inside a shell script line. Pass them as the entire value of a key such as `env:` or `with:` (never `run:`, which is the script itself), then read `"$VAR"` in bash.
+Never place `inputs.*`, `github.event.*`, or `github.head_ref` inside a shell script line. Pass them as the entire value of an `env:` key, then read `"$VAR"` in bash. Two keys are scripts themselves, so they never take one: `run:`, and the `script:` input of `actions/github-script`.
 
 `scripts/workflow-inputs.test.mjs` scans every `.yml` and `.yaml` file in `.github/workflows/`:
 
 ```js
-const UNTRUSTED = /\$\{\{[^}]*\b(inputs\.|github\.event\.|github\.head_ref)/;
-const MAPPING = /^\s*-?\s*(?!run:)[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
+const UNTRUSTED = /\$\{\{[^}]*\b(inputs\.|github\.event\b|github\.head_ref)/;
+const MAPPING = /^\s*-?\s*(?!(?:run|script):)[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
 
 export function scriptLines(yaml) {
   return yaml
@@ -57,7 +57,7 @@ A timeout placed only on a step does not satisfy the check.
 
 ## How do you enforce concurrency across every workflow?
 
-Verification workflows should cancel superseded runs on the same branch (`cancel-in-progress: true`). Workflows that publish, label, or trigger external hooks should queue instead (`cancel-in-progress: false`), so they never abort mid-flight.
+Verification workflows should cancel superseded runs on the same branch (`cancel-in-progress: true`). Workflows that release, label, or trigger external hooks should let the current run finish (`cancel-in-progress: false`), so a new one never stops it halfway.
 
 In this repository, `release.yml`, `repos.yml`, and `triage.yml` were the three files still missing a `concurrency:` block. Once added, `scripts/workflow-concurrency.test.mjs` locked the rule in for every workflow:
 
@@ -77,12 +77,12 @@ function concurrencyIssues(yaml) {
 }
 ```
 
-The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml`, a workflow I have since removed, legitimately used `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. A guard that accepted only `true` or `false` would have rejected it.
+The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml`, a workflow since removed, legitimately used `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. A guard that accepted only `true` or `false` would have rejected it.
 
 ## What are the limits of regex workflow guards?
 
-They check structure, not full YAML semantics: a heavily customized indentation style or an anchor alias would fool them. For a small repository with consistent 2-space indentation, that trade-off beats maintaining a separate YAML parser dependency. Each guard also includes a self-test with synthetic bad YAML, so a broken regex fails loudly instead of silently passing.
+They check structure, not full YAML semantics: a heavily customized indentation style or an anchor alias would fool them. The injection guard also reads one line at a time and knows only the contexts in its pattern: an expression split over two lines gets past it. For a small repository with consistent 2-space indentation, that trade-off beats maintaining a separate YAML parser dependency. Each guard also includes a self-test with synthetic bad YAML, so breaking its main rule fails a test instead of silently passing.
 
-A self-test covers only the cases you thought of. Checking this post against the code turned up two gaps. The injection guard accepted `run: ${{ github.event.comment.body }}`, because the expression was the whole value of a key. And pull requests that touch only docs or another workflow ran a hand-written list of tests, where the concurrency guard was missing. Now `run:` is never an allowed key, and the list is a glob: `scripts/workflow-*.test.mjs`.
+A self-test covers only the cases you thought of. Checking this post against the code turned up two gaps. The injection guard accepted `run: ${{ github.event.comment.body }}`, and the same under `script:`, because the expression was the whole value of a key. And pull requests that touch only docs or another workflow ran a hand-written list of tests, where the concurrency guard was missing. Now `run:` and `script:` are never allowed keys, and the list is a glob: `scripts/workflow-*.test.mjs`.
 
-The three files live directly in `scripts/` inside [xdelmo/Portfolio-minimal](https://github.com/xdelmo/Portfolio-minimal) and run on every pull request, docs-only ones included.
+The three files live directly in `scripts/` inside [xdelmo/Portfolio-minimal](https://github.com/xdelmo/Portfolio-minimal) and run on every pull request into `devel` or `master`, docs-only ones included.

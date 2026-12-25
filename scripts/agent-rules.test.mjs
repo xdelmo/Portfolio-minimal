@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { lstatSync, readFileSync, readlinkSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readlinkSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -31,5 +31,7 @@ for (const doc of ['CLAUDE.md', 'docs/architecture.md', 'docs/markup.md', 'docs/
       !tracked.some((f) => f === p || f.endsWith(`/${p}`)) &&
       spawnSync('git', ['check-ignore', '-q', p], { cwd: root }).status !== 0,
   );
+  const untracked = missing.filter((p) => existsSync(join(root, p)));
+  assert.deepEqual(untracked, [], `${doc} cites files git does not track yet, run \`git add\`: ${untracked.join(', ')}`);
   assert.deepEqual(missing, [], `${doc} cites files that do not exist: ${missing.join(', ')}`);
 });

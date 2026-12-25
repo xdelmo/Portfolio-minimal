@@ -105,10 +105,7 @@
       display: none;
       flex: none;
       min-height: 44px;
-      padding-inline: 12px;
-      border-color: var(--fg);
-      background: transparent;
-      color: var(--fg);
+      padding-inline: var(--space-2);
       font-size: var(--step--1);
       white-space: nowrap;
     }
@@ -153,9 +150,6 @@
       .cta {
         min-height: 48px;
         padding-inline: var(--space-3);
-        border-color: var(--accent);
-        background: var(--accent);
-        color: var(--on-accent);
         font-size: inherit;
       }
     }

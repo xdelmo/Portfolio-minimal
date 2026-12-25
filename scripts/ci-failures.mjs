@@ -26,13 +26,33 @@ function jobLog(job) {
   return plain.status === 0 ? plain : gh('api', '--allow-escape-sequences', path);
 }
 
-if (import.meta.main) {
-  const answer = gh('pr', 'checks', ...process.argv.slice(2), '--json', 'name,bucket,link');
-  if (!answer.stdout.trim()) {
-    console.error(answer.stderr);
+export function parseFailedChecks(tsv) {
+  return tsv
+    .split(/\r?\n/)
+    .map((line) => line.split('\t'))
+    .filter((cols) => cols.length >= 4 && (cols[1] === 'fail' || cols[1] === 'cancel'))
+    .map(([name, , , link]) => ({ name, bucket: 'fail', link }));
+}
+
+function loadFailedChecks(args) {
+  const jsonAnswer = gh('pr', 'checks', ...args, '--json', 'name,bucket,link');
+  if (jsonAnswer.stdout.trim()) {
+    return JSON.parse(jsonAnswer.stdout).filter((check) => check.bucket === 'fail');
+  }
+  if (!/unknown flag: --json/.test(jsonAnswer.stderr)) {
+    console.error(jsonAnswer.stderr);
     process.exit(1);
   }
-  const failed = JSON.parse(answer.stdout).filter((check) => check.bucket === 'fail');
+  const tsvAnswer = gh('pr', 'checks', ...args);
+  if (!tsvAnswer.stdout.trim()) {
+    console.error(tsvAnswer.stderr);
+    process.exit(1);
+  }
+  return parseFailedChecks(tsvAnswer.stdout);
+}
+
+if (import.meta.main) {
+  const failed = loadFailedChecks(process.argv.slice(2));
   for (const { name, link } of failed) {
     console.log(`\n=== ${name}\n${link}`);
     const job = /\/job\/(\d+)/.exec(link)?.[1];

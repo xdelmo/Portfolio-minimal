@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { failureLines } from './ci-failures.mjs';
+import { failureLines, parseFailedChecks } from './ci-failures.mjs';
 
 const at = (line) => `2026-12-24T11:50:00.1234567Z ${line}`;
 
@@ -18,4 +18,17 @@ test('without a Playwright failure it shows what came before the first error', (
 test('shows every error line of a step, not only the first', () => {
   const log = ['look.mjs', '##[error]  26:5 no-undef', '##[error]  27:5 no-undef', 'Post job cleanup.'].map(at).join('\n');
   assert.deepEqual(failureLines(log), ['look.mjs', '##[error]  26:5 no-undef', '##[error]  27:5 no-undef']);
+});
+
+test('parseFailedChecks extracts failed and cancelled checks from tab-separated gh output', () => {
+  const tsv = [
+    'CI ok\tfail\t4s\thttps://github.com/o/r/actions/runs/1/job/10',
+    'E2E (WebKit (1/3))\tcancel\t20m16s\thttps://github.com/o/r/actions/runs/1/job/20',
+    'Build\tpass\t32s\thttps://github.com/o/r/actions/runs/1/job/30',
+    'E2E Changed\tskipping\t0s\thttps://github.com/o/r/actions/runs/1/job/40',
+  ].join('\n');
+  assert.deepEqual(parseFailedChecks(tsv), [
+    { name: 'CI ok', bucket: 'fail', link: 'https://github.com/o/r/actions/runs/1/job/10' },
+    { name: 'E2E (WebKit (1/3))', bucket: 'fail', link: 'https://github.com/o/r/actions/runs/1/job/20' },
+  ]);
 });

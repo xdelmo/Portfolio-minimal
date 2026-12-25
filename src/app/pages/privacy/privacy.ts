@@ -17,7 +17,7 @@ import { SeoService } from '../../core/seo/seo.service';
         <section>
           <h2>{{ section.heading }}</h2>
           @for (paragraph of section.paragraphs; track paragraph) {
-            <p>{{ paragraph }}</p>
+            <p>@for (part of splitEmail(paragraph); track $index; let last = $last) {{{ part }}@if (!last) {<a [href]="'mailto:' + email">{{ email }}</a>}}</p>
           }
         </section>
       }
@@ -62,11 +62,17 @@ import { SeoService } from '../../core/seo/seo.service';
   `,
 })
 export class Privacy {
-  protected readonly privacy = inject(CONTENT).privacy;
+  private readonly content = inject(CONTENT);
+  protected readonly privacy = this.content.privacy;
+  protected readonly email = this.content.person.email;
 
   constructor() {
     const seo = inject(SeoService);
     seo.update({ path: '/privacy', title: 'Privacy — Emanuele Del Monte', description: this.privacy.intro, noindex: true });
     seo.setJsonLd('ld-page', null);
+  }
+
+  protected splitEmail(paragraph: string): readonly string[] {
+    return paragraph.split(this.email);
   }
 }

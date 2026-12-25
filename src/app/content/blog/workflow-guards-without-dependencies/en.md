@@ -1,9 +1,9 @@
 ---
 title: Three tiny tests that guard GitHub Actions workflows
-description: Three zero-dependency Node tests catch script injection, missing job timeouts, and missing concurrency blocks across all eight workflows of this repository in about 100 ms.
+description: Three zero-dependency Node tests catch script injection, missing job timeouts, and missing concurrency blocks across every workflow of this repository in about 100 ms.
 date: 2026-12-25
 ---
-You can enforce GitHub Actions hygiene without installing a YAML linter or a third-party action. This repository guards all eight workflow files with three plain `node:test` scripts: one blocks unsafe `${{ }}` interpolations in `run:` steps, one requires `timeout-minutes` on every job, and one requires a `concurrency:` block that avoids `github.event.*` in its `group`. Together they run in about 100 ms with zero dependencies.
+You can enforce GitHub Actions hygiene without installing a YAML linter or a third-party action. This repository guards every workflow file with three plain `node:test` scripts: one blocks unsafe `${{ }}` interpolations in `run:` steps, one requires `timeout-minutes` on every job, and one requires a `concurrency:` block that avoids `github.event.*` in its `group`. Together they run in about 100 ms with zero dependencies.
 
 ## Why write tests instead of trusting code review?
 
@@ -59,7 +59,7 @@ A timeout placed only on a step does not satisfy the check.
 
 Verification workflows should cancel superseded runs on the same branch (`cancel-in-progress: true`). Workflows that publish, label, or trigger external hooks should queue instead (`cancel-in-progress: false`), so they never abort mid-flight.
 
-In this repository, `release.yml`, `repos.yml`, and `triage.yml` were the three files still missing a `concurrency:` block. Once added, `scripts/workflow-concurrency.test.mjs` locked the rule in for all eight workflows:
+In this repository, `release.yml`, `repos.yml`, and `triage.yml` were the three files still missing a `concurrency:` block. Once added, `scripts/workflow-concurrency.test.mjs` locked the rule in for every workflow:
 
 ```js
 function concurrencyIssues(yaml) {
@@ -77,7 +77,7 @@ function concurrencyIssues(yaml) {
 }
 ```
 
-The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml` legitimately uses `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. When the guard ran for the first time, it caught that exact line and prompted the tighter rule.
+The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml`, a workflow I have since removed, legitimately used `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. When the guard ran for the first time, it caught that exact line and prompted the tighter rule.
 
 ## What are the limits of regex workflow guards?
 

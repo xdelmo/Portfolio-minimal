@@ -8,6 +8,16 @@
             "command": "[ -z \"$CLAUDE_ENV_FILE\" ] || echo 'export PATH=\"$HOME/.local/node/current/bin:$PATH\"' >> \"$CLAUDE_ENV_FILE\""
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "[ \"$(git branch --show-current)\" != devel ] || [ -n \"$(git status --porcelain --untracked-files=no)\" ] || GIT_TERMINAL_PROMPT=0 git pull -q --ff-only origin devel >/dev/null 2>&1 || true"
+          }
+        ]
       }
     ]
   }

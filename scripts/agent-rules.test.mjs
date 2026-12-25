@@ -11,6 +11,12 @@ test('CLAUDE.md stays under 14000 bytes, as every session loads it', () => {
   assert.ok(size < 14000, `CLAUDE.md is ${size} bytes: move detail to the docs it lists under "Read before you change"`);
 });
 
+test('the closed change table of the v2 spec does not grow', () => {
+  const spec = readFileSync(join(root, 'docs/superpowers/specs/2026-10-03-portfolio-v2-design.md'), 'utf8');
+  const rows = spec.slice(spec.indexOf('## 17.')).match(/^\| 20\d\d-/gm).length;
+  assert.equal(rows, 191, 'section 17 is closed: move the new row to docs/superpowers/changes/<issue>.md');
+});
+
 test('AGENTS.md is a relative symlink to CLAUDE.md', () => {
   const agents = join(root, 'AGENTS.md');
   assert.ok(lstatSync(agents).isSymbolicLink(), 'AGENTS.md must be a symlink, not a copy');

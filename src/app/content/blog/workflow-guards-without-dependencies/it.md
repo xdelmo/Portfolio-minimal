@@ -1,9 +1,9 @@
 ---
 title: Tre piccoli test che proteggono i workflow GitHub Actions
-description: Tre test Node senza dipendenze individuano injection negli script, job senza timeout e workflow senza concurrency su tutti gli otto workflow di questa repository in circa 100 ms.
+description: Tre test Node senza dipendenze individuano injection negli script, job senza timeout e workflow senza concurrency su ogni workflow di questa repository in circa 100 ms.
 date: 2026-12-25
 ---
-Puoi mantenere puliti i workflow GitHub Actions senza installare un linter YAML o un’action di terze parti. Questa repository protegge tutti gli otto file di workflow con tre semplici script `node:test`: uno blocca le interpolazioni `${{ }}` non sicure nei passi `run:`, uno richiede `timeout-minutes` su ogni job e uno richiede un blocco `concurrency:` che eviti `github.event.*` nel `group`. Insieme girano in circa 100 ms senza dipendenze esterne.
+Puoi mantenere puliti i workflow GitHub Actions senza installare un linter YAML o un’action di terze parti. Questa repository protegge ogni file di workflow con tre semplici script `node:test`: uno blocca le interpolazioni `${{ }}` non sicure nei passi `run:`, uno richiede `timeout-minutes` su ogni job e uno richiede un blocco `concurrency:` che eviti `github.event.*` nel `group`. Insieme girano in circa 100 ms senza dipendenze esterne.
 
 ## Perché scrivere test invece di fidarsi della review?
 
@@ -59,7 +59,7 @@ Un timeout messo solo su un singolo step non basta a far passare il controllo.
 
 I workflow di verifica devono annullare le run superate sullo stesso branch (`cancel-in-progress: true`). Quelli che pubblicano, etichettano o chiamano hook esterni devono invece mettersi in coda (`cancel-in-progress: false`), così non si interrompono a metà.
 
-In questa repository mancava il blocco `concurrency:` su `release.yml`, `repos.yml` e `triage.yml`. Una volta aggiunto, `scripts/workflow-concurrency.test.mjs` ha fissato la regola su tutti gli otto workflow:
+In questa repository mancava il blocco `concurrency:` su `release.yml`, `repos.yml` e `triage.yml`. Una volta aggiunto, `scripts/workflow-concurrency.test.mjs` ha fissato la regola su ogni workflow:
 
 ```js
 function concurrencyIssues(yaml) {
@@ -77,7 +77,7 @@ function concurrencyIssues(yaml) {
 }
 ```
 
-Il caso con espressione (`\$\{\{[^}]+\}\}`) serve perché `claude-review.yml` usa `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. Quando la guardia è stata lanciata la prima volta ha segnalato subito quella riga, portando a una regola più precisa.
+Il caso con espressione (`\$\{\{[^}]+\}\}`) serve perché `claude-review.yml`, un workflow che poi ho tolto, usava `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. Quando la guardia è stata lanciata la prima volta ha segnalato subito quella riga, portando a una regola più precisa.
 
 ## Quali sono i limiti di queste guardie?
 

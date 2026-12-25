@@ -77,4 +77,4 @@ The moai follows the mouse and blows a bubble when you double-click it. There is
 
 ## License
 
-[BSD Zero Clause License](LICENSE) (0BSD).
+The code is under the [MIT License](LICENSE). Posts, texts, images and visual identity are not: they are © Emanuele Del Monte, all rights reserved ([details](LICENSE-CONTENT.md)). Third-party files keep their own licenses, listed on the site in [licenses.txt](https://www.emanueledelmonte.it/licenses.txt).

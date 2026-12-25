@@ -13,6 +13,12 @@ Qualsiasi risorsa caricata da un'altra origine va aggiunta alla policy. Un test 
 
 Nessun analytics e nessuno script di terze parti. La pagina `/privacy` elenca esattamente cosa conserva il browser: il cookie `nf_lang`, tre voci nel local storage (`theme`, `explored`, `moai-waved`) e quattro nel session storage (`intro`, `motion-paused`, `lang-swap`, `moai-hello`). Va aggiornata prima di aggiungere qualsiasi strumento di misura.
 
+La pagina nomina anche i fornitori che trattano i dati, Netlify per l'hosting e ImprovMX per l'inoltro delle email, con base giuridica, tempi di conservazione e trasferimento negli Stati Uniti. Chi cambia uno dei due, o apre un modulo o una newsletter, la aggiorna nella stessa modifica.
+
+## Licenze
+
+Il codice è sotto licenza MIT; testi, immagini e identità visiva restano riservati (`LICENSE-CONTENT.md`). `scripts/postbuild.mjs` pubblica in `/licenses.txt` le licenze delle librerie incluse nei bundle e dei font, e la pagina privacy la collega. Un font nuovo va aggiunto all'elenco nello script: Angular raccoglie da solo le licenze del JavaScript, non quelle dei font.
+
 Questo handbook usa lo stesso font del sito, servito da GitHub Pages insieme alle pagine. L'unica richiesta a terzi è quella di Material per Mermaid (da unpkg), e parte solo sulle pagine con un diagramma.
 
 ## Un handbook pubblico

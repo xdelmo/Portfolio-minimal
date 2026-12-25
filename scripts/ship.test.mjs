@@ -37,8 +37,8 @@ esac`,
   return { status: run.status, stderr: run.stderr, log, merged: log.includes('pr merge') };
 }
 
-const PENDING = 'build\tpass\t1m\nE2E\tpending\t0\nCI ok\tpending\t0\n';
-const GREEN = 'build\tpass\t1m\nE2E\tpass\t2m\nCI ok\tpass\t1s\n';
+const PENDING = 'build\tpass\t1m\nE2E\tpending\t0\nCI ok\tpending\t0\nCodeQL\tpending\t0\n';
+const GREEN = 'build\tpass\t1m\nE2E\tpass\t2m\nCI ok\tpass\t1s\nCodeQL\tpass\t2s\n';
 
 test('merges once CI ok is green, not before', (t) => {
   const { status, merged } = ship(t, { checks: [PENDING, GREEN] });
@@ -60,6 +60,12 @@ test('a red check waits for the others, then lists the failures without merging'
   const { status, stderr, merged } = ship(t, { checks: [red, 'E2E\tfail\t2m\nbuild\tpass\t1m\nCI ok\tfail\t1s\n'] });
   assert.equal(status, 1);
   assert.match(stderr, /ci-failures scripts\/ci-failures.mjs 7/);
+  assert.ok(!merged);
+});
+
+test('a CodeQL alert stops the merge even when CI ok is green', (t) => {
+  const { status, merged } = ship(t, { checks: ['CI ok\tpass\t1s\nCodeQL\tfail\t2s\n'] });
+  assert.equal(status, 1);
   assert.ok(!merged);
 });
 

@@ -35,15 +35,15 @@ Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso bra
 | Build | il build completo, pubblicato come artifact per i job successivi |
 | Lighthouse CI | performance mobile sul build, diviso in 2 shard (`scripts/lhci.sh --shard`) |
 | E2E | Chromium, Firefox, Android, WebKit, iPhone, divisi in shard bilanciati |
-| E2E Changed | ripete 5 volte le spec cambiate dalla pull request, in parallelo per motore browser |
-| CI ok | passa solo se tutti i job sopra sono passati o saltati: è l'unico controllo obbligatorio per il merge, così GitHub lo aspetta anche con l'auto-merge |
+| E2E Changed | ripete 5 volte le spec cambiate dalla pull request, in parallelo per motore browser; non nella pull request di release, dove sono già state ripetute |
+| CI ok | passa solo se tutti i job sopra sono passati o saltati: è obbligatorio per il merge insieme a CodeQL, così GitHub li aspetta anche con l'auto-merge |
 | Docs | controllo dei dati sensibili e `mkdocs build --strict`; da `master` pubblica questo handbook su GitHub Pages |
 
 ## Sicurezza e manutenzione
 
 - **`npm audit`** gira ogni giorno sul lockfile di `devel` (`.github/workflows/deploy-check.yml`): un avviso nuovo si scopre lì, non in una pull request che non c'entra.
-- **Dependabot** (`.github/dependabot.yml`) apre ogni settimana una pull request verso `devel` per le dipendenze npm e una per le GitHub Actions, raggruppate. Fino a marzo 2027 gli aggiornamenti di versione sono in pausa (`open-pull-requests-limit: 0`, #824); quelli di sicurezza arrivano comunque. Il controllo del nome del branch salta i suoi; per il resto passa dalla stessa CI e va in merge quando `CI ok` è verde.
-- **CodeQL** gira con la configurazione di default di GitHub.
+- **Dependabot** (`.github/dependabot.yml`) apre ogni settimana una pull request verso `devel` per le dipendenze npm e una per le GitHub Actions, raggruppate. Fino a marzo 2027 gli aggiornamenti di versione sono in pausa (`open-pull-requests-limit: 0`, #824); quelli di sicurezza arrivano comunque. Il controllo del nome del branch salta i suoi; per il resto passa dalla stessa CI e va in merge quando `CI ok` e CodeQL sono verdi.
+- **CodeQL** (`.github/workflows/codeql.yml`) analizza ogni pull request verso `devel` e `master`: un avviso di gravità alta blocca il merge.
 
 Per un fallimento in CI: `gh run download <run-id>` scarica i `test-results`; si leggono i passi e le durate dal `trace.zip` prima di cambiare qualcosa, e si corregge la causa invece di rilanciare finché diventa verde.
 

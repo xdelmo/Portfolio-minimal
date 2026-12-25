@@ -48,6 +48,7 @@ describe('caseNextEffect', () => {
     const cleanup = caseNextEffect(root, motion);
 
     expect(toCalls).toHaveLength(1);
+    expect(toCalls[0]?.[1]).toMatchObject({ scrollTrigger: { end: 'clamp(bottom-=8 bottom)' } });
     media.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 200, clientY: 100 }));
     expect(values.get(media)?.['--px']).toBeCloseTo(-3.6, 4);
     expect(values.get(media)?.['--py']).toBeCloseTo(-1.8, 4);
@@ -74,5 +75,6 @@ describe('caseNextEffect', () => {
     expect(setCalls[0]?.[1]).toEqual({ transformPerspective: 900, rotationX: 0, y: 0 });
     expect(setCalls[1]?.[1]).toEqual({ transformPerspective: 900, rotationX: 10, y: 24, transformOrigin: '50% 100%' });
     expect(toCalls).toHaveLength(1);
+    expect(toCalls[0]?.[1]).toMatchObject({ scrollTrigger: { end: 'clamp(bottom-=8 bottom)' } });
   });
 });

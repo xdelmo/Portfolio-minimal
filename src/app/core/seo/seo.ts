@@ -105,19 +105,30 @@ export function caseStudyJsonLd(project: Project, person: Person, locale: Locale
   };
 }
 
-/** The blog index (issue #1): the list of posts, by the person. */
 export function blogJsonLd(articles: readonly Article[], person: Person, locale: Locale): Record<string, unknown> {
   const url = pageUrl('/blog', locale);
   return {
     '@context': 'https://schema.org',
-    '@type': 'Blog',
-    '@id': `${url}#blog`,
-    url,
-    name: `Blog — ${person.name}`,
-    inLanguage: locale,
-    author: { '@id': PERSON_ID },
-    publisher: { '@id': PERSON_ID },
-    blogPost: articles.map((a) => ({ '@type': 'BlogPosting', headline: a.title, url: pageUrl(`/blog/${a.slug}`, locale), datePublished: a.date })),
+    '@graph': [
+      {
+        '@type': 'Blog',
+        '@id': `${url}#blog`,
+        url,
+        name: `Blog — ${person.name}`,
+        inLanguage: locale,
+        author: { '@id': PERSON_ID },
+        publisher: { '@id': PERSON_ID },
+        blogPost: articles.map((a) => ({
+          '@type': 'BlogPosting',
+          headline: a.title,
+          description: a.description,
+          url: pageUrl(`/blog/${a.slug}`, locale),
+          datePublished: a.date,
+          dateModified: a.updated ?? a.date,
+        })),
+      },
+      personNode(person, locale),
+    ],
   };
 }
 

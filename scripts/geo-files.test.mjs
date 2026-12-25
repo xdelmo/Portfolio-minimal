@@ -66,12 +66,22 @@ test('project markdown includes case-study shot captions under their matching se
   assert.ok(md.includes('### Pick A\n\nBecause.\n\nFilter popover open.'));
 });
 
-test('llms.txt links every markdown page of both languages', () => {
+test('llms.txt links every markdown page of both languages and includes identity links', () => {
   const txt = llmsTxt({ en: content, it: content });
-  assert.match(txt, /^# Ada\n\n> Ada builds Angular front ends\.\n/);
+  assert.match(txt, /^# Ada\n\n> Ada builds Angular front ends\.\n\nSite: https:\/\/www\.emanueledelmonte\.it\/ · GitHub: https:\/\/gh\/ada · LinkedIn: https:\/\/li\/ada\n/);
   for (const url of ['/en/index.md', '/it/index.md', '/en/work/demo.md', '/it/work/demo.md']) {
     assert.ok(txt.includes(`https://www.emanueledelmonte.it${url}`), url);
   }
+});
+
+test('article markdown includes updated date when set and canonical source URL', () => {
+  const blog = {
+    en: [{ slug: 'p', title: 'P', description: 'D', date: '2026-12-01', updated: '2026-12-10', markdown: 'Body.' }],
+  };
+  const files = geoFiles({ en: content, it: content }, blog);
+  const articleMd = files.find((f) => f.path === 'en/blog/p.md')?.body ?? '';
+  assert.ok(articleMd.includes('2026-12-01 (updated 2026-12-10) — Ada, Frontend Engineer'));
+  assert.ok(articleMd.includes('Source: https://www.emanueledelmonte.it/en/blog/p'));
 });
 
 test('geoFiles writes one file per page plus llms.txt and llms-full.txt', () => {

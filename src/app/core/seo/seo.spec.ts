@@ -105,10 +105,20 @@ describe('blog JSON-LD', () => {
     minutes: 4, cover: { src: 'data:image/png;base64,iVBORw0KGgo=', width: 20, height: 20 }, parts: [], markdown: '',
   };
 
-  it('lists the posts of the index with their localized URLs', () => {
+  it('lists the posts of the index with their localized URLs and embeds the author node', () => {
     const ld = blogJsonLd([article], CONTENT_IT.person, 'it');
-    expect(ld['@type']).toBe('Blog');
-    expect(ld['blogPost']).toEqual([{ '@type': 'BlogPosting', headline: 'Signals', url: 'https://www.emanueledelmonte.it/it/blog/signals', datePublished: '2026-10-11' }]);
+    const blog = nodeOf(ld, 'Blog');
+    expect(blog['blogPost']).toEqual([
+      {
+        '@type': 'BlogPosting',
+        headline: 'Signals',
+        description: 'About signals',
+        url: 'https://www.emanueledelmonte.it/it/blog/signals',
+        datePublished: '2026-10-11',
+        dateModified: '2026-10-11',
+      },
+    ]);
+    expect(nodeOf(ld, 'Person')['@id']).toBe(PERSON_ID);
   });
 
   it('describes a post with its dates, its author and a three-step breadcrumb', () => {

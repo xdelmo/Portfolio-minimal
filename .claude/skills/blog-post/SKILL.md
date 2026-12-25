@@ -30,6 +30,7 @@ Checked: YYYY-MM-DD at `<git rev-parse --short HEAD, on a branch up to date with
 | --- | --- | --- |
 | Three guards cover every workflow | verified | `scripts/workflow-inputs.test.mjs`; run: 6 pass |
 | WebKit failed 3 times in 30 | ask | no record found |
+| A friend wrote the content | verified | confirmed by the author, 2026-12-25 |
 ```
 
 **If the file is there, start from it.** `git diff --name-only <its commit> origin/devel` lists what moved since. Check again the rows whose evidence is in that list, the rows about today, the `ask` rows, and every sentence of the post without a row. The other rows stand. Then write the new date and commit.
@@ -45,7 +46,7 @@ Checked: YYYY-MM-DD at `<git rev-parse --short HEAD, on a branch up to date with
 | "The test catches it" | Break the code on purpose, or feed it the bad case, and see it fail |
 | A browser, library or service | The official page, opened now, for the version the project uses |
 | Today ("live at", "eight skills", "on my machine") | Checked now: it ages while the code does not. Prefer a date or a version |
-| Emanuele's motives, opinions, memories | Only Emanuele's own words: state `ask` until confirmed |
+| Emanuele's motives, opinions, memories | Only Emanuele's own words: state `ask` until confirmed, then `verified` with "confirmed by the author, `<date>`". A yes covers the sentence that was shown, not its details: ask about those one by one |
 
 Done when every claim of the post has a row, and every row a state and its evidence.
 
@@ -91,4 +92,4 @@ Done when the checks pass and no `ask` row is in the text.
 
 ## When an audit finds an error
 
-Fix the post in both languages. If the code is wrong rather than the sentence, open an issue in that repository. If the kind of error is new, add its row to the table in step 2, or an assertion to `scripts/blog-standard.test.mjs` when a machine can see it.
+Fix the post in both languages, then look for the same claim elsewhere: `grep` its nouns in both languages through `src/app/content` (the project pages are in `content.en.ts` and `content.it.ts`), `README.md`, `handbook/` and the other ledgers. The paper invitation of one post was on its project page too (issue #963). If the code is wrong rather than the sentence, open an issue in that repository. If the kind of error is new, add its row to the table in step 2, or an assertion to `scripts/blog-standard.test.mjs` when a machine can see it.

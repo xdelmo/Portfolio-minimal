@@ -62,9 +62,6 @@ export const CONTENT_EN: SiteContent = {
         alt: 'The ApexFlow dashboard home: four KPI cards for revenue, pending orders, active and total customers, a monthly revenue chart for 2026, and lists of the latest orders, top customers by revenue and expiring subscriptions, beside the navigation sidebar',
         width: 1536,
         height: 1024,
-        mobileSrc: 'images/work/apexflow-mobile.webp',
-        mobileWidth: 780,
-        mobileHeight: 520,
       },
       caseStudy: {
         context: [
@@ -164,9 +161,6 @@ export const CONTENT_EN: SiteContent = {
         alt: "PokèVerba’s daily Pokémon crossword with two words filled in: the grid, the across and down clues, the region tabs and the catch streak, caught and token counters",
         width: 1536,
         height: 1024,
-        mobileSrc: 'images/work/pokeverba-mobile.webp',
-        mobileWidth: 780,
-        mobileHeight: 520,
       },
       caseStudy: {
         context:
@@ -244,12 +238,12 @@ export const CONTENT_EN: SiteContent = {
       demoUrl: 'https://wedding-3d-invite-demo-five.vercel.app/',
       image: {
         src: 'images/work/wedding-invite.webp',
-        alt: 'The closed invitation up close: a lace envelope scattered with pearls, sealed with a burgundy wax seal engraved G&L',
+        alt: 'The digital wedding invitation: a lace envelope scattered with pearls, sealed with a burgundy wax seal engraved G&L',
         width: 1536,
         height: 1024,
         mobileSrc: 'images/work/wedding-invite-mobile.webp',
-        mobileWidth: 780,
-        mobileHeight: 520,
+        mobileWidth: 1170,
+        mobileHeight: 780,
       },
       caseStudy: {
         context:

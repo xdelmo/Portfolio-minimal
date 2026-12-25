@@ -18,13 +18,13 @@ describe('WorkList', () => {
     expect(links).toEqual(['/work/apexflow', '/work/pokeverba', '/work/wedding-3d-invite']);
   });
 
-  it('shows an image with alt text and mobile picture source for each project', async () => {
+  it('shows an image with alt text for each project and a phone source only where one exists', async () => {
     const el = await render();
     const imgs = [...el.querySelectorAll('img.shot')];
     expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(CONTENT_EN.projects.flatMap((p) => (p.image ? [p.image.alt] : [])));
     expect(imgs.every((i) => i.getAttribute('fetchpriority') !== 'high')).toBe(true);
     const sources = [...el.querySelectorAll('picture > source')];
-    expect(sources).toHaveLength(CONTENT_EN.projects.length);
+    expect(sources).toHaveLength(CONTENT_EN.projects.filter((p) => p.image?.mobileSrc).length);
     for (const source of sources) {
       expect(source.getAttribute('media')).toBe('(max-width: 767px)');
     }

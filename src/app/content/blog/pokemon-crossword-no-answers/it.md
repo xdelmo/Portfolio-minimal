@@ -2,6 +2,7 @@
 title: Un cruciverba in cui il browser non conosce le risposte
 description: Come PokèVerba genera ogni giorno un cruciverba sui Pokémon in WordPress e PHP, verifica le parole sul server e compone indizi originali da fatti.
 date: 2026-12-04
+updated: 2026-12-25
 project: pokeverba
 ---
 PokèVerba è un cruciverba sui Pokémon che cambia ogni giorno. Un amico scrive i contenuti del blog, io ho costruito il sito: un tema WordPress, un plugin PHP con le sue tabelle e un’app React per la griglia.
@@ -42,4 +43,4 @@ La mezzanotte ha richiesto anche un fix. L’endpoint leggeva l’orologio più 
 
 ## Com’è andata
 
-PokèVerba è online su sbustiamobro.it, alla versione 1.25 a novembre 2026, con un cruciverba regionale, gettoni e traguardi. Tenere la soluzione sul server costa due endpoint in più: uno verifica, l’altro svela lettere o soluzione. Ogni Verifica aggiunge qualche millisecondo. In cambio, negli strumenti di sviluppo si trovano solo lunghezze, indizi e le lettere chieste.
+PokèVerba è arrivato alla versione 1.25 a novembre 2026, con un cruciverba regionale, gettoni e traguardi. Tenere la soluzione sul server costa due endpoint in più: uno verifica, l’altro svela lettere o soluzione. Ogni Verifica è una richiesta al server invece di un confronto nel browser. In cambio, negli strumenti di sviluppo si trovano solo lunghezze, indizi e le lettere chieste.

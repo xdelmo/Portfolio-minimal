@@ -35,7 +35,8 @@
 - Motion code: also `handbook/decisioni/motion.md`
 - Any template or SCSS file, and any new control, dialog or panel: `docs/markup.md`
 - Anything visual: the skill `.claude/skills/edm-style/SKILL.md`
-- Content files, a blog post, or a page in `handbook/`: `docs/content.md`. The handbook is public: no secrets, hook URLs, e-mail addresses, local paths, private repository names, nor content from `docs/launch/`, `docs/superpowers/` or `.claude/`
+- Writing, editing or fact-checking a blog post: the skill `.claude/skills/blog-post/SKILL.md`
+- Content files or a page in `handbook/`: `docs/content.md`. The handbook is public: no secrets, hook URLs, e-mail addresses, local paths, private repository names, nor content from `docs/launch/`, `docs/superpowers/` or `.claude/`
 - Theme, routes and redirects, `src/index.html`, first paint, fonts, SEO files, security headers, repository links, `scripts/postbuild.mjs`: `docs/architecture.md`
 - Workflows in `.github/`, Lighthouse, Dependabot: `docs/ci.md`
 

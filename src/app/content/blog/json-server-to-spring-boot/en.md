@@ -2,7 +2,7 @@
 title: A Spring Boot API that speaks json-server
 description: How I built the ApexFlow backend in Spring Boot and Java 21 so the Angular dashboard could switch from a mock server to a real API without changing a line.
 date: 2026-11-22
-updated: 2026-12-11
+updated: 2026-12-25
 project: apexflow
 ---
 The ApexFlow dashboard was born against json-server: a `db.json` file and a fake REST API in one command. It let me build the tables, the filters and the forms before a real backend existed. The price is a contract: the frontend learns json-server’s (0.17) dialect: `_page`, `_limit`, `_sort`, `name_like`, the total in an `X-Total-Count` header.
@@ -50,22 +50,23 @@ spec = spec.and((root, query, cb) ->
 
 `_expand=customer`, which json-server uses to embed the customer in each order, works the same way: the page of orders first, then one `findAllById` for all their customers, joined through a map in memory. The customers cost one query per page, never one per row.
 
-## Business rules json-server could not have
+## Business rules move to the backend
 
-The mock could only store what it was sent. The real backend is where the rules of the domain went:
+The mock already had a few rules in its custom middleware: it marked expired subscriptions at startup and once a day, and it summed the revenue. The rest, such as the customer’s totals after an order, was up to the frontend. The real backend took them on:
 
 - **An order extends a subscription.** Creating an order with monthly or yearly products adds the months to the customer’s end date, from today or from a date still in the future, and marks the customer active. In the same transaction it updates the customer’s totals: number of orders, revenue, date of the last order.
-- **Subscriptions expire on their own.** A `@Scheduled` job runs every night at 1:00, and once at startup, and marks as expired every active customer whose end date has passed.
-- **Errors have one shape.** A `@RestControllerAdvice` turns validation errors and bad arguments into a 400 with a fixed JSON body, and any unexpected exception into a 500 with a generic message. The stack trace stays in the log.
+- **Subscriptions expire on their own.** The mock’s daily pass became a `@Scheduled` job: it runs every night at 1:00, and once at startup, and marks as expired every active customer whose end date has passed.
+- **Errors have one shape.** A `@RestControllerAdvice` turns bad arguments into a 400 with a fixed JSON body, and any unexpected exception into a 500 with a generic message. The stack trace stays in the log. The handler for validation errors is there too, but no controller uses `@Valid` yet, so nothing triggers it.
 
 ## What I would change
 
-Three things I would do differently:
+Four things I would do differently:
 
+- **One owner for the customer’s totals.** The dashboard still updates them itself after an order, as it did with the mock, and now the backend does too: an order created from the dashboard counts twice. The rule “the frontend does not change” kept the contract intact and hid this overlap. The fix is to remove the update from the frontend.
 - **Sorting on a related field.** The parser ignores `_sort=customerStats.totalRevenue`; the customer service handles that case on its own, sorting and paging in memory. A join in the `Specification` would bring it back to the shared code.
 - **Totals in the database.** Total and monthly revenue load every order and sum them in Java. With seven orders it does not matter; with seventy thousand it would be a `SUM` with `GROUP BY` month in a repository query.
 - **Server-made ids.** Order ids come from a random four-digit number, fine for a demo; in production, sooner or later, two orders would get the same id. A sequence or a UUID removes the problem.
 
 ## What the rule gave me
 
-The rule “the frontend does not change” kept the contract in one place, a parser and a header, and made the switch from mock to real API a non-event. It also showed me the limit of starting from a mock: json-server decided the shape of the API. Some of its conveniences, such as filters on related records, are harder in SQL than they look in a JSON file. The code is on GitHub, in [xdelmo/backend-tesi](https://github.com/xdelmo/backend-tesi).
+The rule “the frontend does not change” kept the contract in one place, a parser and a header, and made the switch from mock to real API a matter of configuration, except for the totals above. It also showed me the limit of starting from a mock: json-server decided the shape of the API. Some of its conveniences, such as filters on related records, are harder in SQL than they look in a JSON file. The code is on GitHub, in [xdelmo/backend-tesi](https://github.com/xdelmo/backend-tesi).

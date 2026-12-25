@@ -2,7 +2,7 @@
 title: A 3D wedding envelope that stops using the GPU
 description: A procedural lace envelope in Three.js that renders on demand, releases the envelope’s renderer once open, and drives HTML, PWA and WCAG AA tests from one TypeScript config.
 date: 2026-11-26
-updated: 2026-12-11
+updated: 2026-12-25
 project: wedding-3d-invite
 ---
 Two friends wanted their paper wedding invitation—ivory satin, lace, pearls, a burgundy wax seal—rebuilt for the phone their guests already hold. Opening a link in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps render loop running behind eleven content slides would warm up the phone for nothing.
@@ -69,7 +69,7 @@ const sw = fs
   .replace("'__PRECACHE__'", JSON.stringify(precache, null, 2));
 ```
 
-Because the cache name is the SHA-1 of the config, bundle filenames and couple assets, every deploy invalidates stale caches without manual version bumps.
+Because the cache name is the SHA-1 of the config, bundle filenames and couple assets, a change to any of them invalidates the old cache without a manual version bump.
 
 Offline audio hit one iOS Safari quirk: Safari requests `.m4a` and `.mp3` files with HTTP `Range` headers and expects a `206 Partial Content`; a plain `200` served from Cache Storage breaks playback. `src/sw.js` intercepts any request carrying a `Range` header and slices the cached `ArrayBuffer` into a `206 Partial Content` response so playback still works offline.
 

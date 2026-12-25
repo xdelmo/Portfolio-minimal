@@ -2,23 +2,23 @@
 title: Signals in a real app: the ApexFlow auth module
 description: How the authentication state of my thesis project moved to Angular Signals, what that removed from the code, and where RxJS still belongs.
 date: 2026-01-28
-updated: 2026-12-11
+updated: 2026-12-25
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7422344320042594307/
 project: apexflow
 ---
-When I designed the architecture for ApexFlow, building it around Angular 19 and Signals was a calculated technical bet. Signals were stable but still new to most codebases, the tutorials I was reading still reached for `BehaviorSubject` for everything, and I was setting out to build an enterprise CRM dashboard with varied data flows and role-based permissions. Looking back, it was the soundest architectural choice in the entire project.
+Building ApexFlow on Angular 19 and Signals was a bet. Signals were stable but still new, the tutorials I was reading used `BehaviorSubject` for everything, and I had a CRM dashboard with role-based permissions to build. Looking back, it was the best technical choice in the project.
 
 The clearest test was the authentication module, which every route guard, navigation bar and view depends on.
 
 ## The problem: shared state without race conditions
 
-An authentication service continually answers three essential questions: is someone logged in? Who are they? What permissions do they have? The header, sidebar, route guards, and most pages require these answers synchronously and immediately.
+An authentication service answers three questions: is someone logged in? Who are they? What can they do? The header, the sidebar, the route guards and most pages need the answers right away.
 
-The traditional Angular approach involves a primary `BehaviorSubject` for the user, derived observables for roles, and manual subscriptions across components managed with `takeUntil` or the `async` pipe. It works, but it scatters state across multiple streams that must remain synchronized over time. Every new consumer introduces the potential for leaked subscriptions or subtle timing mismatches.
+The usual Angular answer was a `BehaviorSubject` for the user, derived observables for the roles, and subscriptions in the components managed with `takeUntil` or the `async` pipe. It works, but the state is spread over several streams that must stay in sync, and every new consumer can leak a subscription.
 
-## Two signals and synchronous derivation
+## Two signals
 
-In ApexFlow, the service centralizes state in just two signals, initialized synchronously from local storage when the application boots:
+In ApexFlow the service keeps the state in two signals, read from local storage when the application starts:
 
 ```ts
 @Injectable({ providedIn: 'root' })
@@ -37,7 +37,7 @@ export class AuthService {
 }
 ```
 
-From there, consuming state becomes a direct synchronous read. In templates, `auth.currentUser()?.name` is a plain read: the view shows the new value at the next change detection, with no `async` pipe and no subscription. In route guards, authorization checks become a synchronous read, with no observable to await or unsubscribe from:
+From there, using the state is a plain read. Templates read `auth.currentUser()?.name`, and the view shows the new value at the next change detection, with no `async` pipe and no subscription. A route guard reads it the same way, with no observable to wait for:
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -51,20 +51,16 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Logging in and out update the two signals with `.set()` (after the HTTP call and the storage writes). Every view that reads them shows the new values at the next change detection, without manual notification dispatches.
+Logging in and out update the two signals with `.set()` (after the HTTP call and the storage writes). Every view that reads them shows the new values at the next change detection, with nothing to notify by hand.
 
 ## What disappears from the codebase
 
-- **Manual subscriptions.** No component opens a stream to track authentication: no `ngOnDestroy` cleanup boilerplate, and no subscription left open when navigating across complex screens.
+- **Manual subscriptions.** No component opens a stream to track authentication: no cleanup in `ngOnDestroy`, and no subscription left open when the page changes.
 - **Timing and order bugs.** A signal always holds a current value, so a guard never waits for a first emission (as it would with a `Subject` that has not emitted yet).
-- **Debugging guesswork.** State is a tangible value at a point in time, not an ephemeral stream: you can place a breakpoint anywhere and inspect it directly without injecting temporary `tap()` operators.
+- **Temporary `tap()` calls.** The state is a value, so a breakpoint anywhere shows it.
 
-## Where RxJS remains indispensable
+## Where RxJS still belongs
 
-Signals do not replace RxJS; they clarify its boundaries. The rule I established in ApexFlow is simple: **Signals govern synchronous present state; RxJS handles asynchronous events over time**.
+The rule I follow in ApexFlow: **Signals hold what the state is now; RxJS handles events over time**.
 
-The login HTTP request remains an `Observable`, as do the table requests, where `switchMap` lets a newer query abort the one still in flight. The two paradigms integrate via `toSignal` and `toObservable`, which power ApexFlow’s server-side tables.
-
-## Where that leaves both tools
-
-Signals hold what the app state is right now; RxJS handles events over time and in-flight requests.
+The login HTTP request remains an `Observable`, as do the table requests, where `switchMap` lets a newer query abort the one still in flight. The two meet through `toSignal` and `toObservable`, which [the server-side tables](/en/blog/server-side-tables) rely on.

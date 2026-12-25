@@ -240,7 +240,7 @@ export const CONTENT_IT: SiteContent = {
       },
       caseStudy: {
         context:
-          "Due miei amici volevano il loro invito di nozze di carta, in pizzo e perle, ricostruito per il telefono che gli ospiti hanno già in mano. Deve dare la sensazione di aprire una busta vera, poi dare agli ospiti data, luogo, indicazioni e dress code, e raccogliere l’RSVP.",
+          "Due miei amici volevano un invito di nozze per il telefono che gli ospiti hanno già in mano. Deve dare la sensazione di aprire una busta vera, poi dare agli ospiti data, luogo, indicazioni e dress code, e raccogliere l’RSVP.",
         architecture: [
           "Single-page app in React e TypeScript, compilata con Vite e con lo stile in Tailwind CSS, pensata prima per il telefono; su desktop l’invito sta in una cornice grande come uno smartphone.",
           'La busta è una scena Three.js: lembi di pizzo che si aprono, un sigillo di ceralacca che si solleva e perle con materiali fisicamente realistici.',

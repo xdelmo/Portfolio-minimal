@@ -5,7 +5,7 @@ date: 2026-11-26
 updated: 2026-12-25
 project: wedding-3d-invite
 ---
-Two friends wanted their paper wedding invitation—ivory satin, lace, pearls, a burgundy wax seal—rebuilt for the phone their guests already hold. Opening a link in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps render loop running behind eleven content slides would warm up the phone for nothing.
+Two friends wanted a wedding invitation for the phone their guests already hold. I built it as a 3D envelope: ivory satin, lace, pearls and a burgundy wax seal. Opening a link in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps render loop running behind eleven content slides would warm up the phone for nothing.
 
 To keep it light, I generated the geometry in code with no 3D asset files and released the envelope’s GPU resources as soon as it finishes opening.
 

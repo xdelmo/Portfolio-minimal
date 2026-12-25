@@ -4,7 +4,7 @@ Checked: 2026-12-25 at `677887f`
 
 | Claim | State | Evidence |
 | --- | --- | --- |
-| Two friends wanted their paper invitation (ivory satin, lace, pearls, burgundy wax seal) rebuilt for the phone | ask | Emanuele's memory; private code, `6d6daf2` only shows the digital design |
+| Two friends wanted a wedding invitation for the phone; ivory satin, lace, pearls and the burgundy wax seal belong to the 3D envelope | verified | confirmed by the author, 2026-12-25; private code, `6d6daf2` |
 | A link opened in WhatsApp over mobile data leaves little patience for a heavy 3D download, and a 60 fps loop would warm the phone for nothing | ask | private code, `6d6daf2`: product notes name WhatsApp and in-app browsers; the judgement is Emanuele's |
 | Eleven content slides sit behind the envelope | verified | private code, `6d6daf2`; public demo, 2026-12-25: 13 sections, 11 without cover and closing |
 | Title, description, opening: the envelope stops using the GPU; no loop while closed, its scene and renderer disposed once open | verified | public demo in headless Chromium (Metal), WebGL calls counted 2026-12-25: envelope draw calls unchanged over 3 s while closed; canvas removed after the tap |

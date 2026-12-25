@@ -5,7 +5,7 @@ date: 2026-11-26
 updated: 2026-12-25
 project: wedding-3d-invite
 ---
-Due amici volevano portare il loro invito di nozze di carta (raso avorio, pizzo, perle e sigillo di ceralacca bordeaux) sul telefono che gli ospiti hanno già in mano. Quando un link si apre da WhatsApp sotto rete mobile non c’è pazienza per modelli pesanti, e un loop a 60 fps acceso dietro undici slide di contenuto scalderebbe il telefono per niente.
+Due amici volevano un invito di nozze per il telefono che gli ospiti hanno già in mano. L’ho costruito come una busta 3D: raso avorio, pizzo, perle e un sigillo di ceralacca bordeaux. Quando un link si apre da WhatsApp sotto rete mobile non c’è pazienza per modelli pesanti, e un loop a 60 fps acceso dietro undici slide di contenuto scalderebbe il telefono per niente.
 
 Per tenerlo leggero ho generato la geometria da codice senza file 3D esterni e ho liberato le risorse GPU della busta appena finisce di aprirsi.
 

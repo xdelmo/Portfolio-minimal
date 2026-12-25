@@ -246,7 +246,7 @@ export const CONTENT_EN: SiteContent = {
       },
       caseStudy: {
         context:
-          'Two friends of mine wanted their paper wedding invitation, in lace and pearls, rebuilt for the phone their guests already hold. It has to feel like opening a real envelope, then give guests the date, the place, directions and dress code, and take their RSVP.',
+          'Two friends of mine wanted a wedding invitation for the phone their guests already hold. It has to feel like opening a real envelope, then give guests the date, the place, directions and dress code, and take their RSVP.',
         architecture: [
           'A React and TypeScript single-page app built with Vite and styled with Tailwind CSS, mobile first; on a desktop the invitation sits in a phone-sized frame.',
           'The envelope is a Three.js scene: lace flaps that open, a wax seal that lifts away and pearls with physically based materials.',

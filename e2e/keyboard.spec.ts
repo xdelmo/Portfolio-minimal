@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { CASE_STUDIES } from './site';
+import { pressTab } from './tab';
 
 // axe checks names and contrast, not whether a page works from the keyboard. Screen readers and agentic
 // browsers act on the same focus order and accessibility tree (issue #691).
@@ -11,10 +12,10 @@ for (const path of PAGES) {
     await page.goto(path);
     let reachedFooter = false;
     for (let i = 0; i < MAX_TABS && !reachedFooter; i++) {
-      await page.keyboard.press('Tab');
+      const onScreen = await pressTab(page);
+      if (onScreen === null) continue;
       const stop = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement | null;
-        if (!el || el === document.body) return null;
+        const el = document.activeElement as HTMLElement;
         const s = getComputedStyle(el);
         const r = el.getBoundingClientRect();
         const name = (el.getAttribute('aria-label') ?? el.getAttribute('title') ?? el.innerText).trim();
@@ -22,19 +23,13 @@ for (const path of PAGES) {
           what: el.outerHTML.slice(0, 120),
           named: name.length > 0 || el.hasAttribute('aria-labelledby'),
           outlined: s.outlineStyle !== 'none' || s.boxShadow !== 'none',
-          visible: r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight,
+          visible: r.width > 0 && r.height > 0,
           inFooter: !!el.closest('footer'),
         };
       });
-      if (!stop) continue;
       expect.soft(stop.named, `no name: ${stop.what}`).toBe(true);
       expect.soft(stop.outlined, `no focus ring: ${stop.what}`).toBe(true);
-      // the browser may still be scrolling the focused element in (smooth scroll in Firefox and WebKit)
-      if (!stop.visible) {
-        await expect
-          .poll(() => page.evaluate(() => { const r = document.activeElement?.getBoundingClientRect(); return !!r && r.bottom > 0 && r.top < innerHeight; }), { message: `focused off screen: ${stop.what}`, timeout: 1500 })
-          .toBe(true);
-      }
+      expect(stop.visible && onScreen, `focused off screen: ${stop.what}`).toBe(true);
       reachedFooter = stop.inFooter;
     }
     expect(reachedFooter, `footer not reached in ${String(MAX_TABS)} Tabs`).toBe(true);
@@ -43,7 +38,7 @@ for (const path of PAGES) {
 
 test('the skip link is the first Tab stop and moves focus to the main content', async ({ page }) => {
   await page.goto('/en/');
-  await page.keyboard.press('Tab');
+  await pressTab(page);
   await expect(page.locator(':focus')).toHaveClass(/skip-link/);
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();

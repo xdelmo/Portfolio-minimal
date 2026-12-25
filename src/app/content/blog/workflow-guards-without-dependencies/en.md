@@ -1,0 +1,86 @@
+---
+title: Three tiny tests that guard GitHub Actions workflows
+description: Three zero-dependency Node tests catch script injection, missing job timeouts, and missing concurrency blocks across all eight workflows of this repository in about 100 ms.
+date: 2026-12-25
+---
+You can enforce GitHub Actions hygiene without installing a YAML linter or a third-party action. This repository guards all eight workflow files with three plain `node:test` scripts: one blocks unsafe `${{ }}` interpolations in `run:` steps, one requires `timeout-minutes` on every job, and one requires a `concurrency:` block that avoids `github.event.*` in its `group`. Together they run in about 100 ms with zero dependencies.
+
+## Why write tests instead of trusting code review?
+
+A rule in a contributing guide works until the next urgent workflow edit skips it. A test in `npm run test:scripts` fails on the pull request before the workflow ever runs on a release or a stalled runner.
+
+Each guard in this repository came from a concrete mistake:
+
+| Guard file | Rule enforced | Real trigger |
+| --- | --- | --- |
+| `scripts/workflow-inputs.test.mjs` | No caller-controlled `${{ }}` in `run:` lines | Dispatch input interpolated in `release.yml` (issue #627) |
+| `scripts/workflow-timeouts.test.mjs` | Every job sets `timeout-minutes` | Default GitHub limit is 6 hours; PR #918 hit a 20 min runner stall |
+| `scripts/workflow-concurrency.test.mjs` | Every workflow sets `concurrency:` safely | `release.yml`, `repos.yml`, and `triage.yml` had none (issues #901, #907) |
+
+## How do you stop script injection in GitHub Actions?
+
+Never place `inputs.*`, `github.event.*`, or `github.head_ref` inside a shell script line. Pass them as the entire value of a mapping key (for example `env:`), then read `"$VAR"` in bash.
+
+`scripts/workflow-inputs.test.mjs` scans every `.yml` and `.yaml` file in `.github/workflows/`:
+
+```js
+const UNTRUSTED = /\$\{\{[^}]*\b(inputs\.|github\.event\.|github\.head_ref)/;
+const MAPPING = /^\s*-?\s*[A-Za-z_][\w-]*:\s*\$\{\{[^}]*\}\}\s*$/;
+
+export function scriptLines(yaml) {
+  return yaml
+    .split('\n')
+    .flatMap((line, i) => (UNTRUSTED.test(line) && !MAPPING.test(line) ? [`${i + 1}: ${line.trim()}`] : []));
+}
+```
+
+It catches lines like `run: echo "${{ github.event.issue.title }}"` and `ARGS="--bump ${{ inputs.bump }}"`, while allowing `BUMP: ${{ inputs.bump || 'auto' }}` and `if: ${{ github.event.pull_request.merged }}`.
+
+## How do you keep a stuck runner from blocking a PR for 6 hours?
+
+GitHub Actions defaults to a 6-hour job timeout. Setting `timeout-minutes` on every job turns a stalled runner into a fast failure.
+
+On PR #918 in this repository, the `WebKit (1/3)` shard spent roughly 19 minutes on setup before Playwright started. Because the job set `timeout-minutes: 20`, it stopped at 20 minutes and 16 seconds instead of tying up the pull request for hours. Rerunning that single shard finished green in under 5 minutes.
+
+`scripts/workflow-timeouts.test.mjs` splits the `jobs:` section by top-level job name and rejects any job without a job-level `timeout-minutes: <n>` (or a reusable workflow `uses:`):
+
+```js
+function jobsWithoutTimeout(yaml) {
+  const jobs = yaml.slice(yaml.search(/^jobs:/m)).split(/^(?= {2}[\w-]+:\s*$)/m).slice(1);
+  return jobs
+    .filter((job) => !/^ {4}(timeout-minutes: \d+|uses: .+)$/m.test(job))
+    .map((job) => job.match(/[\w-]+/)[0]);
+}
+```
+
+A timeout placed only on a step does not satisfy the check.
+
+## How do you enforce concurrency across every workflow?
+
+Verification workflows should cancel superseded runs on the same branch (`cancel-in-progress: true`). Workflows that publish, label, or trigger external hooks should queue instead (`cancel-in-progress: false`), so they never abort mid-flight.
+
+In this repository, `release.yml`, `repos.yml`, and `triage.yml` were the three files still missing a `concurrency:` block. Once added, `scripts/workflow-concurrency.test.mjs` locked the rule in for all eight workflows:
+
+```js
+function concurrencyIssues(yaml) {
+  const match = /^concurrency:\s*\n((?: {2}.*\n?)*)/m.exec(yaml);
+  if (!match) return ['missing concurrency block'];
+  const block = match[1];
+  const issues = [];
+  const group = /^ {2}group:\s*(.+)$/m.exec(block);
+  if (!group) issues.push('missing group');
+  else if (/\bgithub\.event\./.test(group[1])) issues.push('group uses github.event.*');
+  if (!/^ {2}cancel-in-progress:\s*(?:true|false|\$\{\{[^}]+\}\})\s*$/m.test(block)) {
+    issues.push('missing cancel-in-progress');
+  }
+  return issues;
+}
+```
+
+The expression branch (`\$\{\{[^}]+\}\}`) exists because `claude-review.yml` legitimately uses `cancel-in-progress: ${{ github.actor != 'dependabot[bot]' }}`. When the guard ran for the first time, it caught that exact line and prompted the tighter rule.
+
+## What are the limits of regex workflow guards?
+
+They check structure, not full YAML semantics: a heavily customized indentation style or an anchor alias would fool them. For a small repository with consistent 2-space indentation, that trade-off beats maintaining a separate YAML parser dependency. Each guard also includes a self-test with synthetic bad YAML, so a broken regex fails loudly instead of silently passing.
+
+The three files live directly in `scripts/` inside [xdelmo/Portfolio-minimal](https://github.com/xdelmo/Portfolio-minimal) and run on every pull request with `npm run test:scripts`.

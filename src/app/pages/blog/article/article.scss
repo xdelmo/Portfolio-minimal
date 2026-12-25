@@ -189,6 +189,25 @@
       font-family: var(--font-mono);
       font-size: 0.875em;
     }
+    app-article .prose table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    app-article .prose th,
+    app-article .prose td {
+      padding: var(--space-1) var(--space-2) var(--space-1) 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: var(--step--1);
+      line-height: 1.5;
+      text-align: left;
+      vertical-align: top;
+    }
+    app-article .prose :is(th, td):last-child {
+      padding-right: 0;
+    }
+    app-article .prose .run td code {
+      overflow-wrap: break-word;
+    }
     app-article .prose blockquote {
       padding-left: var(--space-2);
       border-left: 2px solid var(--accent-line);

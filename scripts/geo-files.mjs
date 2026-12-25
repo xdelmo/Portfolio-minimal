@@ -69,14 +69,16 @@ export function projectMarkdown(p, c, locale) {
   ].join('\n\n')}\n`;
 }
 
-/** A blog post (issue #1): its Markdown is the source the page was built from. */
 function articleMarkdown(a, c, locale) {
   const project = c.projects.find((p) => p.slug === a.project);
+  const articleUrl = url(locale, `blog/${a.slug}`);
+  const dates = a.updated && a.updated !== a.date ? `${a.date} (updated ${a.updated})` : a.date;
   return `${[
     `# ${a.title}`,
-    `${a.date} — ${c.person.name}, ${c.person.role}`,
+    `${dates} — ${c.person.name}, ${c.person.role}`,
     a.markdown,
     ...(project ? [`[${project.title}](${url(locale, `work/${project.slug}`)})`] : []),
+    `Source: ${articleUrl}`,
   ].join('\n\n')}\n`;
 }
 
@@ -120,6 +122,7 @@ export function atomFeed(articles, c, locale) {
 
 export function llmsTxt(contents, blog = {}) {
   const { en } = contents;
+  const identity = `Site: ${SITE_URL}/ · GitHub: ${en.person.github} · LinkedIn: ${en.person.linkedin}`;
   const sections = Object.entries(contents).map(([locale, c]) =>
     [
       `## ${locale === 'it' ? 'Italiano' : 'English'}`,
@@ -130,7 +133,7 @@ export function llmsTxt(contents, blog = {}) {
       ...(blog[locale] ?? []).map((a) => `- [${a.title}](${url(locale, `blog/${a.slug}.md`)}): ${a.description}`),
     ].join('\n'),
   );
-  return `${[`# ${en.person.name}`, `> ${en.person.summary}`, ...sections].join('\n\n')}\n`;
+  return `${[`# ${en.person.name}`, `> ${en.person.summary}`, identity, ...sections].join('\n\n')}\n`;
 }
 
 export function geoFiles(contents, blog = {}) {

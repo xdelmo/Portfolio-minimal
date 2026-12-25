@@ -6,7 +6,9 @@ import { chromium, devices } from '@playwright/test';
 const [path = '/en/', selector] = process.argv.slice(2);
 const PORT = 4310;
 const root = join(import.meta.dirname, '..');
-const out = join(root, 'test-results', 'look.jpg');
+const slug = `${path} ${selector ?? ''}`.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+const name = `test-results/look-${slug}.jpg`;
+const out = join(root, name);
 const VIEWS = [
   { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 },
   { viewport: { width: 1280, height: 800 } },
@@ -30,7 +32,11 @@ async function shoot(view) {
   const page = await context.newPage();
   await page.goto(`http://localhost:${PORT}${path}`);
   await page.waitForFunction(() => !globalThis.document.querySelector('[data-motion="pending"]'));
-  if (selector) await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  if (selector) await page.locator(selector).first().evaluate((el) => {
+    const { top, height } = el.getBoundingClientRect();
+    const room = globalThis.innerHeight - 80;
+    globalThis.scrollTo({ top: globalThis.scrollY + top - 80 - Math.max(0, (room - height) / 2), behavior: 'instant' });
+  });
   await page.waitForTimeout(2500);
   const image = await page.screenshot({ type: 'jpeg', quality: 85 });
   await context.close();
@@ -49,7 +55,7 @@ try {
   await sheet.waitForFunction(() => [...globalThis.document.images].every((img) => img.complete));
   mkdirSync(join(root, 'test-results'), { recursive: true });
   await sheet.screenshot({ path: out, type: 'jpeg', quality: 85, fullPage: true });
-  console.log('look: test-results/look.jpg (phone light, phone dark, desktop light, desktop dark)');
+  console.log(`look: ${name} (phone light, phone dark, desktop light, desktop dark)`);
 } catch (error) {
   console.error(`look: ${error.message}`);
   process.exitCode = 1;

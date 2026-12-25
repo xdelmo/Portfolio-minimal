@@ -11,9 +11,24 @@ changed=$(git diff --name-only "$(git merge-base origin/devel HEAD)" HEAD)
 if [ "${SHIP_NO_DOCS:-}" != 1 ] && printf '%s\n' "$changed" | grep -Eq '^(src|scripts|e2e|\.github|\.githooks)/|^(package\.json|angular\.json|netlify\.toml|lighthouserc\.json)$' \
   && ! printf '%s\n' "$changed" | grep -Eq '^[^/]+\.md$|^(docs|handbook|\.claude/skills)/'; then
   echo "ship: code changed but no doc did. Update the docs this change makes stale (CLAUDE.md, DESIGN.md," >&2
-  echo "      edm-style, CODING_STANDARDS.md, handbook/, the spec's §17), or rerun with SHIP_NO_DOCS=1 if none is." >&2
+  echo "      edm-style, CODING_STANDARDS.md, handbook/, docs/superpowers/changes/), or rerun with SHIP_NO_DOCS=1 if none is." >&2
   exit 1
 fi
+
+if [ "${SHIP_QUOTES_OK:-}" != 1 ] && ! node scripts/stale-quotes.mjs; then
+  echo "ship: update them, or rerun with SHIP_QUOTES_OK=1 if they mean something else" >&2
+  exit 1
+fi
+
+wait_for_port() {
+  tries=0
+  while curl -s -o /dev/null --max-time 5 http://localhost:4300/; do
+    [ "$tries" -gt 0 ] || echo "ship: port 4300 is taken by another test run, waiting for it to finish"
+    tries=$((tries + 1))
+    [ "$tries" -le 360 ] || { echo "ship: port 4300 still taken after 30 minutes" >&2; exit 1; }
+    sleep 5
+  done
+}
 
 if printf '%s\n' "$changed" | grep -Eq '^(src|scripts|e2e)/|^package(-lock)?\.json$' && ! npm audit --omit=dev --audit-level=high; then
   echo "ship: npm audit failed, and CI would too: fix the dependency in its own issue and branch first" >&2
@@ -22,7 +37,9 @@ fi
 
 if [ "${SHIP_NO_E2E:-}" != 1 ] && printf '%s\n' "$changed" | sh scripts/touches-markup.sh; then
   echo "ship: the markup or the copy changed, so the whole Chromium suite runs before the push"
+  wait_for_port
   npm run build
+  wait_for_port
   npx playwright test --project=chromium --reporter=line
 fi
 

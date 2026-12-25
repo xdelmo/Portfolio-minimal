@@ -30,7 +30,7 @@ Success: within 30 seconds a visitor understands who Emanuele is, his level (Fro
 
 ## Capabilities and Constraints
 
-- Angular 22, fully prerendered static site on Netlify; details in `CLAUDE.md` and `docs/superpowers/specs/2026-10-03-portfolio-v2-design.md`.
+- Angular 22, fully prerendered static site on Netlify; details in `CLAUDE.md`, `docs/architecture.md` and `docs/superpowers/specs/2026-10-03-portfolio-v2-design.md`.
 - Content lives in `src/app/content/content.{en,it}.ts` and `src/app/content/blog/`; UI strings through `@angular/localize`.
 - Repositories are linked only when public (`onlyPublic()`); never hard-code which ones are.
 - Location: "Latina, IT / Remote". Title: Frontend Engineer.

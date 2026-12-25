@@ -383,7 +383,7 @@ export const CONTENT_EN: SiteContent = {
     },
   ],
   privacy: {
-    updated: 'Last updated: 21 November 2026',
+    updated: 'Last updated: 25 December 2026',
     intro:
       'This site is my personal portfolio. It loads only its own scripts, without analytics or ads, and keeps in your browser only what it needs to remember your choices.',
     sections: [
@@ -403,13 +403,14 @@ export const CONTENT_EN: SiteContent = {
       {
         heading: 'Hosting',
         paragraphs: [
-          'The site is hosted by Netlify, Inc. Like every web server, it processes the technical data of each request (IP address, browser, page and time) to deliver the pages and keep the service secure. I rely on my legitimate interest in running the site. Netlify is based in the United States, and its data processing agreement covers transfers outside the EU.',
+          'The site is hosted by Netlify, Inc. Like every web server, it processes the technical data of each request (IP address, browser, page and time) to deliver the pages and keep the service secure. I rely on my legitimate interest in running the site. Netlify keeps the access logs online for 30 days and archives them for up to 13 months. It is based in the United States and takes part in the EU-U.S. Data Privacy Framework, which covers the transfer.',
         ],
       },
       {
         heading: 'If you write to me',
         paragraphs: [
-          'If you email me, I use your address and your message only to reply, and keep them as long as the conversation needs. I never share them.',
+          'If you email me, I use your address and your message only to reply, and keep them as long as the conversation needs. I rely on my legitimate interest in answering the people who write to me. I never sell your data or use it for advertising.',
+          'Your email goes through two providers: ImprovMX, which forwards it to me, and the service that hosts my mailbox. ImprovMX deletes the message once delivered and its delivery logs (sender, subject, time) after 7 days. It is based in the United States and takes part in the EU-U.S. Data Privacy Framework.',
         ],
       },
       {

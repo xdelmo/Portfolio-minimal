@@ -44,7 +44,6 @@ Il workflow `.github/workflows/ci.yml` cancella le run superate sullo stesso bra
 - **`npm audit`** gira ogni giorno sul lockfile di `devel` (`.github/workflows/deploy-check.yml`): un avviso nuovo si scopre lì, non in una pull request che non c'entra.
 - **Dependabot** (`.github/dependabot.yml`) apre ogni settimana una pull request verso `devel` per le dipendenze npm e una per le GitHub Actions, raggruppate. Fino a marzo 2027 gli aggiornamenti di versione sono in pausa (`open-pull-requests-limit: 0`, #824); quelli di sicurezza arrivano comunque. Il controllo del nome del branch salta i suoi; per il resto passa dalla stessa CI e va in merge quando `CI ok` è verde.
 - **CodeQL** gira con la configurazione di default di GitHub.
-- **Review di Claude** (`.github/workflows/claude-review.yml`): su ogni pull request, se esiste il secret `CLAUDE_CODE_OAUTH_TOKEN`, commenta solo ciò che la CI non vede (logica, sicurezza, accessibilità da tastiera, prestazioni, docs rimasti indietro), con `file:riga` per ogni rilievo. Senza il secret il job lo segnala e si chiude.
 
 Per un fallimento in CI: `gh run download <run-id>` scarica i `test-results`; si leggono i passi e le durate dal `trace.zip` prima di cambiare qualcosa, e si corregge la causa invece di rilanciare finché diventa verde.
 

@@ -149,10 +149,13 @@ test('on phones the button steps aside while the footer shows', async ({ page, i
   await expect(button).toHaveCount(0);
 });
 
-// issue #579: a jump straight to the footer showed the button for a moment over "Press start", and a tap there hit it
-test('on phones a jump to the footer never shows the button', async ({ page, isMobile }) => {
+test('on phones a small scroll up at the footer never shows the button', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phones');
   await page.goto('/en/');
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await expect(page.locator('app-site-footer')).toBeInViewport();
   const shown = await page.evaluate(
     () =>
       new Promise<boolean>((resolve) => {
@@ -161,7 +164,7 @@ test('on phones a jump to the footer never shows the button', async ({ page, isM
           if (host?.querySelector('button')) resolve(true);
         });
         if (host) watch.observe(host, { childList: true, subtree: true });
-        window.scrollTo(0, document.documentElement.scrollHeight);
+        window.scrollBy(0, -40);
         setTimeout(() => {
           watch.disconnect();
           resolve(false);

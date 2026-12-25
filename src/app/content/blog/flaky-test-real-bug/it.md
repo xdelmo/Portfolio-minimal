@@ -48,7 +48,7 @@ const update = () => {
 };
 ```
 
-L’observer c’è ancora, ma serve solo a far partire un aggiornamento. Un nuovo test salta al footer e fallisce se nel secondo successivo il pulsante compare anche solo una volta.
+L’observer c’è ancora, ma serve solo a far partire un aggiornamento. Un nuovo test saltava al footer e falliva se nel secondo successivo il pulsante compariva anche solo una volta. Da allora il pulsante è cambiato: si vede solo quando si risale la pagina. Così ora il test parte dal footer e risale di poco.
 
 Il problema non era il test. Chiunque arrivasse al footer con uno swipe veloce poteva vedere lo stesso lampo, e un tocco nel momento sbagliato non avrebbe fatto niente. Perché se ne sia accorto solo Firefox, non l’ho mai accertato.
 

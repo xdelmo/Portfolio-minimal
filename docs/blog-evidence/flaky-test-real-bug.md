@@ -18,7 +18,7 @@ Checked: 2026-12-25 at `677887f`
 | The scroll handler ran before the observer, so the button showed for a frame over "Press start" | verified | PR #580 |
 | Playwright checks that the element receives pointer events | verified | https://playwright.dev/docs/actionability#receives-events |
 | Second code block, the fix, simplified, measures on every scroll; the observer only triggers an update | verified | PR #580; today's `back-to-top.ts` also requires scrolling up (commit `2991642`) |
-| A new test jumps to the footer and fails if the button appears within a second | verified | `e2e/back-to-top.spec.ts`, phone projects only |
+| A new test jumped to the footer and failed if the button appeared within a second; the button now shows only while scrolling up, and the test starts at the footer and scrolls up a little | verified | `e2e/back-to-top.spec.ts`, phone projects only; commit 2991642; it fails on both phones without the footer check (issue #964) |
 | A person with a fast flick saw the same flash | verified | PR #580 (End key or fast flick) |
 | A tap at the wrong moment would not have opened the card | verified | press and release on different elements, or a tap on "Back to top" (test comment for #579) |
 | Why only Firefox caught it was never established | verified | no record in #537, #579, PR #580; PR #852 |

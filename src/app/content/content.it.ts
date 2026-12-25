@@ -60,9 +60,6 @@ export const CONTENT_IT: SiteContent = {
         alt: 'La home della dashboard di ApexFlow: quattro schede KPI per fatturato, ordini in attesa, clienti attivi e totali, il grafico del fatturato mensile 2026 e gli elenchi degli ultimi ordini, dei clienti con più fatturato e degli abbonamenti in scadenza, accanto alla barra di navigazione',
         width: 1536,
         height: 1024,
-        mobileSrc: 'images/work/apexflow-mobile.webp',
-        mobileWidth: 780,
-        mobileHeight: 520,
       },
       caseStudy: {
         context: [
@@ -159,9 +156,6 @@ export const CONTENT_IT: SiteContent = {
         alt: 'Il cruciverba Pokémon del giorno di PokèVerba con due parole inserite: la griglia, le definizioni orizzontali e verticali, le schede delle regioni e i contatori di serie, catture e gettoni',
         width: 1536,
         height: 1024,
-        mobileSrc: 'images/work/pokeverba-mobile.webp',
-        mobileWidth: 780,
-        mobileHeight: 520,
       },
       caseStudy: {
         context:
@@ -237,12 +231,12 @@ export const CONTENT_IT: SiteContent = {
       repos: [{ label: 'Codice su GitHub', url: 'https://github.com/xdelmo/wedding-3d-invite' }],
       image: {
         src: 'images/work/wedding-invite.webp',
-        alt: "L’invito chiuso da vicino: una busta di pizzo cosparsa di perle, chiusa da un sigillo di ceralacca bordeaux con le iniziali G&L",
+        alt: "L’invito di nozze digitale: una busta di pizzo cosparsa di perle, chiusa da un sigillo di ceralacca bordeaux con le iniziali G&L",
         width: 1536,
         height: 1024,
         mobileSrc: 'images/work/wedding-invite-mobile.webp',
-        mobileWidth: 780,
-        mobileHeight: 520,
+        mobileWidth: 1170,
+        mobileHeight: 780,
       },
       caseStudy: {
         context:

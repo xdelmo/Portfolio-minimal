@@ -38,9 +38,10 @@ describe('CaseStudy', () => {
   it('sets the project tint attribute, renders mobile picture sources, and keeps only the lead image high priority', async () => {
     const el = await render('apexflow');
     expect(el.querySelector('.case-shell')?.getAttribute('data-project')).toBe('apexflow');
-    const leadSource = el.querySelector('picture > source');
-    expect(leadSource?.getAttribute('media')).toBe('(max-width: 767px)');
-    expect(leadSource?.getAttribute('srcset')).toContain('apexflow-mobile-390.webp 390w');
+    expect(el.querySelector('img.shot')?.closest('picture')?.querySelector('source')).toBeNull();
+    const shotSource = el.querySelector('app-case-shot picture > source');
+    expect(shotSource?.getAttribute('media')).toBe('(max-width: 767px)');
+    expect(shotSource?.getAttribute('srcset')).toContain('-mobile-');
     expect(el.querySelectorAll('app-case-shot')).toHaveLength(3);
     expect(el.querySelectorAll('app-case-shot img[fetchpriority="high"]')).toHaveLength(0);
     expect(el.querySelector('img.shot')?.getAttribute('fetchpriority')).toBe('high');

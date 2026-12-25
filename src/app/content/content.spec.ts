@@ -96,12 +96,20 @@ describe('content', () => {
     expect(CONTENT_IT.figures.map((f) => f.value)).toEqual(CONTENT_EN.figures.map((f) => f.value));
   });
 
-  it('gives every wide project capture a version that reads on a phone, at most 800px wide (#875)', () => {
+  it('gives every wide case-study capture a version that reads on a phone, at most 800px wide (#875)', () => {
     for (const c of [CONTENT_EN, CONTENT_IT]) {
-      const images = c.projects.flatMap((p) => [p.image, ...(p.caseStudy.shots ?? []).flatMap((s) => s.images)]);
-      const wide = images.filter((image) => image !== undefined && image.width > 900);
+      const images = c.projects.flatMap((p) => (p.caseStudy.shots ?? []).flatMap((s) => s.images));
+      const wide = images.filter((image) => image.width > 900);
       expect(wide.length).toBeGreaterThan(0);
-      for (const image of wide) expect(image?.mobileWidth ?? Infinity, image?.src).toBeLessThanOrEqual(800);
+      for (const image of wide) expect(image.mobileWidth ?? Infinity, image.src).toBeLessThanOrEqual(800);
+    }
+  });
+
+  it('shows the whole product in the lead image on a phone, never a crop of the desktop capture', () => {
+    for (const c of [CONTENT_EN, CONTENT_IT]) {
+      const crops = c.projects.flatMap((p) => (p.image?.mobileSrc ? [p.image.mobileSrc] : []));
+      // the invitation is a phone product: its phone image is a composition of whole phone screens
+      expect(crops).toEqual(['images/work/wedding-invite-mobile.webp']);
     }
   });
 });

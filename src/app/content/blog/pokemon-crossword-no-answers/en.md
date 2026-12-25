@@ -43,4 +43,6 @@ Midnight needed a fix too. The endpoint used to read the clock more than once: i
 
 ## How it went
 
-PokèVerba reached version 1.25 in November 2026, with a regional crossword, tokens and achievements. Keeping the solution on the server costs two more endpoints: one checks, the other reveals letters or the solution. Each Check is a request to the server instead of a comparison in the browser. In return, the developer tools show only lengths, clues and the letters the player asked for.
+PokèVerba reached version 1.25 in November 2026, with a regional crossword, tokens and achievements. The project is now paused and the site is offline.
+
+Keeping the solution on the server costs two more endpoints: one checks, the other reveals letters or the solution. Each Check is a request to the server instead of a comparison in the browser. In return, the developer tools show only lengths, clues and the letters the player asked for.

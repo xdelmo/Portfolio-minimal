@@ -43,4 +43,6 @@ La mezzanotte ha richiesto anche un fix. L’endpoint leggeva l’orologio più 
 
 ## Com’è andata
 
-PokèVerba è arrivato alla versione 1.25 a novembre 2026, con un cruciverba regionale, gettoni e traguardi. Tenere la soluzione sul server costa due endpoint in più: uno verifica, l’altro svela lettere o soluzione. Ogni Verifica è una richiesta al server invece di un confronto nel browser. In cambio, negli strumenti di sviluppo si trovano solo lunghezze, indizi e le lettere chieste.
+PokèVerba è arrivato alla versione 1.25 a novembre 2026, con un cruciverba regionale, gettoni e traguardi. Ora il progetto è in pausa e il sito è offline.
+
+Tenere la soluzione sul server costa due endpoint in più: uno verifica, l’altro svela lettere o soluzione. Ogni Verifica è una richiesta al server invece di un confronto nel browser. In cambio, negli strumenti di sviluppo si trovano solo lunghezze, indizi e le lettere chieste.

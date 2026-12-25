@@ -22,7 +22,7 @@ test('reads a threshold written as a score or as a fraction', () => {
 
 test('every Lighthouse performance threshold in the texts is the one lighthouserc.json enforces', () => {
   const enforced = JSON.parse(readFileSync(join(root, 'lighthouserc.json'), 'utf8')).ci.assert.assertions['categories:performance'][1].minScore * 100;
-  const files = execFileSync('git', ['ls-files', 'src/app/content', 'handbook', '.claude/skills/edm-style', 'CLAUDE.md', 'PRODUCT.md', 'DESIGN.md', 'README.md'], { cwd: root, encoding: 'utf8' })
+  const files = execFileSync('git', ['ls-files', 'src/app/content', 'handbook', '.claude/skills/edm-style', 'CLAUDE.md', ':(glob)docs/*.md', 'PRODUCT.md', 'DESIGN.md', 'README.md'], { cwd: root, encoding: 'utf8' })
     .split('\n')
     .filter((file) => /\.(md|ts)$/.test(file));
   const found = files.flatMap((file) => claims(readFileSync(join(root, file), 'utf8')).map((score) => ({ file, score })));

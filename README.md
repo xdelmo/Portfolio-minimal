@@ -73,7 +73,7 @@ The moai follows the mouse and blows a bubble when you double-click it. There is
 - [Shipping a portfolio with AI agents and a CI gate](https://www.emanueledelmonte.it/en/blog/shipping-with-ai-agents)
 - [The flaky test was right](https://www.emanueledelmonte.it/en/blog/flaky-test-real-bug)
 - [Fact-checking my own blog against the code](https://www.emanueledelmonte.it/en/blog/fact-checking-my-blog)
-- [Releases](https://github.com/xdelmo/Portfolio-minimal/releases), and the dated list of changes in section 17 of the [design spec](docs/superpowers/specs/2026-10-03-portfolio-v2-design.md) (in Italian)
+- [Releases](https://github.com/xdelmo/Portfolio-minimal/releases), and the dated list of changes in section 17 of the [design spec](docs/superpowers/specs/2026-10-03-portfolio-v2-design.md) and, since 25 December 2026, in [`docs/superpowers/changes/`](docs/superpowers/changes/README.md) (in Italian)
 
 ## License
 

@@ -11,7 +11,7 @@ changed=$(git diff --name-only "$(git merge-base origin/devel HEAD)" HEAD)
 if [ "${SHIP_NO_DOCS:-}" != 1 ] && printf '%s\n' "$changed" | grep -Eq '^(src|scripts|e2e|\.github|\.githooks)/|^(package\.json|angular\.json|netlify\.toml|lighthouserc\.json)$' \
   && ! printf '%s\n' "$changed" | grep -Eq '^[^/]+\.md$|^(docs|handbook|\.claude/skills)/'; then
   echo "ship: code changed but no doc did. Update the docs this change makes stale (CLAUDE.md, DESIGN.md," >&2
-  echo "      edm-style, CODING_STANDARDS.md, handbook/, the spec's §17), or rerun with SHIP_NO_DOCS=1 if none is." >&2
+  echo "      edm-style, CODING_STANDARDS.md, handbook/, docs/superpowers/changes/), or rerun with SHIP_NO_DOCS=1 if none is." >&2
   exit 1
 fi
 

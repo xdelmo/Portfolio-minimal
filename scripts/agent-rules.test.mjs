@@ -6,9 +6,9 @@ import { test } from 'node:test';
 
 const root = join(import.meta.dirname, '..');
 
-test('CLAUDE.md stays under the 24000 bytes agy reads', () => {
+test('CLAUDE.md stays under 14000 bytes, as every session loads it', () => {
   const size = statSync(join(root, 'CLAUDE.md')).size;
-  assert.ok(size < 24000, `CLAUDE.md is ${size} bytes: move detail to handbook/ or CODING_STANDARDS.md`);
+  assert.ok(size < 14000, `CLAUDE.md is ${size} bytes: move detail to the docs it lists under "Read before you change"`);
 });
 
 test('AGENTS.md is a relative symlink to CLAUDE.md', () => {
@@ -17,13 +17,13 @@ test('AGENTS.md is a relative symlink to CLAUDE.md', () => {
   assert.equal(readlinkSync(agents), 'CLAUDE.md');
 });
 
-test('every file path CLAUDE.md cites exists or is git-ignored', () => {
+for (const doc of ['CLAUDE.md', 'docs/architecture.md', 'docs/markup.md', 'docs/content.md', 'docs/ci.md']) test(`every file path ${doc} cites exists or is git-ignored`, () => {
   const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
-  const cited = [...readFileSync(join(root, 'CLAUDE.md'), 'utf8').matchAll(/`([\w./-]+\/[\w.-]+\.[a-z]{2,5})`/g)].map((m) => m[1]);
+  const cited = [...readFileSync(join(root, doc), 'utf8').matchAll(/`([\w./-]+\/[\w.-]+\.[a-z]{2,5})`/g)].map((m) => m[1]);
   const missing = [...new Set(cited)].filter(
     (p) =>
       !tracked.some((f) => f === p || f.endsWith(`/${p}`)) &&
       spawnSync('git', ['check-ignore', '-q', p], { cwd: root }).status !== 0,
   );
-  assert.deepEqual(missing, [], `CLAUDE.md cites files that do not exist: ${missing.join(', ')}`);
+  assert.deepEqual(missing, [], `${doc} cites files that do not exist: ${missing.join(', ')}`);
 });

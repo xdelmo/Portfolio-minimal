@@ -41,11 +41,11 @@ Without Zone.js, change detection is scheduled by explicit notifications (signal
 
 ## First paint before client scripts
 
-On mobile devices, two of the metrics Lighthouse weighs most are Largest Contentful Paint (LCP) and Total Blocking Time (TBT). On this site, the LCP element is the primary hero headline—pure text.
+On mobile devices, two of the metrics Lighthouse weighs most are Largest Contentful Paint (LCP) and Total Blocking Time (TBT). On a phone, the LCP element here is the paragraph under the hero headline: pure text.
 
-By default, Angular injects `<script type="module">` tags into the HTML document. Browsers download and evaluate these bundles immediately, competing with the initial layout and font rendering.
+By default, Angular injects `<script type="module">` tags into the HTML document. Browsers download these bundles at once and run them as soon as the HTML is parsed, competing with the initial layout and font rendering.
 
-So a postbuild step (`scripts/after-paint.mjs`) swaps the eager module tags for an inline loader executed after the initial animation frame:
+So a postbuild step (`scripts/after-paint.mjs`) swaps the eager module tags for an inline loader executed after the initial animation frame (simplified):
 
 ```html
 <script>
@@ -65,7 +65,7 @@ I wanted the site to feel alive: smooth scroll, subtle parallax accents, text re
 
 1. **Dedicated chunks**: Neither GSAP nor Three.js is present in the main bundle.
 2. **Sequential loading via `MOTION_LOADER`**: The token waits until after the first paint, imports GSAP and each plugin one at a time, and `MotionHost` starts each effect in its own `setTimeout` task so startup never becomes one long task.
-3. **User preferences first**: With `prefers-reduced-motion: reduce`, GSAP never loads at all. ScrollSmoother runs only on `(hover: hover)` and `(pointer: fine)`, and desktop pins require at least `1024px` with hover, leaving touch devices on native scroll.
+3. **User preferences first**: With `prefers-reduced-motion: reduce`, no GSAP effect runs and ScrollSmoother never loads, though the phone menu still downloads the GSAP core. ScrollSmoother runs only on `(hover: hover)` and `(pointer: fine)`, and desktop pins require at least `1024px` with hover, leaving touch devices on native scroll.
 
 Between home sections, stepped seams drawn as layered SVG paths (`PixelDissolve`) form and dissolve synchronously with scroll progress via a CSS variable (`--p`). A simplified version:
 
@@ -81,7 +81,7 @@ Updating a single CSS custom property moves the seams without triggering layout 
 
 ## Continuous automated verification
 
-Every pull request that touches the code passes these checks before it merges:
+A pull request that changes the app passes these checks before it merges, apart from tests in quarantine:
 
 - `npm run lint`: strict ESLint validation with `typescript-eslint` in strictTypeChecked mode and `angular-eslint`, allowing zero warnings.
 - `npx ng test --no-watch`: Vitest unit tests covering core services and state logic.

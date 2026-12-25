@@ -18,7 +18,7 @@ La risposta abituale in Angular era un `BehaviorSubject` per l’utente, observa
 
 ## Due signal
 
-In ApexFlow il servizio tiene lo stato in due signal, letti dallo storage locale all’avvio dell’applicazione:
+In ApexFlow il servizio tiene lo stato in due signal, letti dallo storage locale all’avvio dell’applicazione (codice semplificato):
 
 ```ts
 @Injectable({ providedIn: 'root' })
@@ -37,7 +37,7 @@ export class AuthService {
 }
 ```
 
-Da lì in poi usare lo stato è una semplice lettura. I template leggono `auth.currentUser()?.name` e la view mostra il nuovo valore al successivo change detection, senza pipe `async` e senza sottoscrizioni. Una route guard lo legge allo stesso modo, senza observable da attendere:
+Da lì in poi usare lo stato è una semplice lettura. I template leggono `currentUser()?.name` e la view mostra il nuovo valore al successivo change detection, senza pipe `async` e senza sottoscrizioni. Una route guard lo legge allo stesso modo, senza observable da attendere (codice semplificato):
 
 ```ts
 export const authGuard: CanActivateFn = () => {
@@ -51,7 +51,7 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-Login e logout aggiornano i due signal con `.set()` (dopo la chiamata HTTP e la scrittura nello storage). Ogni view che li legge mostra i nuovi valori al successivo change detection, senza notificare niente a mano.
+Login e logout aggiornano i due signal con `.set()` (dopo l’aggiornamento dello storage; il login aspetta anche la chiamata HTTP). Ogni view che li legge mostra i nuovi valori al successivo change detection, senza notificare niente a mano.
 
 ## Cosa scompare dal codice
 

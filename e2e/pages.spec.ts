@@ -186,6 +186,7 @@ test('Nutella animates without a continuous CSS bob, and the pause button stops 
   const before = await nutellaDraws(page);
   await expect.poll(() => nutellaDraws(page), { timeout: 15_000 }).toBeGreaterThan(before + 2);
   await press(page, 'Pause animations');
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const atPause = await nutellaDraws(page);
   await page.waitForTimeout(400);
   expect(await nutellaDraws(page)).toBe(atPause);

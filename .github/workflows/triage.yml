@@ -14,6 +14,10 @@ permissions:
   issues: write
   pull-requests: write
 
+concurrency:
+  group: triage-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   triage:
     runs-on: ubuntu-latest

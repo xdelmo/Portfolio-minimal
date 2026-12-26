@@ -6,6 +6,8 @@ import { CASE_STUDIES } from './site';
 const PAGES = [
   '/en/',
   '/it/',
+  '/en/work/',
+  '/it/work/',
   ...CASE_STUDIES,
   '/en/privacy/',
   '/it/privacy/',

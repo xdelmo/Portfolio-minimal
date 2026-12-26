@@ -58,15 +58,14 @@ export interface CaseStudyBody {
 export interface Project {
   slug: string;
   title: string;
-  /** Whose project it is and in what context, said up front as a plain sentence: a thesis, a side project, with whom. */
   role: string;
-  /** The project's outcome in one line, shown above the summary on its card. */
   result: string;
   summary: string;
   stack: readonly string[];
-  /** Every repository, private ones too: the build links only the public ones (content/public-repos.ts). */
   repos: readonly Repo[];
   demoUrl?: string;
+  featured?: boolean;
+  year: string;
   image?: ProjectImage;
   caseStudy: CaseStudyBody;
 }
@@ -126,9 +125,8 @@ export interface SideQuest {
   title: string;
   summary: string;
   tags: readonly string[];
-  /** The code on GitHub; the build drops it while the repository is private (content/public-repos.ts). */
   repo?: string;
-  /** Its item in the side quests' inventory (sections/side-quests/sprites.ts). */
+  demoUrl?: string;
   sprite: SpriteName;
 }
 

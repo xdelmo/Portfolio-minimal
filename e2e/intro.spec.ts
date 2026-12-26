@@ -49,11 +49,11 @@ test.describe('intro', () => {
     await page.goto('/en/');
     if (isMobile) {
       await page.locator('.site-menu summary').click();
-      await page.locator('.site-menu a[href$="#work"]').click();
+      await page.locator('.site-menu a[href$="#about"]').click();
     } else {
-      await page.locator('app-site-header .site-header > nav a[href$="#work"]').click();
+      await page.locator('app-site-header .site-header > nav a[href$="#about"]').click();
     }
-    await expect(page).toHaveURL(/#work$/);
+    await expect(page).toHaveURL(/#about$/);
   });
 
   // the line masks were as tall as a line: they cut the descenders until the split reverted (issue #586)

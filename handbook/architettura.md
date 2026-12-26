@@ -51,4 +51,12 @@ flowchart LR
 - i 301 verso il dominio canonico e dai vecchi URL del sito Gatsby;
 - le pagine 404 per lingua.
 
-`_redirects`, generato al build, aggiunge rewrite 200 così i case study rispondono al loro URL canonico senza barra finale, senza un 301 in più.
+`_redirects`, generato al build, aggiunge rewrite 200 così le pagine interne senza barra finale (`/work`, i case study e gli articoli) rispondono al loro URL canonico, senza un 301 in più.
+
+## Pagine
+
+- `/` — home con progetti in evidenza (`featured`), chi sono, esperienza, side quest, strumenti, come è fatto questo sito e contatti.
+- `/work` — elenco completo dei progetti: case study sopra (Griglia o Lista con anteprima su desktop) e archivio compatto delle side quest sotto, con filtri per tipo.
+- `/work/:slug` — singolo case study con diagramma a gradini e schermate del prodotto.
+- `/blog` e `/blog/:slug` — articoli tecnici con feed Atom.
+- `/privacy` e pagine `404` per lingua.

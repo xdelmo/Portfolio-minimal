@@ -72,6 +72,7 @@ for (const [locale, c] of [['en', CONTENT_EN], ['it', CONTENT_IT]]) {
   const byline = escape(`${c.person.name}, ${c.person.role}`);
   const cards = [
     ['home', `${escape(method)} <em>${escape(voice)}</em>`],
+    ['work', locale === 'it' ? 'Progetti' : 'Work'],
     ...c.projects.map((p) => [p.slug, escape(p.title)]),
     ['blog', 'Blog'],
     ...BLOG[locale].map((a) => [`blog-${a.slug}`, escape(a.title), `src/app/content/blog/${a.slug}/cover.png`]),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { atomFeed, geoFiles, homeMarkdown, llmsTxt, projectMarkdown } from './geo-files.mjs';
+import { atomFeed, geoFiles, homeMarkdown, llmsTxt, projectMarkdown, workMarkdown } from './geo-files.mjs';
 
 const project = {
   slug: 'demo',
@@ -66,10 +66,17 @@ test('project markdown includes case-study shot captions under their matching se
   assert.ok(md.includes('### Pick A\n\nBecause.\n\nFilter popover open.'));
 });
 
+test('work markdown lists case studies and archive entries in the page language', () => {
+  const md = workMarkdown(content, 'it');
+  assert.match(md, /^# Progetti — Ada\n\n/);
+  assert.ok(md.includes('- [Demo](https://www.emanueledelmonte.it/it/work/demo): One call per filter. A demo project. (Stack: Angular, RxJS)'));
+  assert.ok(md.includes('## Altri progetti e side quest\n\n- [Quest](https://github.com/x/quest): Fun. (WP)'));
+});
+
 test('llms.txt links every markdown page of both languages and includes identity links', () => {
   const txt = llmsTxt({ en: content, it: content });
   assert.match(txt, /^# Ada\n\n> Ada builds Angular front ends\.\n\nSite: https:\/\/www\.emanueledelmonte\.it\/ · GitHub: https:\/\/gh\/ada · LinkedIn: https:\/\/li\/ada\n/);
-  for (const url of ['/en/index.md', '/it/index.md', '/en/work/demo.md', '/it/work/demo.md']) {
+  for (const url of ['/en/index.md', '/it/index.md', '/en/work.md', '/it/work.md', '/en/work/demo.md', '/it/work/demo.md']) {
     assert.ok(txt.includes(`https://www.emanueledelmonte.it${url}`), url);
   }
 });
@@ -86,7 +93,7 @@ test('article markdown includes updated date when set and canonical source URL',
 
 test('geoFiles writes one file per page plus llms.txt and llms-full.txt', () => {
   const paths = geoFiles({ en: content, it: content }).map((f) => f.path).sort();
-  assert.deepEqual(paths, ['en/index.md', 'en/work/demo.md', 'it/index.md', 'it/work/demo.md', 'llms-full.txt', 'llms.txt']);
+  assert.deepEqual(paths, ['en/index.md', 'en/work.md', 'en/work/demo.md', 'it/index.md', 'it/work.md', 'it/work/demo.md', 'llms-full.txt', 'llms.txt']);
 });
 
 test('atomFeed lists every post with its dates and escapes the text', () => {

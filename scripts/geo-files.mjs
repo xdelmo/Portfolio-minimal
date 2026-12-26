@@ -2,8 +2,8 @@
 const SITE_URL = 'https://www.emanueledelmonte.it';
 // the same words as the page headings (messages.it.xlf)
 const LABELS = {
-  en: { work: 'Selected work', quests: 'Side quests', about: 'About', experience: 'Experience', stack: 'Tools I use', contact: 'Get in touch', context: 'Context', architecture: 'How it is built', decisions: 'Key decisions', outcome: 'Outcome', links: 'Links' },
-  it: { work: 'Progetti selezionati', quests: 'Side quest', about: 'Chi sono', experience: 'Esperienza', stack: 'Strumenti che uso', contact: 'Contatti', context: 'Contesto', architecture: 'Come è costruito', decisions: 'Scelte chiave', outcome: 'Risultato', links: 'Link' },
+  en: { work: 'Selected work', workIndex: 'Work', archive: 'Other projects and side quests', quests: 'Side quests', about: 'About', experience: 'Experience', stack: 'Tools I use', contact: 'Get in touch', context: 'Context', architecture: 'How it is built', decisions: 'Key decisions', outcome: 'Outcome', links: 'Links' },
+  it: { work: 'Progetti selezionati', workIndex: 'Progetti', archive: 'Altri progetti e side quest', quests: 'Side quest', about: 'Chi sono', experience: 'Esperienza', stack: 'Strumenti che uso', contact: 'Contatti', context: 'Contesto', architecture: 'Come è costruito', decisions: 'Scelte chiave', outcome: 'Risultato', links: 'Link' },
 };
 const url = (locale, path = '') => `${SITE_URL}/${locale}/${path}`;
 const list = (items, line) => items.map(line).join('\n');
@@ -120,6 +120,21 @@ export function atomFeed(articles, c, locale) {
   ].join('\n')}\n`;
 }
 
+export function workMarkdown(c, locale) {
+  const l = LABELS[locale];
+  const questLine = (q) => {
+    const link = q.demoUrl ?? q.repo;
+    const head = link ? `[${q.title}](${link})` : q.title;
+    return `- ${head}: ${q.summary} (${q.tags.join(', ')})`;
+  };
+  return `${[
+    `# ${l.workIndex} — ${c.person.name}`,
+    list(c.projects, (p) => `- [${p.title}](${url(locale, `work/${p.slug}`)}): ${p.result} ${p.summary} (Stack: ${p.stack.join(', ')})`),
+    `## ${l.archive}`,
+    list(c.sideQuests, questLine),
+  ].join('\n\n')}\n`;
+}
+
 export function llmsTxt(contents, blog = {}) {
   const { en } = contents;
   const identity = `Site: ${SITE_URL}/ · GitHub: ${en.person.github} · LinkedIn: ${en.person.linkedin}`;
@@ -128,6 +143,7 @@ export function llmsTxt(contents, blog = {}) {
       `## ${locale === 'it' ? 'Italiano' : 'English'}`,
       '',
       `- [${c.person.name} — ${c.person.role}](${url(locale, 'index.md')}): ${c.hero.headline}`,
+      `- [${LABELS[locale].workIndex} — ${c.person.name}](${url(locale, 'work.md')}): ${locale === 'it' ? 'tutti i progetti' : 'all projects'}`,
       ...c.projects.map((p) => `- [${p.title}](${url(locale, `work/${p.slug}.md`)}): ${p.summary}`),
       ...(blog[locale]?.length ? [`- [Blog — ${c.person.name}](${url(locale, 'blog.md')}): ${locale === 'it' ? 'tutti gli articoli' : 'all posts'}`] : []),
       ...(blog[locale] ?? []).map((a) => `- [${a.title}](${url(locale, `blog/${a.slug}.md`)}): ${a.description}`),
@@ -139,6 +155,7 @@ export function llmsTxt(contents, blog = {}) {
 export function geoFiles(contents, blog = {}) {
   const pages = Object.entries(contents).flatMap(([locale, c]) => [
     { path: `${locale}/index.md`, body: homeMarkdown(c, locale) },
+    { path: `${locale}/work.md`, body: workMarkdown(c, locale) },
     ...c.projects.map((p) => ({ path: `${locale}/work/${p.slug}.md`, body: projectMarkdown(p, c, locale) })),
     ...(blog[locale]?.length
       ? [{ path: `${locale}/blog.md`, body: blogMarkdown(blog[locale], c, locale) }, ...blog[locale].map((a) => ({ path: `${locale}/blog/${a.slug}.md`, body: articleMarkdown(a, c, locale) }))]

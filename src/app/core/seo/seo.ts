@@ -1,4 +1,4 @@
-import { Article, Person, Project } from '../../content/content.model';
+import { Article, Person, Project, SideQuest } from '../../content/content.model';
 import { Locale } from '../i18n/locale';
 
 export const SITE_URL = 'https://www.emanueledelmonte.it';
@@ -77,8 +77,14 @@ export function homeJsonLd(person: Person, locale: Locale): Record<string, unkno
   };
 }
 
-export function caseStudyJsonLd(project: Project, person: Person, locale: Locale): Record<string, unknown> {
-  const url = pageUrl(`/work/${project.slug}`, locale);
+export function workJsonLd(
+  projects: readonly Project[],
+  sideQuests: readonly SideQuest[],
+  person: Person,
+  locale: Locale,
+): Record<string, unknown> {
+  const url = pageUrl('/work', locale);
+  const workLabel = locale === 'it' ? 'Progetti' : 'Work';
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -86,7 +92,52 @@ export function caseStudyJsonLd(project: Project, person: Person, locale: Locale
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: person.name, item: pageUrl('/', locale) },
-          { '@type': 'ListItem', position: 2, name: project.title, item: url },
+          { '@type': 'ListItem', position: 2, name: workLabel, item: url },
+        ],
+      },
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#collection`,
+        url,
+        name: `${workLabel} — ${person.name}`,
+        inLanguage: locale,
+        author: { '@id': PERSON_ID },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: projects.length + sideQuests.length,
+          itemListElement: [
+            ...projects.map((p, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: p.title,
+              url: pageUrl(`/work/${p.slug}`, locale),
+            })),
+            ...sideQuests.map((q, index) => ({
+              '@type': 'ListItem',
+              position: projects.length + index + 1,
+              name: q.title,
+              ...(q.demoUrl || q.repo ? { url: q.demoUrl ?? q.repo } : {}),
+            })),
+          ],
+        },
+      },
+      personNode(person, locale),
+    ],
+  };
+}
+
+export function caseStudyJsonLd(project: Project, person: Person, locale: Locale): Record<string, unknown> {
+  const url = pageUrl(`/work/${project.slug}`, locale);
+  const workLabel = locale === 'it' ? 'Progetti' : 'Work';
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: person.name, item: pageUrl('/', locale) },
+          { '@type': 'ListItem', position: 2, name: workLabel, item: pageUrl('/work', locale) },
+          { '@type': 'ListItem', position: 3, name: project.title, item: url },
         ],
       },
       {

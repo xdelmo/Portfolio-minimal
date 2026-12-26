@@ -16,7 +16,10 @@
     <app-thread />
     <section id="work" class="section container" aria-labelledby="work-title">
       <h2 id="work-title" i18n="@@home.work.title">Selected work</h2>
-      <app-work-list [projects]="content.projects" />
+      <app-work-list [projects]="featured" />
+      <p class="work-all">
+        <a class="touch-line work-all-link" routerLink="/work" i18n="@@home.work.all">See all projects</a>
+      </p>
     </section>
 
     <section id="about" class="section container about band band--pastel" aria-labelledby="about-title">

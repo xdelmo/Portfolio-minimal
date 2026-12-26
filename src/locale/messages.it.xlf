@@ -561,6 +561,25 @@
       <trans-unit id="game.cloud.wind" datatype="html"><source>Wind</source><target>Vento</target></trans-unit>
       <trans-unit id="game.cloud.cell" datatype="html"><source>Pixel size</source><target>Grandezza dei pixel</target></trans-unit>
       <trans-unit id="game.cloud.save" datatype="html"><source>Save as PNG</source><target>Salva come PNG</target></trans-unit>
+      <trans-unit id="home.work.all" datatype="html"><source>See all projects</source><target>Vedi tutti i progetti</target></trans-unit>
+      <trans-unit id="workPage.title" datatype="html"><source>Work</source><target>Progetti</target></trans-unit>
+      <trans-unit id="workPage.lede" datatype="html"><source>Case studies and smaller builds, gathered in one place as the list grows.</source><target>Case study e lavori più piccoli, raccolti qui man mano che la lista cresce.</target></trans-unit>
+      <trans-unit id="workPage.filterLabel" datatype="html"><source>Filter projects</source><target>Filtra i progetti</target></trans-unit>
+      <trans-unit id="workPage.filterAll" datatype="html"><source>All</source><target>Tutti</target></trans-unit>
+      <trans-unit id="workPage.filterCaseStudies" datatype="html"><source>Case studies</source><target>Case study</target></trans-unit>
+      <trans-unit id="workPage.filterOther" datatype="html"><source>Other</source><target>Altro</target></trans-unit>
+      <trans-unit id="workPage.viewLabel" datatype="html"><source>Layout</source><target>Vista</target></trans-unit>
+      <trans-unit id="workPage.viewGrid" datatype="html"><source>Grid view</source><target>Vista griglia</target></trans-unit>
+      <trans-unit id="workPage.viewList" datatype="html"><source>List view</source><target>Vista lista</target></trans-unit>
+      <trans-unit id="workPage.casesTitle" datatype="html"><source>Case studies</source><target>Case study</target></trans-unit>
+      <trans-unit id="workPage.colProject" datatype="html"><source>Project</source><target>Progetto</target></trans-unit>
+      <trans-unit id="workPage.colOutcome" datatype="html"><source>Outcome</source><target>Risultato</target></trans-unit>
+      <trans-unit id="workPage.colStack" datatype="html"><source>Stack</source><target>Stack</target></trans-unit>
+      <trans-unit id="workPage.colYear" datatype="html"><source>Year</source><target>Anno</target></trans-unit>
+      <trans-unit id="workPage.archiveTitle" datatype="html"><source>Other projects and side quests</source><target>Altri progetti e side quest</target></trans-unit>
+      <trans-unit id="workPage.contact" datatype="html"><source>Contact</source><target>Contatti</target></trans-unit>
+      <trans-unit id="workPage.seoTitle" datatype="html"><source>Work — <x id="name" equiv-text="person.name"/></source><target>Progetti — <x id="name" equiv-text="person.name"/></target></trans-unit>
+      <trans-unit id="workPage.seoDescription" datatype="html"><source>Case studies, web apps and side quests built by <x id="name" equiv-text="person.name"/>.</source><target>Case study, web app e side quest costruiti da <x id="name" equiv-text="person.name"/>.</target></trans-unit>
     </body>
   </file>
 </xliff>

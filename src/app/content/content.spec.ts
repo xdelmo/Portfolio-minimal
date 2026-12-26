@@ -108,8 +108,14 @@ describe('content', () => {
   it('shows the whole product in the lead image on a phone, never a crop of the desktop capture', () => {
     for (const c of [CONTENT_EN, CONTENT_IT]) {
       const crops = c.projects.flatMap((p) => (p.image?.mobileSrc ? [p.image.mobileSrc] : []));
-      // the invitation is a phone product: its phone image is a composition of whole phone screens
       expect(crops).toEqual(['images/work/wedding-invite-mobile.webp']);
     }
+  });
+
+  it('gives every project a four-digit year and keeps featured and year identical across languages', () => {
+    for (const p of CONTENT_EN.projects) expect(p.year).toMatch(/^\d{4}$/);
+    expect(CONTENT_IT.projects.map((p) => [p.featured, p.year])).toEqual(
+      CONTENT_EN.projects.map((p) => [p.featured, p.year]),
+    );
   });
 });

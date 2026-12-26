@@ -48,6 +48,8 @@ export const CONTENT_EN: SiteContent = {
     {
       slug: 'apexflow',
       title: 'ApexFlow',
+      featured: true,
+      year: '2026',
       role: 'My Computer Engineering thesis, built during my internship at IPS S.p.A. in 2026.',
       result: 'One API call per filter change, on every table.',
       summary:
@@ -150,6 +152,8 @@ export const CONTENT_EN: SiteContent = {
     {
       slug: 'pokeverba',
       title: 'PokèVerba',
+      featured: true,
+      year: '2026',
       role: 'A side project with a friend who wrote the content; I built and ran the site. 2026, now paused.',
       result: 'A daily crossword whose answers never reach the browser.',
       summary: 'A daily Pokémon crossword with a collection of the Pokémon you catch and a blog, in Italian and English.',
@@ -228,6 +232,8 @@ export const CONTENT_EN: SiteContent = {
     {
       slug: 'wedding-3d-invite',
       title: 'Wedding 3D Invite',
+      featured: true,
+      year: '2026',
       role: 'Designed and built on my own in 2026, for the wedding of two friends.',
       result: 'A wedding invitation that opens like a real envelope, then stops using the GPU.',
       summary:

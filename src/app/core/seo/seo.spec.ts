@@ -1,6 +1,6 @@
 import { CONTENT_EN } from '../../content/content.en';
 import { CONTENT_IT } from '../../content/content.it';
-import { PERSON_ID, articleJsonLd, blogJsonLd, caseStudyJsonLd, caseStudyTitle, headLinks, homeJsonLd, markdownPath, ogImageUrl, pageUrl } from './seo';
+import { PERSON_ID, articleJsonLd, blogJsonLd, caseStudyJsonLd, caseStudyTitle, headLinks, homeJsonLd, markdownPath, ogImageUrl, pageUrl, workJsonLd } from './seo';
 
 describe('pageUrl', () => {
   it('keeps the trailing slash on the home page only', () => {
@@ -78,14 +78,39 @@ describe('caseStudyTitle', () => {
   });
 });
 
+describe('workJsonLd', () => {
+  const ld = workJsonLd(CONTENT_IT.projects, CONTENT_IT.sideQuests, CONTENT_IT.person, 'it');
+
+  it('has a two-step breadcrumb and a CollectionPage listing case studies and side quests', () => {
+    expect(nodeOf(ld, 'BreadcrumbList')['itemListElement']).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Emanuele Del Monte', item: 'https://www.emanueledelmonte.it/it/' },
+      { '@type': 'ListItem', position: 2, name: 'Progetti', item: 'https://www.emanueledelmonte.it/it/work' },
+    ]);
+    const page = nodeOf(ld, 'CollectionPage');
+    expect(page['name']).toBe('Progetti — Emanuele Del Monte');
+    expect(page['inLanguage']).toBe('it');
+    const itemList = page['mainEntity'] as { '@type': string; numberOfItems: number; itemListElement: Record<string, unknown>[] };
+    expect(itemList['@type']).toBe('ItemList');
+    expect(itemList.numberOfItems).toBe(CONTENT_IT.projects.length + CONTENT_IT.sideQuests.length);
+    expect(itemList.itemListElement[0]).toEqual({
+      '@type': 'ListItem',
+      position: 1,
+      name: CONTENT_IT.projects[0].title,
+      url: `https://www.emanueledelmonte.it/it/work/${CONTENT_IT.projects[0].slug}`,
+    });
+    expect(nodeOf(ld, 'Person')['@id']).toBe(PERSON_ID);
+  });
+});
+
 describe('caseStudyJsonLd', () => {
   const project = CONTENT_IT.projects[0];
   const ld = caseStudyJsonLd(project, CONTENT_IT.person, 'it');
 
-  it('has a two-step breadcrumb from the localized home', () => {
+  it('has a three-step breadcrumb from the localized home through work', () => {
     expect(nodeOf(ld, 'BreadcrumbList')['itemListElement']).toEqual([
       { '@type': 'ListItem', position: 1, name: 'Emanuele Del Monte', item: 'https://www.emanueledelmonte.it/it/' },
-      { '@type': 'ListItem', position: 2, name: project.title, item: `https://www.emanueledelmonte.it/it/work/${project.slug}` },
+      { '@type': 'ListItem', position: 2, name: 'Progetti', item: 'https://www.emanueledelmonte.it/it/work' },
+      { '@type': 'ListItem', position: 3, name: project.title, item: `https://www.emanueledelmonte.it/it/work/${project.slug}` },
     ]);
   });
 

@@ -1,0 +1,145 @@
+<div class="container work-page" [appMotion]="effects">
+  <header class="intro">
+    <app-quest-sprite class="item" name="map" />
+    <h1 i18n="@@workPage.title">Work</h1>
+    <p class="lede" i18n="@@workPage.lede">Case studies and smaller builds, gathered in one place as the list grows.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="filters" role="group" i18n-aria-label="@@workPage.filterLabel" aria-label="Filter projects">
+      <button type="button" class="filter-btn" [attr.aria-pressed]="filter() === 'all'" (click)="setFilter('all')">
+        <span i18n="@@workPage.filterAll">All</span>&#32;<sup class="count">{{ filtered().totalCount }}</sup>
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [attr.aria-pressed]="filter() === 'case-studies'"
+        (click)="setFilter('case-studies')"
+      >
+        <span i18n="@@workPage.filterCaseStudies">Case studies</span>&#32;<sup class="count">{{ filtered().caseStudyCount }}</sup>
+      </button>
+      <button type="button" class="filter-btn" [attr.aria-pressed]="filter() === 'other'" (click)="setFilter('other')">
+        <span i18n="@@workPage.filterOther">Other</span>&#32;<sup class="count">{{ filtered().archiveCount }}</sup>
+      </button>
+    </div>
+
+    @if (filtered().showCaseStudies) {
+      <div class="view-toggle" role="group" i18n-aria-label="@@workPage.viewLabel" aria-label="Layout">
+        <button
+          type="button"
+          class="view-btn"
+          [attr.aria-pressed]="view() === 'grid'"
+          (click)="setView('grid')"
+          i18n-aria-label="@@workPage.viewGrid"
+          aria-label="Grid view"
+        >
+          <svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+            <path d="M0 0h3v3H0zM5 0h3v3H5zM0 5h3v3H0zM5 5h3v3H5z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="view-btn"
+          [attr.aria-pressed]="view() === 'list'"
+          (click)="setView('list')"
+          i18n-aria-label="@@workPage.viewList"
+          aria-label="List view"
+        >
+          <svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+            <path d="M0 1h8v1H0zM0 3.5h8v1H0zM0 6h8v1H0z" />
+          </svg>
+        </button>
+      </div>
+    }
+  </div>
+
+  <section class="cases" [hidden]="!filtered().showCaseStudies" aria-labelledby="work-cases-title">
+    <h2 id="work-cases-title" class="cases-title" i18n="@@workPage.casesTitle">Case studies</h2>
+    <div class="cases-grid" [class.is-hidden-desktop]="view() === 'list'">
+      <app-work-list [projects]="projects" />
+    </div>
+    <div class="cases-list" [class.is-active]="view() === 'list'">
+      <div class="index-main">
+        <div class="index-head" aria-hidden="true">
+          <span i18n="@@workPage.colProject">Project</span>
+          <span i18n="@@workPage.colOutcome">Outcome</span>
+          <span i18n="@@workPage.colStack">Stack</span>
+          <span class="col-year" i18n="@@workPage.colYear">Year</span>
+        </div>
+        <ol class="index-rows">
+          @for (project of projects; track project.slug) {
+            <li>
+              <a
+                class="index-row"
+                [routerLink]="['/work', project.slug]"
+                [class.is-current]="activeProject()?.slug === project.slug"
+                (mouseenter)="selectActive(project.slug)"
+                (focus)="selectActive(project.slug)"
+              >
+                <h3 class="row-title">{{ project.title }}</h3>
+                <span class="row-result">{{ project.result }}</span>
+                <span class="row-stack">{{ project.stack.slice(0, 3).join(', ') }}</span>
+                <span class="row-year">{{ project.year }}</span>
+              </a>
+            </li>
+          }
+        </ol>
+      </div>
+      @if (activeProject(); as active) {
+        <aside class="index-preview" aria-hidden="true">
+          @if (active.image; as image) {
+            <div class="preview-frame">
+              <img
+                class="preview-shot"
+                [src]="image.src"
+                [attr.srcset]="srcset(image.src, image.width)"
+                sizes="320px"
+                [width]="image.width"
+                [height]="image.height"
+                alt=""
+              />
+            </div>
+          }
+          <div class="preview-cap">
+            <span class="preview-title">{{ active.title }}</span>
+            <span class="preview-result">{{ active.result }}</span>
+          </div>
+        </aside>
+      }
+    </div>
+  </section>
+
+  <section class="archive" [hidden]="!filtered().showArchive" aria-labelledby="work-archive-title">
+    <h2 id="work-archive-title" i18n="@@workPage.archiveTitle">Other projects and side quests</h2>
+    <ul class="archive-list">
+      @for (quest of sideQuests; track quest.title) {
+        <li class="archive-row">
+          <div class="slot"><app-quest-sprite class="sprite" [name]="quest.sprite" /></div>
+          <div class="archive-copy">
+            <h3>{{ quest.title }}</h3>
+            <p class="archive-summary">{{ quest.summary }}</p>
+            <p class="archive-tags" translate="no">{{ quest.tags.join(', ') }}</p>
+          </div>
+          @if (quest.repo || quest.demoUrl) {
+            <div class="archive-links">
+              @if (quest.repo) {
+                <a class="repo-link" [href]="quest.repo" target="_blank" aria-describedby="new-tab" rel="noopener">
+                  <app-github-mark /><span i18n="@@sideQuests.repo">Code on GitHub</span>
+                </a>
+              }
+              @if (quest.demoUrl) {
+                <a class="repo-link" [href]="quest.demoUrl" target="_blank" aria-describedby="new-tab" rel="noopener">
+                  <span i18n="@@work.demo">Live demo</span><span class="visually-hidden">: {{ quest.title }}</span>
+                </a>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <nav class="more" i18n-aria-label="@@workPage.contact" aria-label="Contact">
+    <app-contact-prompt />
+  </nav>
+</div>

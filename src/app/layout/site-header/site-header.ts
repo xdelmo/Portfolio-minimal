@@ -19,7 +19,7 @@ import { PauseToggle } from '../pause-toggle';
 import { RouteProgress } from '../route-progress';
 import { SiteMenu } from '../site-menu/site-menu';
 
-export const HOME_SECTIONS = ['work', 'about', 'experience'] as const;
+export const HOME_SECTIONS = ['about', 'experience'] as const;
 
 @Component({
   selector: 'app-site-header',

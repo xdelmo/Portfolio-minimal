@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, inject } from '@angular/core';
 import { CONTENT } from '../../content/content';
+import { featuredProjects } from '../../content/projects';
 import { around, voices } from '../../content/voices';
 import { toLocale } from '../../core/i18n/locale';
 import { homeJsonLd } from '../../core/seo/seo';
@@ -31,6 +32,7 @@ import { RouterLink } from '@angular/router';
 })
 export class Home {
   protected readonly content = inject(CONTENT);
+  protected readonly featured = featuredProjects(this.content.projects);
   protected readonly head = voices(this.content.hero.headline, this.content.hero.voice);
   protected readonly statement = voices(this.content.aboutStatement, this.content.aboutVoice);
   protected readonly lede = around(this.content.hero.lede, this.content.hero.peek);

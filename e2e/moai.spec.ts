@@ -777,7 +777,7 @@ test('back in the About on a narrow window after a resize from the corner', asyn
 
 // issue #393: the moai on every page, one scene at a time
 test.describe('on other pages', () => {
-  const pages = ['/en/work/apexflow/', '/en/blog/signals-in-production/', '/en/404'];
+  const pages = ['/en/work/', '/en/work/apexflow/', '/en/blog/signals-in-production/', '/en/404'];
   const guest = (page: Page) => page.locator('app-moai-guest app-moai-figure');
 
   for (const path of pages) {

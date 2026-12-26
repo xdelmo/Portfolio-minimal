@@ -15,6 +15,7 @@ const hasArticle: CanMatchFn = async (_route, segments) => {
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
+  { path: 'work', loadComponent: () => import('./pages/work/work-index/work-index').then((m) => m.WorkIndex) },
   { path: 'work/:slug', canMatch: [hasProject], resolve: { blog: resolveBlog }, loadComponent: () => import('./pages/case-study/case-study').then((m) => m.CaseStudy) },
   { path: 'blog', resolve: { blog: resolveBlog }, loadComponent: () => import('./pages/blog/blog-index/blog-index').then((m) => m.BlogIndex) },
   { path: 'blog/:slug', canMatch: [hasArticle], resolve: { blog: resolveBlog }, loadComponent: () => import('./pages/blog/article/article').then((m) => m.ArticlePage) },

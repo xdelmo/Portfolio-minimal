@@ -7,6 +7,8 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const PAGES = [
   '/en/',
   '/it/',
+  '/en/work',
+  '/it/work',
   ...CASE_STUDIES,
   '/en/404',
   '/it/404',
@@ -529,7 +531,6 @@ for (const lang of ['en', 'it']) {
 // navigation, and ScrollTrigger's first measure (scroll to the top and back) used to stop the smooth scroll after a
 // few pixels, on desktop where the pins make it slow: the visitor stayed on the hero.
 for (const [from, name, link] of [
-  ['/en/404', 'My work', (page: Page) => page.locator('.move', { hasText: 'My work' })],
   ['/en/404', 'Contact', (page: Page) => page.locator('.move', { hasText: 'Contact' })],
   [
     '/en/work/apexflow',
@@ -556,6 +557,13 @@ for (const [from, name, link] of [
     await expect.poll(landed).toBe(true);
   });
 }
+
+test('/en/404: My work opens the projects page', async ({ page }) => {
+  await page.goto('/en/404');
+  await page.locator('.move', { hasText: 'My work' }).click();
+  await expect(page).toHaveURL(/\/en\/work$/);
+  await expect(page.locator('h1')).toHaveText('Work');
+});
 
 test('on desktop the header marks the home section on screen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the header links are in the menu on phones');

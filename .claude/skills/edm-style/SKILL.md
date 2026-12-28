@@ -108,7 +108,7 @@ A new section gets **one** idea in this family, not a new visual language. Every
 - Anything automatic that lasts more than 5s stops with the single header pause button (`MotionPause`, `watchPause()` for GSAP), the background music included. Sound never starts by itself: only a press on the music toggle starts it.
 - Use `gsap.set` + `.to()` for scrubbed tweens; move elements GSAP also transforms through CSS `translate` variables (`--mx/--my`, `--fy/--rx/--ry`).
 - Smooth scroll (ScrollSmoother) runs on desktop with a mouse only: nothing new may be `position: fixed` or `sticky` inside `#smooth-content` (use `data-sticky`, or live outside the wrapper).
-- Phones: scroll and touch versions of each idea (field first, sticky experience cards that step back under the next one (desktop: a pinned deck under a chapter track of 8px cells), projects that straighten as they scroll in, pressed buttons, tool levels that step in, swipe on the moai); `touch-action: pan-y pinch-zoom` on anything swipeable, never block vertical scrolling.
+- Phones: scroll and touch versions of each idea (field first, sticky experience cards that step back under the next one (desktop: a pinned deck under a chapter track of 8px cells), projects that straighten as they scroll in, pressed buttons, tool levels that step in, swipe on the moai, which below 1024px is at most 8.5rem wide, so it never holds back the Experience under it (issue #977)); `touch-action: pan-y pinch-zoom` on anything swipeable, never block vertical scrolling.
 - Decorations may fly in from the screen edges: the root (`html`) clips horizontally, so never clip a section just to hide them.
 
 ## Quality floor (every change)

@@ -3,7 +3,7 @@
     :host {
       position: relative;
       display: block;
-      width: min(60%, 14rem);
+      width: min(60%, 8.5rem);
     }
     // desktop: pinned beside the About and moved into the corner as the About scrolls away (motion/effects/moai.ts),
     // where it lets the clicks beside it through; on the inner box, never the pinned host, whose box the pin measures
